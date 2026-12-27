@@ -1,18 +1,25 @@
 import type { ProductBrand } from '../../db/schema.js';
 import type { AppEnv } from '../../types.js';
 
-import { and, asc, count, desc, eq, ilike, ne } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, ne, or } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
 import { product, productBrand, productBrandRel } from '../../db/schema.js';
 import {
+  getPgErrorConstraint,
   isForeignKeyViolation,
   isUniqueViolation,
   likeContainsPattern,
 } from '../../lib/product/master-data.js';
+import {
+  buildSlugBase,
+  pickAvailableSlug,
+  slugInputSchema,
+} from '../../lib/product/slug.js';
 import { readJsonObject } from '../../lib/request.js';
 import { fail, ok } from '../../lib/response.js';
+import { enqueueProductsByBrand } from '../../lib/search/outbox.js';
 import { getStorage } from '../../lib/storage/index.js';
 import {
   StorageValidationError,
@@ -22,7 +29,9 @@ import { requireAuth } from '../../middleware/auth.js';
 import { requirePermission } from '../../middleware/permission.js';
 
 const DUPLICATE_NAME = '品牌名称已存在';
+const DUPLICATE_SLUG = 'Slug 已存在';
 const NOT_FOUND = '品牌不存在';
+const BRAND_NAME_CONSTRAINT = 'product_brand_name_unique';
 
 const brandRoutes = new Hono<AppEnv>();
 
@@ -56,6 +65,7 @@ const createBodySchema = z.object({
     .trim()
     .min(1, { error: '品牌名称不能为空' })
     .max(64, { error: '品牌名称不能超过 64 个字符' }),
+  slug: slugInputSchema,
   logoKey: z
     .string({ error: 'Logo 对象 key 格式不合法' })
     .max(512, { error: 'Logo 对象 key 不能超过 512 个字符' })
@@ -78,6 +88,7 @@ const updateBodySchema = z.object({
     .min(1, { error: '品牌名称不能为空' })
     .max(64, { error: '品牌名称不能超过 64 个字符' })
     .optional(),
+  slug: slugInputSchema,
   logoKey: z
     .string({ error: 'Logo 对象 key 格式不合法' })
     .max(512, { error: 'Logo 对象 key 不能超过 512 个字符' })
@@ -122,6 +133,7 @@ async function mapBrand(row: ProductBrand) {
   return {
     id: row.id,
     name: row.name,
+    slug: row.slug,
     logoKey: row.logoKey,
     logoUrl: await resolveLogoUrl(row.logoKey),
     description: row.description,
@@ -144,7 +156,10 @@ brandRoutes.get(
     const { keyword, page, pageSize, status } = parsed.data;
     const where = and(
       keyword
-        ? ilike(productBrand.name, likeContainsPattern(keyword))
+        ? or(
+            ilike(productBrand.name, likeContainsPattern(keyword)),
+            ilike(productBrand.slug, likeContainsPattern(keyword)),
+          )
         : undefined,
       status === undefined
         ? undefined
@@ -174,6 +189,7 @@ brandRoutes.get(
       .select({
         id: productBrand.id,
         name: productBrand.name,
+        slug: productBrand.slug,
         logoKey: productBrand.logoKey,
       })
       .from(productBrand)
@@ -183,6 +199,7 @@ brandRoutes.get(
       rows.map(async (row) => ({
         id: row.id,
         name: row.name,
+        slug: row.slug,
         logoKey: row.logoKey,
         logoUrl: await resolveLogoUrl(row.logoKey),
       })),
@@ -204,7 +221,14 @@ brandRoutes.post(
     if (!parsed.success) {
       return fail(c, 400, parsed.error.issues[0]?.message ?? '参数错误');
     }
-    const { description, logoKey, name, sort, status } = parsed.data;
+    const {
+      description,
+      logoKey,
+      name,
+      slug: inputSlug,
+      sort,
+      status,
+    } = parsed.data;
 
     if (logoKey) {
       const logoError = await validateLogoKey(logoKey);
@@ -213,30 +237,70 @@ brandRoutes.post(
       }
     }
 
-    const [existing] = await c.var.db
-      .select({ id: productBrand.id })
-      .from(productBrand)
-      .where(eq(productBrand.name, name))
-      .limit(1);
-    if (existing) {
+    const [existingName, existingSlug] = await Promise.all([
+      c.var.db
+        .select({ id: productBrand.id })
+        .from(productBrand)
+        .where(eq(productBrand.name, name))
+        .limit(1),
+      inputSlug === undefined
+        ? Promise.resolve([])
+        : c.var.db
+            .select({ id: productBrand.id })
+            .from(productBrand)
+            .where(eq(productBrand.slug, inputSlug))
+            .limit(1),
+    ]);
+    if (existingName[0]) {
       return fail(c, 409, DUPLICATE_NAME);
     }
-
-    try {
-      const [created] = await c.var.db
-        .insert(productBrand)
-        .values({ name, logoKey, description, sort, status })
-        .returning();
-      if (!created) {
-        throw new Error('failed to create brand');
-      }
-      return ok(c, await mapBrand(created));
-    } catch (error) {
-      if (isUniqueViolation(error)) {
-        return fail(c, 409, DUPLICATE_NAME);
-      }
-      throw error;
+    if (existingSlug[0]) {
+      return fail(c, 409, DUPLICATE_SLUG);
     }
+
+    const autoSlug = inputSlug === undefined;
+    const slugBase = autoSlug ? buildSlugBase(name, 'brand') : inputSlug;
+    for (let attempt = 0; attempt < (autoSlug ? 3 : 1); attempt += 1) {
+      let slug = slugBase;
+      if (autoSlug) {
+        const rows = await c.var.db
+          .select({ slug: productBrand.slug })
+          .from(productBrand)
+          .where(
+            or(
+              eq(productBrand.slug, slugBase),
+              ilike(productBrand.slug, `${slugBase}-%`),
+            ),
+          );
+        slug = pickAvailableSlug(
+          slugBase,
+          rows.map((row) => row.slug),
+        );
+      }
+      try {
+        const [created] = await c.var.db
+          .insert(productBrand)
+          .values({ name, slug, logoKey, description, sort, status })
+          .returning();
+        if (!created) {
+          throw new Error('failed to create brand');
+        }
+        return ok(c, await mapBrand(created));
+      } catch (error) {
+        if (isUniqueViolation(error)) {
+          const constraint = getPgErrorConstraint(error);
+          if (constraint === BRAND_NAME_CONSTRAINT) {
+            return fail(c, 409, DUPLICATE_NAME);
+          }
+          if (autoSlug && attempt < 2) {
+            continue;
+          }
+          return fail(c, 409, DUPLICATE_SLUG);
+        }
+        throw error;
+      }
+    }
+    return fail(c, 409, DUPLICATE_SLUG);
   },
 );
 
@@ -259,10 +323,21 @@ brandRoutes.put(
     if (!parsed.success) {
       return fail(c, 400, parsed.error.issues[0]?.message ?? '参数错误');
     }
-    const { description, logoKey, name, sort, status } = parsed.data;
+    const {
+      description,
+      logoKey,
+      name,
+      slug: inputSlug,
+      sort,
+      status,
+    } = parsed.data;
 
     const [existing] = await c.var.db
-      .select({ id: productBrand.id })
+      .select({
+        id: productBrand.id,
+        name: productBrand.name,
+        slug: productBrand.slug,
+      })
       .from(productBrand)
       .where(eq(productBrand.id, id))
       .limit(1);
@@ -277,26 +352,44 @@ brandRoutes.put(
       }
     }
 
-    if (name !== undefined) {
-      const [duplicate] = await c.var.db
-        .select({ id: productBrand.id })
-        .from(productBrand)
-        .where(and(eq(productBrand.name, name), ne(productBrand.id, id)))
-        .limit(1);
-      if (duplicate) {
-        return fail(c, 409, DUPLICATE_NAME);
-      }
+    const [duplicateName, duplicateSlug] = await Promise.all([
+      name === undefined
+        ? Promise.resolve([])
+        : c.var.db
+            .select({ id: productBrand.id })
+            .from(productBrand)
+            .where(and(eq(productBrand.name, name), ne(productBrand.id, id)))
+            .limit(1),
+      inputSlug === undefined
+        ? Promise.resolve([])
+        : c.var.db
+            .select({ id: productBrand.id })
+            .from(productBrand)
+            .where(
+              and(eq(productBrand.slug, inputSlug), ne(productBrand.id, id)),
+            )
+            .limit(1),
+    ]);
+    if (duplicateName[0]) {
+      return fail(c, 409, DUPLICATE_NAME);
+    }
+    if (duplicateSlug[0]) {
+      return fail(c, 409, DUPLICATE_SLUG);
     }
 
     const updates: {
       description?: string;
       logoKey?: string;
       name?: string;
+      slug?: string;
       sort?: number;
       status?: number;
     } = {};
     if (name !== undefined) {
       updates.name = name;
+    }
+    if (inputSlug !== undefined) {
+      updates.slug = inputSlug;
     }
     if (logoKey !== undefined) {
       updates.logoKey = logoKey;
@@ -311,19 +404,34 @@ brandRoutes.put(
       updates.status = status;
     }
 
+    const affectsSearch =
+      (name !== undefined && name !== existing.name) ||
+      (inputSlug !== undefined && inputSlug !== existing.slug);
     try {
-      const [updated] = await c.var.db
-        .update(productBrand)
-        .set({ ...updates, updatedAt: new Date() })
-        .where(eq(productBrand.id, id))
-        .returning();
+      const updated = await c.var.db.transaction(async (tx) => {
+        const [row] = await tx
+          .update(productBrand)
+          .set({ ...updates, updatedAt: new Date() })
+          .where(eq(productBrand.id, id))
+          .returning();
+        if (row && affectsSearch) {
+          await enqueueProductsByBrand(tx, id);
+        }
+        return row;
+      });
       if (!updated) {
         return fail(c, 404, NOT_FOUND);
       }
       return ok(c, await mapBrand(updated));
     } catch (error) {
       if (isUniqueViolation(error)) {
-        return fail(c, 409, DUPLICATE_NAME);
+        return fail(
+          c,
+          409,
+          getPgErrorConstraint(error) === BRAND_NAME_CONSTRAINT
+            ? DUPLICATE_NAME
+            : DUPLICATE_SLUG,
+        );
       }
       throw error;
     }

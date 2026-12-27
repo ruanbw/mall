@@ -12,7 +12,7 @@ import type {
 } from '../../lib/product/product-validation.js';
 import type { AppEnv } from '../../types.js';
 
-import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, like, ne, or, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
@@ -36,6 +36,11 @@ import {
   validateSkus,
   validateSpuAttributes,
 } from '../../lib/product/product-validation.js';
+import {
+  buildSlugBase,
+  pickAvailableSlug,
+  slugInputSchema,
+} from '../../lib/product/slug.js';
 import { loadEffectiveCategoryTemplate } from '../../lib/product/template-db.js';
 import { readJsonObject } from '../../lib/request.js';
 import { fail, ok } from '../../lib/response.js';
@@ -170,6 +175,7 @@ const productBaseShape = {
     .min(1, '商品名称不能为空')
     .max(128, '商品名称长度不能超过 128 个字符'),
   sort: sortSchema,
+  slug: slugInputSchema,
   spuCode: z
     .string({ error: 'SPU 编码格式不正确' })
     .trim()
@@ -250,6 +256,7 @@ interface ProductWriteInput {
   description: string;
   images: NormalizedImageInput[];
   name: string;
+  slug?: string;
   skus: SkuInput[];
   sort: number;
   spuCode: string;
@@ -290,6 +297,9 @@ function mapRouteError(c: Context, error: unknown): null | Response {
     }
     if (pgError.constraint === 'product_spu_code_unique') {
       return fail(c, 409, 'SPU 编码已存在');
+    }
+    if (pgError.constraint === 'product_slug_unique') {
+      return fail(c, 409, 'Slug 已存在');
     }
     return fail(c, 409, '数据冲突，请重试');
   }
@@ -343,6 +353,7 @@ function buildWriteInput(params: {
   description?: string;
   images?: Array<{ objectKey: string; sort?: number }>;
   name: string;
+  slug?: string;
   skus?: SkuInput[];
   sort?: number;
   spuCode: string;
@@ -358,6 +369,7 @@ function buildWriteInput(params: {
     description: params.description ?? '',
     images: normalizeImageInputs(params.images ?? []),
     name: params.name,
+    slug: params.slug,
     skus: params.skus ?? [],
     sort: params.sort ?? 0,
     spuCode: params.spuCode,
@@ -427,6 +439,7 @@ async function loadProductDetail(db: DbExecutor, productId: string) {
       id: product.id,
       name: product.name,
       salesCount: product.salesCount,
+      slug: product.slug,
       sort: product.sort,
       spuCode: product.spuCode,
       status: product.status,
@@ -596,6 +609,7 @@ async function loadProductDetail(db: DbExecutor, productId: string) {
     images,
     name: row.name,
     salesCount: row.salesCount,
+    slug: row.slug,
     skus,
     sort: row.sort,
     spuCode: row.spuCode,
@@ -761,6 +775,36 @@ async function checkSkuCodeConflicts(
   if (hasConflict) {
     throw new HttpFail(409, 'SKU 编码已存在');
   }
+}
+
+/**
+ * 解析新增商品的 slug：显式传入时校验唯一，否则按名称/SPU 编码自动生成，
+ * 冲突时在同前缀下追加编号（-2、-3……）。
+ */
+async function resolveProductSlug(
+  tx: DbExecutor,
+  input: ProductWriteInput,
+): Promise<string> {
+  if (input.slug !== undefined) {
+    const [duplicateSlug] = await tx
+      .select({ id: product.id })
+      .from(product)
+      .where(eq(product.slug, input.slug))
+      .limit(1);
+    if (duplicateSlug) {
+      throw new HttpFail(409, 'Slug 已存在');
+    }
+    return input.slug;
+  }
+  const base = buildSlugBase(input.name, input.spuCode, 'product');
+  const rows = await tx
+    .select({ slug: product.slug })
+    .from(product)
+    .where(or(eq(product.slug, base), like(product.slug, `${base}-%`)));
+  return pickAvailableSlug(
+    base,
+    rows.map((row) => row.slug),
+  );
 }
 
 async function prepareProductData(
@@ -985,7 +1029,7 @@ productItemRoutes.get(
     if (keyword) {
       const pattern = `%${escapeLikePattern(keyword)}%`;
       conditions.push(
-        sql`(${product.name} ILIKE ${pattern} OR ${product.spuCode} ILIKE ${pattern})`,
+        sql`(${product.name} ILIKE ${pattern} OR ${product.spuCode} ILIKE ${pattern} OR ${product.slug} ILIKE ${pattern})`,
       );
     }
     if (status !== undefined) {
@@ -1035,6 +1079,7 @@ productItemRoutes.get(
         minPrice: minPriceSql,
         name: product.name,
         salesCount: product.salesCount,
+        slug: product.slug,
         skuCount: skuCountSql,
         sort: product.sort,
         spuCode: product.spuCode,
@@ -1072,6 +1117,7 @@ productItemRoutes.get(
         minPrice: row.minPrice,
         name: row.name,
         salesCount: row.salesCount,
+        slug: row.slug,
         skuCount: row.skuCount,
         sort: row.sort,
         spuCode: row.spuCode,
@@ -1122,6 +1168,7 @@ productItemRoutes.post(
       await verifyProductStorage(input.images, input.skus);
       const detail = await c.var.db.transaction(async (tx) => {
         const prepared = await prepareProductData(tx, input, null);
+        const slug = await resolveProductSlug(tx, input);
         const [inserted] = await tx
           .insert(product)
           .values({
@@ -1129,6 +1176,7 @@ productItemRoutes.post(
             categoryId: input.categoryId,
             description: input.description,
             name: input.name,
+            slug,
             sort: input.sort,
             spuCode: input.spuCode,
             status: input.status,
@@ -1184,7 +1232,11 @@ productItemRoutes.put(
       await verifyProductStorage(input.images, input.skus);
       const detail = await c.var.db.transaction(async (tx) => {
         const [existing] = await tx
-          .select({ id: product.id, version: product.version })
+          .select({
+            id: product.id,
+            slug: product.slug,
+            version: product.version,
+          })
           .from(product)
           .where(eq(product.id, id))
           .for('update');
@@ -1193,6 +1245,16 @@ productItemRoutes.put(
         }
         if (existing.version !== version) {
           throw new HttpFail(409, '商品已被修改，请刷新后重试');
+        }
+        if (input.slug !== undefined && input.slug !== existing.slug) {
+          const [duplicateSlug] = await tx
+            .select({ id: product.id })
+            .from(product)
+            .where(and(eq(product.slug, input.slug), ne(product.id, id)))
+            .limit(1);
+          if (duplicateSlug) {
+            throw new HttpFail(409, 'Slug 已存在');
+          }
         }
         const prepared = await prepareProductData(tx, input, id);
         const now = new Date();
@@ -1207,6 +1269,7 @@ productItemRoutes.put(
             categoryId: input.categoryId,
             description: input.description,
             name: input.name,
+            slug: input.slug ?? existing.slug,
             sort: input.sort,
             spuCode: input.spuCode,
             status: input.status,

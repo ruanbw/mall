@@ -15,6 +15,13 @@
       "when": 1798338175861,
       "tag": "0001_material_microchip",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798415641552,
+      "tag": "0002_wandering_pretty_boy",
+      "breakpoints": true
     }
   ]
 }
