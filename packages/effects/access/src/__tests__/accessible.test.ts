@@ -238,3 +238,72 @@ describe('generateAccessible - redirect normalization', () => {
     expect(findByName(result, 'Custom')?.redirect).toBe('/custom/keep');
   });
 });
+
+describe('generateAccessible - accessCodes 透传', () => {
+  const permissionRoutes = [
+    {
+      name: 'Product',
+      path: '/product',
+      redirect: '/product/product',
+      meta: { title: 'product' },
+      children: [
+        {
+          name: 'ProductList',
+          path: 'product',
+          meta: { authority: ['product:product:list'], title: 'product-list' },
+        },
+        {
+          name: 'ProductCreate',
+          path: 'product/create',
+          meta: {
+            authority: ['product:product:create'],
+            title: 'product-create',
+          },
+        },
+      ],
+    },
+    {
+      name: 'System',
+      path: '/system',
+      meta: { authority: ['super'], title: 'system' },
+    },
+  ] as unknown as RouteRecordRaw[];
+
+  it('frontend 模式将 accessCodes 透传给前端路由过滤', async () => {
+    const { accessibleRoutes } = await generateAccessible('frontend', {
+      router: createRouterStub(),
+      routes: permissionRoutes,
+      roles: [],
+      accessCodes: ['product:product:list'],
+    });
+
+    expect(findByName(accessibleRoutes, 'ProductList')).toBeDefined();
+    expect(findByName(accessibleRoutes, 'ProductCreate')).toBeUndefined();
+    expect(findByName(accessibleRoutes, 'System')).toBeUndefined();
+  });
+
+  it('frontend 模式合并角色与权限码', async () => {
+    const { accessibleRoutes } = await generateAccessible('frontend', {
+      router: createRouterStub(),
+      routes: permissionRoutes,
+      roles: ['super'],
+      accessCodes: ['product:product:create'],
+    });
+
+    expect(findByName(accessibleRoutes, 'System')).toBeDefined();
+    expect(findByName(accessibleRoutes, 'ProductCreate')).toBeDefined();
+    expect(findByName(accessibleRoutes, 'ProductList')).toBeUndefined();
+  });
+
+  it('未传 accessCodes 时保持仅按角色过滤的原有行为', async () => {
+    const { accessibleRoutes } = await generateAccessible('frontend', {
+      router: createRouterStub(),
+      routes: permissionRoutes,
+      roles: ['super'],
+    });
+
+    expect(findByName(accessibleRoutes, 'System')).toBeDefined();
+    expect(findByName(accessibleRoutes, 'ProductList')).toBeUndefined();
+    expect(findByName(accessibleRoutes, 'ProductCreate')).toBeUndefined();
+  });
+});

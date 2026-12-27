@@ -5,6 +5,7 @@ import { preferences } from '@vben/preferences';
 import { useAccessStore, useUserStore } from '@vben/stores';
 import { startProgress, stopProgress } from '@vben/utils';
 
+import { getAccessCodesApi } from '#/api';
 import { accessRoutes, coreRouteNames } from '#/router/routes';
 import { useAuthStore } from '#/store';
 
@@ -95,8 +96,14 @@ function setupAccessGuard(router: Router) {
     const userInfo = userStore.userInfo || (await authStore.fetchUserInfo());
     const userRoles = userInfo.roles ?? [];
 
+    // 刷新页面后内存中的权限码可能为空（或已过期），生成路由前重新获取最新权限码，
+    // 确保权限码对应的路由无需重新登录即可恢复。
+    const accessCodes = await getAccessCodesApi();
+    accessStore.setAccessCodes(accessCodes);
+
     // 生成菜单和路由
     const { accessibleMenus, accessibleRoutes } = await generateAccess({
+      accessCodes,
       roles: userRoles,
       router,
       // 则会在菜单中显示，但是访问会被重定向到403

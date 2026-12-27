@@ -151,6 +151,10 @@ type RouteRecordStringComponent<T = string> = Omit<
 type ComponentRecordType = Record<string, () => Promise<Component>>;
 
 interface GenerateMenuAndRoutesOptions {
+  /**
+   * 用户拥有的权限码，前端模式下与 roles 合并用于匹配路由 meta.authority
+   */
+  accessCodes?: string[];
   fetchMenuListAsync?: () => Promise<RouteRecordStringComponent[]>;
   forbiddenComponent?: RouteRecordRaw['component'];
   layoutMap?: ComponentRecordType;
