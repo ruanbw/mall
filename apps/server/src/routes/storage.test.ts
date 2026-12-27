@@ -11,8 +11,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getStorage, resetStorageForTests } from '../lib/storage/index.js';
 
 const SECRET = 'route-test-secret-0123456789abcdef';
-const AUTH_ADMIN_SECRET = '{{SECRET_tgdos3pn}}';
-const AUTH_CLIENT_SECRET = '{{SECRET_wxd5ldrs}}';
+const AUTH_ADMIN_SECRET = 'storage-route-test-admin-jwt-secret-0123456789';
+const AUTH_CLIENT_SECRET = 'storage-route-test-client-jwt-secret-9876543210';
 
 let storageRoutes: typeof import('./storage.js').storageRoutes;
 
@@ -71,7 +71,7 @@ describe('storageRoutes (fs driver)', () => {
       `${uploadUrl.pathname}${uploadUrl.search}`,
       {
         method: 'PUT',
-        headers: { 'Content-Type': 'image/jpeg' },
+        headers: { 'Content-Length': '3', 'Content-Type': 'image/jpeg' },
         body: new Uint8Array([1, 2, 3]),
       },
     );
@@ -85,6 +85,10 @@ describe('storageRoutes (fs driver)', () => {
     const readResponse = await app.request(`/api/storage/fs/${key}`);
     expect(readResponse.status).toBe(200);
     expect(readResponse.headers.get('content-type')).toBe('image/jpeg');
+    expect(readResponse.headers.get('content-length')).toBe('3');
+    expect(readResponse.headers.get('cache-control')).toBe(
+      'public, max-age=31536000, immutable',
+    );
     expect(readResponse.headers.get('x-content-type-options')).toBe('nosniff');
     expect(new Uint8Array(await readResponse.arrayBuffer())).toEqual(
       new Uint8Array([1, 2, 3]),
@@ -95,32 +99,66 @@ describe('storageRoutes (fs driver)', () => {
       `${uploadUrl.pathname}${uploadUrl.search}`,
       {
         method: 'PUT',
-        headers: { 'Content-Type': 'image/jpeg' },
+        headers: { 'Content-Length': '3', 'Content-Type': 'image/jpeg' },
         body: new Uint8Array([1, 2, 3]),
       },
     );
     expect(secondUpload.status).toBe(409);
   });
 
-  it('rejects mismatched content-type, mismatched length, tampered signature and expiry', async () => {
+  it('rejects mismatched content-type, missing/chunked/mismatched Content-Length, tampered signature and expiry', async () => {
     const app = createApp();
     const key = 'public/products/route-bad.jpg';
     const ticket = await ticketFor(key, 'image/jpeg', 3);
     const url = new URL(ticket.uploadUrl, 'http://localhost');
+    const uploadPath = `${url.pathname}${url.search}`;
 
-    const wrongType = await app.request(`${url.pathname}${url.search}`, {
+    const wrongType = await app.request(uploadPath, {
       method: 'PUT',
-      headers: { 'Content-Type': 'image/png' },
+      headers: { 'Content-Length': '3', 'Content-Type': 'image/png' },
       body: new Uint8Array([1, 2, 3]),
     });
     expect(wrongType.status).toBe(400);
 
-    const wrongLength = await app.request(`${url.pathname}${url.search}`, {
+    // 缺少 Content-Length（如 chunked 请求）必须在读取请求体前拒绝
+    const missingLength = await app.request(uploadPath, {
       method: 'PUT',
       headers: { 'Content-Type': 'image/jpeg' },
+      body: new Uint8Array([1, 2, 3]),
+    });
+    expect(missingLength.status).toBe(400);
+
+    const chunked = await app.request(uploadPath, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'image/jpeg',
+        'Transfer-Encoding': 'chunked',
+      },
+      body: new Uint8Array([1, 2, 3]),
+    });
+    expect(chunked.status).toBe(400);
+
+    const headerMismatch = await app.request(uploadPath, {
+      method: 'PUT',
+      headers: { 'Content-Length': '4', 'Content-Type': 'image/jpeg' },
+      body: new Uint8Array([1, 2, 3]),
+    });
+    expect(headerMismatch.status).toBe(400);
+
+    // 请求头与签名一致，但实际 body 比声明短/长：读到 body 后再核对一次
+    const shortBody = await app.request(uploadPath, {
+      method: 'PUT',
+      headers: { 'Content-Length': '3', 'Content-Type': 'image/jpeg' },
       body: new Uint8Array([1, 2]),
     });
-    expect(wrongLength.status).toBe(400);
+    expect(shortBody.status).toBe(400);
+
+    const longBody = await app.request(uploadPath, {
+      method: 'PUT',
+      headers: { 'Content-Length': '3', 'Content-Type': 'image/jpeg' },
+      body: new Uint8Array([1, 2, 3, 4]),
+    });
+    expect(longBody.status).toBe(400);
 
     const tampered = new URL(url.toString());
     tampered.searchParams.set('len', '999');
@@ -128,7 +166,7 @@ describe('storageRoutes (fs driver)', () => {
       `${tampered.pathname}${tampered.search}`,
       {
         method: 'PUT',
-        headers: { 'Content-Type': 'image/jpeg' },
+        headers: { 'Content-Length': '3', 'Content-Type': 'image/jpeg' },
         body: new Uint8Array([1, 2, 3]),
       },
     );
@@ -143,12 +181,51 @@ describe('storageRoutes (fs driver)', () => {
       `${expiredUrl.pathname}${expiredUrl.search}`,
       {
         method: 'PUT',
-        headers: { 'Content-Type': 'image/jpeg' },
+        headers: { 'Content-Length': '3', 'Content-Type': 'image/jpeg' },
         body: new Uint8Array([1, 2, 3]),
       },
     );
     expect(expiredResponse.status).toBe(403);
     expect(await getStorage().headObject(key)).toBeNull();
+  });
+
+  it('serves signed private reads with streaming headers and returns 404 for missing objects', async () => {
+    const app = createApp();
+    const key = 'private/report.txt';
+    await getStorage().putObject(key, new Uint8Array([4, 5]), {
+      contentType: 'text/plain',
+    });
+    const signedUrl = await getStorage().getUrl(key, { expiresIn: 60 });
+    const response = await app.request(signedUrl);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe(
+      'application/octet-stream',
+    );
+    expect(response.headers.get('content-length')).toBe('2');
+    expect(response.headers.get('cache-control')).toBe('private, max-age=0');
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(
+      new Uint8Array([4, 5]),
+    );
+
+    const missing = await app.request(
+      '/api/storage/fs/public/products/missing.jpg',
+    );
+    expect(missing.status).toBe(404);
+  });
+
+  it('requires admin authentication for presign', async () => {
+    const app = createApp();
+    const response = await app.request('/api/storage/presign', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        scene: 'product',
+        contentType: 'image/jpeg',
+        size: 1024,
+      }),
+    });
+    expect(response.status).toBe(401);
   });
 
   it('forbids anonymous access to non-public keys and path traversal', async () => {

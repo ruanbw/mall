@@ -1,6 +1,6 @@
 import type { AppEnv } from '../types.js';
 
-import { readFile } from 'node:fs/promises';
+import { Readable } from 'node:stream';
 
 import { Hono } from 'hono';
 import { z } from 'zod';
@@ -13,11 +13,10 @@ import {
   signFsUpload,
   verifyFsSignature,
 } from '../lib/storage/fs-sign.js';
-import { FsStorage, resolveFsObjectPath } from '../lib/storage/fs.js';
+import { FsStorage } from '../lib/storage/fs.js';
 import { getStorage } from '../lib/storage/index.js';
 import {
   buildObjectKey,
-  contentTypeForKey,
   isImageContentType,
   isPublicObjectKey,
   isSafeObjectKey,
@@ -25,6 +24,7 @@ import {
   validateUploadMeta,
 } from '../lib/storage/policy.js';
 import { requireAuth } from '../middleware/auth.js';
+import { requirePermission } from '../middleware/permission.js';
 
 const CACHE_IMMUTABLE = 'public, max-age=31536000, immutable';
 
@@ -41,28 +41,33 @@ export const storageRoutes = new Hono<AppEnv>();
  * 申请浏览器直传凭证：服务端按 scene 生成 object key（不接受客户端指定 key），
  * 校验 MIME 白名单与大小上限。上传完成后提交表单带回 key，业务保存前再 headObject 校验。
  */
-storageRoutes.post('/presign', requireAuth('admin'), async (c) => {
-  const body = await c.req.json().catch(() => null);
-  if (body === null || typeof body !== 'object' || Array.isArray(body)) {
-    return fail(c, 400, '请求体必须是 JSON 对象');
-  }
-  const parsed = presignSchema.safeParse(body);
-  if (!parsed.success) {
-    return fail(c, 400, parsed.error.issues[0]?.message ?? '参数错误');
-  }
-  const { scene, contentType, size } = parsed.data;
-  const metaError = validateUploadMeta({ scene, contentType, size });
-  if (metaError || !isImageContentType(contentType)) {
-    return fail(c, 400, metaError ?? '不支持的图片类型');
-  }
+storageRoutes.post(
+  '/presign',
+  requireAuth('admin'),
+  requirePermission('storage:upload'),
+  async (c) => {
+    const body = await c.req.json().catch(() => null);
+    if (body === null || typeof body !== 'object' || Array.isArray(body)) {
+      return fail(c, 400, '请求体必须是 JSON 对象');
+    }
+    const parsed = presignSchema.safeParse(body);
+    if (!parsed.success) {
+      return fail(c, 400, parsed.error.issues[0]?.message ?? '参数错误');
+    }
+    const { scene, contentType, size } = parsed.data;
+    const metaError = validateUploadMeta({ scene, contentType, size });
+    if (metaError || !isImageContentType(contentType)) {
+      return fail(c, 400, metaError ?? '不支持的图片类型');
+    }
 
-  const key = buildObjectKey(scene, contentType);
-  const ticket = await getStorage().createUploadTicket(key, {
-    contentType,
-    contentLength: size,
-  });
-  return ok(c, ticket);
-});
+    const key = buildObjectKey(scene, contentType);
+    const ticket = await getStorage().createUploadTicket(key, {
+      contentType,
+      contentLength: size,
+    });
+    return ok(c, ticket);
+  },
+);
 
 /**
  * fs 驱动上传端点：校验 HMAC 签名（绑定 method/key/exp/Content-Type/Content-Length），
@@ -109,12 +114,32 @@ storageRoutes.put('/fs/upload', async (c) => {
     return fail(c, 400, 'Content-Type 与签名不一致');
   }
 
+  // 必须在读取请求体之前校验请求实际声明的长度：拒绝缺失 Content-Length、
+  // Transfer-Encoding: chunked 以及声明长度与签名不一致的请求，防止超限写入。
+  const rawContentLength = c.req.header('content-length')?.trim();
+  const headerContentLength =
+    rawContentLength !== undefined && /^\d+$/.test(rawContentLength)
+      ? Number(rawContentLength)
+      : Number.NaN;
+  if (
+    c.req.header('transfer-encoding') !== undefined ||
+    !Number.isSafeInteger(headerContentLength) ||
+    headerContentLength <= 0 ||
+    headerContentLength > MAX_IMAGE_SIZE ||
+    headerContentLength !== contentLength
+  ) {
+    return fail(c, 400, 'Content-Length 缺失或与签名不一致');
+  }
+
   const storage = getStorage();
   if (await storage.headObject(key)) {
     return fail(c, 409, '对象已存在');
   }
   const bytes = new Uint8Array(await c.req.arrayBuffer());
-  if (bytes.byteLength !== contentLength) {
+  if (
+    bytes.byteLength !== contentLength ||
+    bytes.byteLength !== headerContentLength
+  ) {
     return fail(c, 400, '文件大小与签名不一致');
   }
   await storage.putObject(key, bytes, {
@@ -163,23 +188,19 @@ storageRoutes.get('/fs/:key{.+}', async (c) => {
   if (!(storage instanceof FsStorage)) {
     return fail(c, 404, '当前对象存储驱动不支持该接口');
   }
+  const meta = await storage.headObject(key);
+  if (!meta) {
+    return fail(c, 404, '对象不存在');
+  }
   const stream = await storage.openReadStream(key);
   if (!stream) {
     return fail(c, 404, '对象不存在');
   }
-  const fullPath = resolveFsObjectPath(config.fsRoot, key);
-  if (!fullPath) {
-    stream.destroy();
-    return fail(c, 400, '非法的对象 key');
-  }
-  const data = await readFile(fullPath);
-  c.header('Content-Type', contentTypeForKey(key));
-  c.header('Content-Length', String(data.byteLength));
+  c.header('Content-Type', meta.contentType);
+  c.header('Content-Length', String(meta.size));
   c.header('Cache-Control', isPublic ? CACHE_IMMUTABLE : 'private, max-age=0');
   c.header('X-Content-Type-Options', 'nosniff');
-  const buffer = data.buffer.slice(
-    data.byteOffset,
-    data.byteOffset + data.byteLength,
-  );
-  return c.body(buffer);
+  // 流式返回，避免整文件读入内存；Readable.toWeb 交给 Hono/Node 适配器消费。
+  // 消费结束、取消或出错时底层 FileHandle 会随 autoClose 关闭。
+  return c.body(Readable.toWeb(stream) as unknown as ReadableStream);
 });

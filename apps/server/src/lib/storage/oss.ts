@@ -46,7 +46,9 @@ function headerValue(
 
 /**
  * 阿里云 OSS 驱动（ali-oss Node SDK）。
- * 说明：V1 签名的预签名 PUT 不签 Content-Length，大小限制需在上传后 headObject 校验。
+ * 已知限制：V1 签名的预签名 PUT 不绑定 Content-Length，客户端可在签名有效期内
+ * 上传超过 presign 声明大小的对象；业务保存前必须通过 verifyUploadedObject /
+ * headObject 校验实际体积与类型，不能仅信任 presign 时的声明。
  */
 export class OssStorage implements ObjectStorage {
   readonly driver = 'oss' as const;
@@ -62,9 +64,26 @@ export class OssStorage implements ObjectStorage {
       bucket: options.bucket,
       endpoint: options.endpoint,
       secure: options.secure,
-      // 使用默认 OSS 域名访问（非自定义域名）
-      cname: Boolean(options.publicBaseUrl),
+      // 仅当显式 STORAGE_OSS_CNAME=true（且配置了自定义域名 endpoint）时走 CNAME；
+      // publicBaseUrl 只用于拼接公开读 URL，不决定 SDK 访问方式。
+      cname: options.cname,
     });
+  }
+
+  async checkReady(): Promise<void> {
+    try {
+      // 真实桶元数据探测：Bucket 缺失/无权限/凭证错误都会 reject，
+      // 不会像 head 一个不存在的对象那样假阳性。
+      await this.client.getBucketInfo(this.options.bucket);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new Error(
+        `OSS bucket is not ready: ${this.options.bucket}: ${detail}`,
+        {
+          cause: error,
+        },
+      );
+    }
   }
 
   async createUploadTicket(

@@ -11,8 +11,16 @@ import type {
 } from './types.js';
 
 import { randomUUID } from 'node:crypto';
-import { createReadStream, createWriteStream } from 'node:fs';
-import { mkdir, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { createWriteStream } from 'node:fs';
+import {
+  mkdir,
+  open,
+  readdir,
+  rename,
+  rm,
+  stat,
+  writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 
@@ -61,6 +69,20 @@ export class FsStorage implements ObjectStorage {
 
   constructor(private readonly options: FsStorageOptions) {
     this.root = path.resolve(options.fsRoot);
+  }
+
+  async checkReady(): Promise<void> {
+    let info;
+    try {
+      info = await stat(this.root);
+    } catch (error) {
+      throw new Error(`fs storage root is not accessible: ${this.root}`, {
+        cause: error,
+      });
+    }
+    if (!info.isDirectory()) {
+      throw new Error(`fs storage root is not a directory: ${this.root}`);
+    }
   }
 
   async createUploadTicket(
@@ -162,11 +184,21 @@ export class FsStorage implements ObjectStorage {
       return null;
     }
     try {
-      const info = await stat(full);
+      // 先显式 open 让 ENOENT/EISDIR 等错误在返回流之前暴露；文件句柄交给
+      // createReadStream 管理（autoClose），消费结束或销毁时自动关闭，避免 fd 泄漏。
+      const handle = await open(full, 'r');
+      let info;
+      try {
+        info = await handle.stat();
+      } catch (error) {
+        await handle.close().catch(() => undefined);
+        throw error;
+      }
       if (!info.isFile()) {
+        await handle.close();
         return null;
       }
-      return createReadStream(full);
+      return handle.createReadStream({ autoClose: true });
     } catch (error) {
       if (isNotFoundError(error)) {
         return null;
