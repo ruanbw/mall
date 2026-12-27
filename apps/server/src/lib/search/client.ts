@@ -46,6 +46,21 @@ export async function waitTask(
 }
 
 /**
+ * 判断异常是否为「索引不存在」。
+ * 只有 Meilisearch API 的 404 / index_not_found 才视为未创建；
+ * 网络错误、鉴权失败、服务端 5xx 等必须原样抛出，避免吞掉真实故障。
+ */
+export function isIndexNotFoundError(error: unknown): boolean {
+  if (!(error instanceof MeilisearchApiError)) {
+    return false;
+  }
+  if (error.cause?.code === 'index_not_found') {
+    return true;
+  }
+  return error.response?.status === 404;
+}
+
+/**
  * 判断搜索失败是否由索引设置尚未同步引起
  * （新增/变更属性后，worker 还未把新的 filterableAttributes 写入 Meilisearch）。
  */

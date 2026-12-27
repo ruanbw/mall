@@ -101,7 +101,8 @@ searchAdminRoutes.get(
     let meili: MeiliStatus;
     try {
       const config = readSearchConfig(process.env);
-      const stats = await createMeiliClient(config, 'search')
+      // GET /indexes/:uid/stats 需要 master key；只读 search key 无 stats 权限。
+      const stats = await createMeiliClient(config, 'master')
         .index(config.indexName)
         .getStats();
       meili = {

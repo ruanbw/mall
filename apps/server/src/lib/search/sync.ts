@@ -1,5 +1,5 @@
 import type { Index, Meilisearch } from 'meilisearch';
-import type { Pool } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 
 import type { AppDatabase } from '../../db/client.js';
 import type { SearchConfig } from './config.js';
@@ -11,7 +11,7 @@ import type {
 } from './doc-builder.js';
 import type { DbExecutor } from './outbox.js';
 
-import { and, asc, eq, gt, gte, inArray, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, sql } from 'drizzle-orm';
 
 import {
   product,
@@ -48,9 +48,17 @@ type OutboxClaimRow = {
 };
 
 type ReindexJobRow = {
-  id: string;
-  started_at: Date | null | string;
+  id: number | string;
 };
+
+/** reindex 追平期间读取的 outbox 行；version 为微秒精度的 created_at 文本。 */
+export interface OutboxCatchupRow {
+  id: number;
+  op: string;
+  productId: string;
+  status: number;
+  version: string;
+}
 
 type SearchSyncDeps = {
   client: Meilisearch;
@@ -323,6 +331,7 @@ export async function processOutboxBatch(
 ): Promise<number> {
   const pgClient = await deps.pool.connect();
   let locked = false;
+  let destroyOnRelease = false;
   try {
     const lockResult = await pgClient.query<{ locked: boolean }>(
       'SELECT pg_try_advisory_lock($1, $2) AS locked',
@@ -333,9 +342,12 @@ export async function processOutboxBatch(
       return 0;
     }
 
+    // 回收处理超时的 processing 行。必须改为 status=3（待重试）而不是 0（pending）：
+    // search_outbox_pending_uq 只允许每个商品一条 status=0 行，若 API 在处理期间
+    // 已插入新的 pending 行，直接改回 0 会触发 23505 唯一索引冲突。
     await pgClient.query(
       `UPDATE search_outbox
-       SET status = 0, locked_at = NULL
+       SET status = 3, locked_at = NULL, next_retry_at = now()
        WHERE status = 1 AND locked_at < now() - ($1 * interval '1 minute')`,
       [deps.config.lockTimeoutMinutes],
     );
@@ -426,26 +438,163 @@ export async function processOutboxBatch(
         ]);
       } catch (error) {
         console.error('[search-outbox] failed to release advisory lock', error);
+        // 解锁失败时销毁连接，避免带会话级 advisory lock 的连接回到连接池。
+        destroyOnRelease = true;
       }
     }
-    pgClient.release();
+    pgClient.release(destroyOnRelease);
   }
 }
 
 /**
- * 全量重建索引：
- * 1. 基础索引存在且设置最新；
+ * 追平版本签名：status/op 或 created_at（微秒精度）任一变化都视为新版本。
+ * 同一 pending 行被 API 原地合并（ON CONFLICT DO UPDATE 更新 op/created_at）时，
+ * 签名会变化，从而在下一轮追平中重新应用当前文档。
+ */
+export function outboxCatchupSignature(
+  row: Pick<OutboxCatchupRow, 'op' | 'status' | 'version'>,
+): string {
+  return `${row.status}|${row.op}|${row.version}`;
+}
+
+/** 记录追平过程中每一行 outbox 已应用的版本。 */
+export class OutboxCatchupTracker {
+  get size(): number {
+    return this.applied.size;
+  }
+
+  private readonly applied = new Map<number, string>();
+
+  markApplied(row: OutboxCatchupRow): void {
+    this.applied.set(row.id, outboxCatchupSignature(row));
+  }
+
+  needsApply(row: OutboxCatchupRow): boolean {
+    return this.applied.get(row.id) !== outboxCatchupSignature(row);
+  }
+}
+
+export interface ReplayOutboxCatchupParams {
+  applyRow: (row: OutboxCatchupRow) => Promise<void>;
+  fetchPage: (cursor: null | number) => Promise<OutboxCatchupRow[]>;
+  maxPasses?: number;
+  pageSize?: number;
+}
+
+/**
+ * 有限轮追平 outbox 到临时索引（纯控制流，便于单测）：
+ * - 只读取并应用当前文档，绝不修改 outbox 状态/processed_at；
+ * - 每轮按键集分页扫描 pending/retry 行；与上一轮相比签名未变的行跳过；
+ * - 某轮没有任何新应用或行版本变化即结束，最多 maxPasses 轮避免无限循环。
+ * 即使追平期间仍有新事件写入/合并，swap 后这些行仍是 pending/retry，
+ * 会由常规 outbox worker 幂等重放到新索引。
+ */
+export async function replayOutboxCatchup(
+  params: ReplayOutboxCatchupParams,
+): Promise<{ applied: number; passes: number }> {
+  const tracker = new OutboxCatchupTracker();
+  const maxPasses = params.maxPasses ?? MAX_CATCHUP_PASSES;
+  const pageSize = params.pageSize ?? CATCHUP_BATCH_SIZE;
+  let applied = 0;
+  let passes = 0;
+
+  for (let pass = 0; pass < maxPasses; pass += 1) {
+    passes += 1;
+    let appliedInPass = false;
+    let cursor: null | number = null;
+    for (;;) {
+      const rows = await params.fetchPage(cursor);
+      if (rows.length === 0) {
+        break;
+      }
+      for (const row of rows) {
+        if (!tracker.needsApply(row)) {
+          continue;
+        }
+        tracker.markApplied(row);
+        await params.applyRow(row);
+        appliedInPass = true;
+        applied += 1;
+      }
+      const lastRow = rows.at(-1);
+      if (lastRow !== undefined) {
+        cursor = lastRow.id;
+      }
+      if (rows.length < pageSize) {
+        break;
+      }
+    }
+    if (!appliedInPass) {
+      break;
+    }
+  }
+  return { applied, passes };
+}
+
+const OUTBOX_CATCHUP_VERSION = sql<string>`to_char(${searchOutbox.createdAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US')`;
+
+/**
+ * 读取 outbox 中待处理/待重试（status 0/3）的行并应用到目标（临时）索引。
+ * 只读 search_outbox，不执行任何 UPDATE/INSERT；applyDocument 仅用于测试注入。
+ */
+export async function catchUpOutboxToIndex(
+  db: AppDatabase,
+  client: Meilisearch,
+  targetHandle: Index,
+  options: {
+    applyDocument?: (row: OutboxCatchupRow) => Promise<void>;
+  } = {},
+): Promise<{ applied: number; passes: number }> {
+  const applyDocument =
+    options.applyDocument ??
+    (async (row: OutboxCatchupRow) => {
+      const doc = await loadSearchDocument(db, row.productId);
+      await applyProductToIndex(
+        client,
+        targetHandle,
+        row.productId,
+        doc,
+        row.op,
+      );
+    });
+  return replayOutboxCatchup({
+    applyRow: applyDocument,
+    fetchPage: async (cursor) => {
+      const statusCondition = inArray(searchOutbox.status, [0, 3]);
+      const rows = await db
+        .select({
+          id: searchOutbox.id,
+          op: searchOutbox.op,
+          productId: searchOutbox.productId,
+          status: searchOutbox.status,
+          version: OUTBOX_CATCHUP_VERSION,
+        })
+        .from(searchOutbox)
+        .where(
+          cursor === null
+            ? statusCondition
+            : and(statusCondition, gt(searchOutbox.id, cursor)),
+        )
+        .orderBy(asc(searchOutbox.id))
+        .limit(CATCHUP_BATCH_SIZE);
+      return rows;
+    },
+  });
+}
+
+/**
+ * 全量重建索引（调用方 processReindexJobs 持有 OUTBOX_LOCK_ID 与 REINDEX_LOCK_ID）：
+ * 1. 确保基础索引存在且设置最新；
  * 2. 构建临时索引（同 settings，primaryKey=id）并全量写入在售且含可用 SKU 的商品；
- * 3. 追平重建期间产生的 outbox 事件（应用到临时索引）；
- * 4. swap 交换两个索引，随后删除旧索引。
- * 任意失败都会尽力清理临时索引并抛出异常。
+ * 3. 有限轮追平 outbox 中 pending/retry 的当前文档到临时索引——只读 outbox 不改状态，
+ *    期间 outbox worker 因 OUTBOX 锁被阻塞，不会并发消费；
+ * 4. swap 交换两个索引，随后尽力删除旧索引。
+ * 任意失败都会尽力清理临时索引并抛出异常；outbox 事件未被消费，swap 失败可安全重试。
  */
 export async function runReindex(
   deps: SearchSyncDeps,
   jobId?: number,
-  startedAt?: Date,
 ): Promise<void> {
-  const since = startedAt ?? new Date();
   const targetIndex = `${deps.config.indexName}_v${Date.now()}`;
   const { client, config, db } = deps;
   console.log('[search-reindex] start', { jobId, targetIndex });
@@ -499,71 +648,9 @@ export async function runReindex(
       hasMore = rows.length === REINDEX_PAGE_SIZE;
     }
 
-    const appliedOutboxIds = new Set<number>();
-    for (let pass = 0; pass < MAX_CATCHUP_PASSES; pass += 1) {
-      let appliedInPass = false;
-      let cursor: null | number = null;
-      for (;;) {
-        const recentCondition = or(
-          gte(searchOutbox.createdAt, since),
-          inArray(searchOutbox.status, [0, 3]),
-        );
-        const rows = await db
-          .select({
-            id: searchOutbox.id,
-            op: searchOutbox.op,
-            productId: searchOutbox.productId,
-            status: searchOutbox.status,
-          })
-          .from(searchOutbox)
-          .where(
-            cursor === null
-              ? recentCondition
-              : and(recentCondition, gt(searchOutbox.id, cursor)),
-          )
-          .orderBy(asc(searchOutbox.id))
-          .limit(CATCHUP_BATCH_SIZE);
-        if (rows.length === 0) {
-          break;
-        }
-        for (const row of rows) {
-          if (appliedOutboxIds.has(row.id)) {
-            continue;
-          }
-          const doc = await loadSearchDocument(db, row.productId);
-          await applyProductToIndex(
-            client,
-            targetHandle,
-            row.productId,
-            doc,
-            row.op,
-          );
-          if (row.status === 0 || row.status === 3) {
-            await db
-              .update(searchOutbox)
-              .set({
-                lastError: '',
-                lockedAt: null,
-                processedAt: sql`now()`,
-                status: 2,
-              })
-              .where(eq(searchOutbox.id, row.id));
-          }
-          appliedOutboxIds.add(row.id);
-          appliedInPass = true;
-        }
-        const lastRow = rows.at(-1);
-        if (lastRow !== undefined) {
-          cursor = lastRow.id;
-        }
-        if (rows.length < CATCHUP_BATCH_SIZE) {
-          break;
-        }
-      }
-      if (!appliedInPass) {
-        break;
-      }
-    }
+    // 只应用当前文档到临时索引：不更新 outbox 的 status/processed_at。
+    const catchUp = await catchUpOutboxToIndex(db, client, targetHandle);
+    console.log('[search-reindex] catch-up', { ...catchUp, jobId });
 
     const swapTask = await client.swapIndexes([
       { indexes: [targetIndex, config.indexName] },
@@ -595,23 +682,70 @@ export async function runReindex(
   }
 }
 
+async function tryAdvisoryLock(
+  pgClient: PoolClient,
+  lockId: number,
+): Promise<boolean> {
+  const result = await pgClient.query<{ locked: boolean }>(
+    'SELECT pg_try_advisory_lock($1, $2) AS locked',
+    [SEARCH_LOCK_NAMESPACE, lockId],
+  );
+  return result.rows[0]?.locked === true;
+}
+
+async function releaseAdvisoryLock(
+  pgClient: PoolClient,
+  lockId: number,
+  label: string,
+): Promise<boolean> {
+  try {
+    await pgClient.query('SELECT pg_advisory_unlock($1, $2)', [
+      SEARCH_LOCK_NAMESPACE,
+      lockId,
+    ]);
+    return true;
+  } catch (error) {
+    console.error(
+      `[search-reindex] failed to release ${label} advisory lock`,
+      error,
+    );
+    return false;
+  }
+}
+
 /**
- * 领取并执行一个 pending 的 reindex 任务（同一时刻仅一个重建任务）。
+ * 领取并执行一个 pending 的 reindex 任务（多 worker 下同一时刻仅一个重建任务）。
+ * 互斥顺序：先获取 OUTBOX_LOCK_ID 阻塞 outbox worker，再获取 REINDEX_LOCK_ID；
+ * 释放时逆序。任一锁拿不到直接返回 0，等下次 tick 重试。
  */
 export async function processReindexJobs(
   deps: SearchWorkerDeps,
 ): Promise<number> {
   const pgClient = await deps.pool.connect();
-  let locked = false;
+  let outboxLocked = false;
+  let reindexLocked = false;
+  let destroyOnRelease = false;
   try {
-    const lockResult = await pgClient.query<{ locked: boolean }>(
-      'SELECT pg_try_advisory_lock($1, $2) AS locked',
-      [SEARCH_LOCK_NAMESPACE, REINDEX_LOCK_ID],
-    );
-    locked = lockResult.rows[0]?.locked === true;
-    if (!locked) {
+    outboxLocked = await tryAdvisoryLock(pgClient, OUTBOX_LOCK_ID);
+    if (!outboxLocked) {
       return 0;
     }
+    reindexLocked = await tryAdvisoryLock(pgClient, REINDEX_LOCK_ID);
+    if (!reindexLocked) {
+      return 0;
+    }
+
+    // 持有 REINDEX 锁说明没有进程正在执行重建；超时仍为 running 的任务视为
+    // 孤儿任务（worker 崩溃/连接断开），标记失败，避免永久阻塞后续任务。
+    const timeoutMinutes = deps.config.reindexTimeoutMinutes ?? 30;
+    await pgClient.query(
+      `UPDATE search_job
+       SET status = 3, finished_at = now(), error = $2
+       WHERE type = 'reindex'
+         AND status = 1
+         AND COALESCE(started_at, created_at) < now() - ($1 * interval '1 minute')`,
+      [timeoutMinutes, `reindex job timed out after ${timeoutMinutes} minutes`],
+    );
 
     const claimResult = await pgClient.query<ReindexJobRow>(
       `UPDATE search_job
@@ -624,7 +758,7 @@ export async function processReindexJobs(
          LIMIT 1
          FOR UPDATE SKIP LOCKED
        )
-       RETURNING id, started_at`,
+       RETURNING id`,
     );
     const job = claimResult.rows[0];
     if (!job) {
@@ -632,12 +766,10 @@ export async function processReindexJobs(
     }
 
     const jobId = Number(job.id);
-    const startedAt = job.started_at ? new Date(job.started_at) : new Date();
     try {
       await runReindex(
         { client: deps.client, config: deps.config, db: deps.db },
         jobId,
-        startedAt,
       );
       await pgClient.query(
         `UPDATE search_job
@@ -665,19 +797,27 @@ export async function processReindexJobs(
     }
     return 1;
   } finally {
-    if (locked) {
-      try {
-        await pgClient.query('SELECT pg_advisory_unlock($1, $2)', [
-          SEARCH_LOCK_NAMESPACE,
-          REINDEX_LOCK_ID,
-        ]);
-      } catch (error) {
-        console.error(
-          '[search-reindex] failed to release advisory lock',
-          error,
-        );
+    // 逆序释放；解锁失败时销毁连接，避免带锁连接回到连接池造成死锁。
+    if (reindexLocked) {
+      const released = await releaseAdvisoryLock(
+        pgClient,
+        REINDEX_LOCK_ID,
+        'reindex',
+      );
+      if (!released) {
+        destroyOnRelease = true;
       }
     }
-    pgClient.release();
+    if (outboxLocked) {
+      const released = await releaseAdvisoryLock(
+        pgClient,
+        OUTBOX_LOCK_ID,
+        'outbox',
+      );
+      if (!released) {
+        destroyOnRelease = true;
+      }
+    }
+    pgClient.release(destroyOnRelease);
   }
 }

@@ -1,5 +1,6 @@
-import type { SearchResponse } from 'meilisearch';
+import type { Index, SearchResponse } from 'meilisearch';
 
+import type { SearchConfig } from '../lib/search/config.js';
 import type { AppEnv } from '../types.js';
 
 import process from 'node:process';
@@ -8,7 +9,9 @@ import { asc, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 
 import { productAttribute } from '../db/schema.js';
+import { getClientIp } from '../lib/client-ip.js';
 import { attrFieldName } from '../lib/product/spec.js';
+import { consumeFixedWindow } from '../lib/rate-limit.js';
 import { fail, ok } from '../lib/response.js';
 import {
   createMeiliClient,
@@ -17,11 +20,13 @@ import {
 import { readSearchConfig } from '../lib/search/config.js';
 import {
   buildMeiliSearchParams,
+  exceedsMaxTotalHits,
   parseSearchQuery,
 } from '../lib/search/filters.js';
 
 /** 属性设置变更刚提交时，等待下一次 worker 同步的退避时间（毫秒） */
 const SETTINGS_LAG_RETRY_DELAYS_MS = [200, 400, 600];
+const SEARCH_UNAVAILABLE_MESSAGE = '搜索服务暂不可用';
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => {
@@ -33,18 +38,26 @@ function sleep(ms: number): Promise<void> {
 export const searchRoutes = new Hono<AppEnv>();
 
 searchRoutes.get('/products', async (c) => {
-  const config = readSearchConfig(process.env);
-
-  const forwardedFor = c.req.header('x-forwarded-for');
-  const forwardedIp = forwardedFor?.split(',')[0]?.trim();
-  const ip = forwardedIp || c.req.header('x-real-ip')?.trim() || 'anonymous';
-  const rateLimitKey = `mall:search:rl:${ip}`;
+  let config: SearchConfig;
   try {
-    const count = await c.var.redis.incr(rateLimitKey);
-    if (count === 1) {
-      await c.var.redis.expire(rateLimitKey, 60);
-    }
-    if (count > config.rateLimitPerMin) {
+    // 公开搜索只使用只读 search key；生产环境仍要求 MEILI_SEARCH_KEY，
+    // 但进程无需持有 master key。
+    config = readSearchConfig(process.env, { requireMaster: false });
+  } catch (error) {
+    console.error('[search] search config invalid', error);
+    return fail(c, 503, SEARCH_UNAVAILABLE_MESSAGE);
+  }
+
+  try {
+    const ip = getClientIp(c);
+    const rateLimitKey = `mall:search:rl:${ip}`;
+    const rate = await consumeFixedWindow(
+      c.var.redis,
+      rateLimitKey,
+      config.rateLimitPerMin,
+      60,
+    );
+    if (!rate.allowed) {
       return fail(c, 429, '请求过于频繁，请稍后再试');
     }
   } catch (error) {
@@ -67,9 +80,23 @@ searchRoutes.get('/products', async (c) => {
     return fail(c, 400, parsed.message);
   }
   const query = parsed.value;
+  if (exceedsMaxTotalHits(query.page, query.pageSize, config.maxTotalHits)) {
+    return fail(
+      c,
+      400,
+      `分页超出最大结果数限制（最多 ${config.maxTotalHits} 条），请缩小筛选范围或调整分页`,
+    );
+  }
   const meiliParams = buildMeiliSearchParams(query, attributes);
 
-  const index = createMeiliClient(config, 'search').index(config.indexName);
+  let index: Index;
+  try {
+    index = createMeiliClient(config, 'search').index(config.indexName);
+  } catch (error) {
+    console.error('[search] failed to create meili client', error);
+    return fail(c, 503, SEARCH_UNAVAILABLE_MESSAGE);
+  }
+
   const searchParams = {
     facets: meiliParams.facets,
     filter: meiliParams.filter.length > 0 ? meiliParams.filter : undefined,
@@ -98,7 +125,7 @@ searchRoutes.get('/products', async (c) => {
   }
   if (result === undefined) {
     console.error('[search] query failed', lastError);
-    return fail(c, 503, '搜索服务暂不可用');
+    return fail(c, 503, SEARCH_UNAVAILABLE_MESSAGE);
   }
 
   const distribution = result.facetDistribution ?? {};

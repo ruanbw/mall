@@ -14,7 +14,7 @@ export const DEFAULT_PAGE = 1;
 export const DEFAULT_PAGE_SIZE = 20;
 export const MAX_PAGE_SIZE = 100;
 export const MAX_QUERY_LENGTH = 100;
-export const MAX_ATTRIBUTE_VALUE_LENGTH = 64;
+export const MAX_ATTRIBUTE_VALUE_LENGTH = 255;
 export const ATTR_FILTER_PREFIX = 'attr_';
 export const RANGE_MIN_PREFIX = 'min:';
 export const RANGE_MAX_PREFIX = 'max:';
@@ -169,6 +169,64 @@ function resolveAttributeFilter(
 }
 
 /**
+ * 拆分属性筛选参数值为 token 列表：
+ * - 默认以逗号分隔，并支持重复参数（由调用方合并）；
+ * - 支持反斜杠转义：`\,` 表示值内的字面逗号，`\\` 表示字面反斜杠，
+ *   因此包含逗号的值（如 `a\,b`）也能作为单个值筛选。
+ */
+export function splitAttributeFilterValues(raw: string): string[] {
+  const tokens: string[] = [];
+  let current = '';
+  for (let index = 0; index < raw.length; index += 1) {
+    const char = raw[index];
+    if (char === '\\' && index + 1 < raw.length) {
+      const next = raw[index + 1];
+      if (next === ',' || next === '\\') {
+        current += next;
+        index += 1;
+        continue;
+      }
+    }
+    if (char === ',') {
+      const token = current.trim();
+      if (token.length > 0) {
+        tokens.push(token);
+      }
+      current = '';
+      continue;
+    }
+    current += char;
+  }
+  const last = current.trim();
+  if (last.length > 0) {
+    tokens.push(last);
+  }
+  return tokens;
+}
+
+/** 第 page 页（从 1 开始）的 offset（命中数偏移）。 */
+export function computeOffset(page: number, pageSize: number): number {
+  return (page - 1) * pageSize;
+}
+
+/**
+ * 分页窗口 [offset, offset + limit) 是否超出 Meilisearch 的 maxTotalHits 上限。
+ * 非安全整数（异常大的 page）也视为越界，避免精度丢失后绕过校验。
+ */
+export function exceedsMaxTotalHits(
+  page: number,
+  pageSize: number,
+  maxTotalHits: number,
+): boolean {
+  const offset = computeOffset(page, pageSize);
+  if (!Number.isSafeInteger(offset) || offset < 0) {
+    return true;
+  }
+  const end = offset + pageSize;
+  return !Number.isSafeInteger(end) || end > maxTotalHits;
+}
+
+/**
  * 解析公开搜索接口 query 参数（严格白名单）。
  */
 export function parseSearchQuery(
@@ -298,12 +356,7 @@ export function parseSearchQuery(
 
       const tokens: string[] = [];
       for (const raw of searchParams.getAll(key)) {
-        for (const part of raw.split(',')) {
-          const token = part.trim();
-          if (token.length > 0) {
-            tokens.push(token);
-          }
-        }
+        tokens.push(...splitAttributeFilterValues(raw));
       }
       if (tokens.length === 0) {
         return { message: '参数错误', ok: false };
@@ -443,7 +496,7 @@ export function buildMeiliSearchParams(
     facets: [...facetSet],
     filter,
     limit: query.pageSize,
-    offset: (query.page - 1) * query.pageSize,
+    offset: computeOffset(query.page, query.pageSize),
   };
   const sort = query.sort === undefined ? undefined : SORT_TO_MEILI[query.sort];
   if (sort !== undefined) {

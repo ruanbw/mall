@@ -2,7 +2,13 @@ import type { SearchQueryInput } from './filters.js';
 
 import { describe, expect, it } from 'vitest';
 
-import { buildMeiliSearchParams, parseSearchQuery } from './filters.js';
+import {
+  buildMeiliSearchParams,
+  exceedsMaxTotalHits,
+  MAX_ATTRIBUTE_VALUE_LENGTH,
+  parseSearchQuery,
+  splitAttributeFilterValues,
+} from './filters.js';
 
 const ATTRIBUTES = [
   { code: 'color', inputType: 'enum' },
@@ -146,8 +152,37 @@ describe('parseSearchQuery', () => {
     expect(parseError([['attr_is_new', 'maybe']])).toBe('参数错误');
     expect(parseError([['attr_capacity_min', 'abc']])).toBe('参数错误');
     expect(parseError([['attr_capacity_max', '']])).toBe('参数错误');
-    expect(parseError([['attr_color', 'x'.repeat(65)]])).toBe('参数错误');
+    expect(parseError([['attr_color', 'x'.repeat(256)]])).toBe('参数错误');
     expect(parseError([['attr_color', ' , ']])).toBe('参数错误');
+    // 与自由属性值上限（255）保持一致：255 个字符可筛选。
+    expect(MAX_ATTRIBUTE_VALUE_LENGTH).toBe(255);
+    expect(
+      parseValue([['attr_color', 'x'.repeat(255)]]).extraFilters.color,
+    ).toEqual(['x'.repeat(255)]);
+  });
+
+  it('supports commas inside attribute values via backslash escaping', () => {
+    expect(splitAttributeFilterValues('红, 蓝')).toEqual(['红', '蓝']);
+    expect(splitAttributeFilterValues(String.raw`a\,b, c`)).toEqual([
+      'a,b',
+      'c',
+    ]);
+    expect(splitAttributeFilterValues(String.raw`a\\b,c`)).toEqual([
+      String.raw`a\b`,
+      'c',
+    ]);
+    expect(
+      parseValue([['attr_color', String.raw`a\,b,c`]]).extraFilters,
+    ).toEqual({
+      color: ['a,b', 'c'],
+    });
+    // 转义后的实际值长度按 255 校验。
+    expect(
+      parseValue([['attr_color', `${'x'.repeat(253)}\\,y`]]).extraFilters.color,
+    ).toEqual([`${'x'.repeat(253)},y`]);
+    expect(parseError([['attr_color', `${'x'.repeat(254)}\\,y`]])).toBe(
+      '参数错误',
+    );
   });
 
   it('prefers exact attribute code match before range suffix parsing', () => {
@@ -286,5 +321,22 @@ describe('buildMeiliSearchParams', () => {
     );
     expect(params.offset).toBe(50);
     expect(params.limit).toBe(25);
+  });
+});
+
+describe('exceedsMaxTotalHits', () => {
+  it('allows the exact boundary and rejects windows past maxTotalHits', () => {
+    expect(exceedsMaxTotalHits(1, 20, 10_000)).toBe(false);
+    expect(exceedsMaxTotalHits(100, 100, 10_000)).toBe(false);
+    expect(exceedsMaxTotalHits(101, 100, 10_000)).toBe(true);
+    expect(exceedsMaxTotalHits(2, 25, 50)).toBe(false);
+    expect(exceedsMaxTotalHits(3, 25, 50)).toBe(true);
+    expect(exceedsMaxTotalHits(2, 20, 50)).toBe(false);
+  });
+
+  it('rejects unsafe offsets from extremely large page numbers', () => {
+    expect(exceedsMaxTotalHits(Number.MAX_SAFE_INTEGER, 100, 10_000)).toBe(
+      true,
+    );
   });
 });
