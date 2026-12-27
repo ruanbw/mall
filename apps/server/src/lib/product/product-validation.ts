@@ -441,7 +441,7 @@ export function validateSkus(
   const seenSpecKeys = new Set<string>();
   const normalized: NormalizedSku[] = [];
 
-  for (const sku of skus) {
+  for (const [index, sku] of skus.entries()) {
     const skuCode = (sku.skuCode ?? '').trim();
     if (skuCode.length === 0) {
       return errorResult('SKU 编码不能为空');
@@ -484,7 +484,7 @@ export function validateSkus(
     if (!Number.isInteger(stock) || stock < 0 || stock > INT32_MAX) {
       return errorResult('库存必须为 0 到 2147483647 的整数');
     }
-    const sort = sku.sort ?? 0;
+    const sort = sku.sort ?? index;
     if (!Number.isInteger(sort) || sort < INT32_MIN || sort > INT32_MAX) {
       return errorResult('SKU 排序必须为整数');
     }

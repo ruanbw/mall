@@ -668,7 +668,7 @@ describe('validateSkus', () => {
           name: '',
           price: '0.00',
           skuCode: 'SKU-002',
-          sort: 0,
+          sort: 1,
           specKey: 'color=color-blue|size=size-m',
           specRows: [
             {
