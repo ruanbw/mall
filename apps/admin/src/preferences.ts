@@ -20,6 +20,8 @@ export const overridesPreferences = defineOverridesPreferences({
   // overrides
   app: {
     name: import.meta.env.VITE_APP_TITLE,
+    // 后端使用短期 access token + HttpOnly Cookie refresh token，401 时自动刷新
+    enableRefreshToken: true,
   },
   copyright: appCopyrightPreferences,
 });

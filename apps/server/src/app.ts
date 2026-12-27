@@ -1,10 +1,15 @@
 import type { AppEnv } from './types.js';
 
 import { Hono } from 'hono';
+import { HTTPException } from 'hono/http-exception';
 
 import { db } from './db/client.js';
 import { redis } from './lib/redis.js';
+import { authRoutes } from './routes/auth.js';
+import { clientAuthRoutes } from './routes/client-auth.js';
+import { clientUserRoutes } from './routes/client-user.js';
 import { healthRoutes } from './routes/health.js';
+import { userRoutes } from './routes/user.js';
 
 const app = new Hono<AppEnv>();
 
@@ -14,11 +19,26 @@ app.use(async (c, next) => {
   await next();
 });
 
+app.onError((error, c) => {
+  if (error instanceof HTTPException) {
+    return c.json(
+      { code: error.status, data: null, message: error.message || '请求失败' },
+      error.status,
+    );
+  }
+  console.error('[server] unhandled error', error);
+  return c.json({ code: 500, data: null, message: '服务器内部错误' }, 500);
+});
+
 app.get('/', (c) => c.text('Hello Hono!'));
 
 const api = new Hono<AppEnv>();
 
 api.route('/health', healthRoutes);
+api.route('/auth', authRoutes);
+api.route('/user', userRoutes);
+api.route('/client/auth', clientAuthRoutes);
+api.route('/client/user', clientUserRoutes);
 
 app.route('/api', api);
 
