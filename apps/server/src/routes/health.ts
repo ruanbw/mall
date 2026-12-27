@@ -3,6 +3,10 @@ import type { AppEnv } from '../types.js';
 import { sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 
+import { createMeiliClient } from '../lib/search/client.js';
+import { readSearchConfig } from '../lib/search/config.js';
+import { getStorage } from '../lib/storage/index.js';
+
 const healthRoutes = new Hono<AppEnv>();
 
 healthRoutes.get('/', (c) => {
@@ -13,16 +17,27 @@ healthRoutes.get('/', (c) => {
 });
 
 healthRoutes.get('/ready', async (c) => {
-  const [database, redis] = await Promise.allSettled([
+  const [database, redis, storage, search] = await Promise.allSettled([
     c.var.db.execute(sql`select 1`),
     c.var.redis.ping(),
+    // headObject 不存在的探针 key：可连通即返回 null，不产生副作用
+    Promise.resolve().then(() =>
+      getStorage().headObject('public/.healthcheck'),
+    ),
+    Promise.resolve().then(() => {
+      const config = readSearchConfig();
+      return createMeiliClient(config, 'search').health();
+    }),
   ]);
 
   const checks = {
     database: database.status === 'fulfilled',
     redis: redis.status === 'fulfilled',
+    storage: storage.status === 'fulfilled',
+    search: search.status === 'fulfilled',
   };
-  const ready = checks.database && checks.redis;
+  const ready =
+    checks.database && checks.redis && checks.storage && checks.search;
 
   return c.json(
     {
