@@ -9,6 +9,9 @@ import { authRoutes } from './routes/auth.js';
 import { clientAuthRoutes } from './routes/client-auth.js';
 import { clientUserRoutes } from './routes/client-user.js';
 import { healthRoutes } from './routes/health.js';
+import { productRoutes } from './routes/product/index.js';
+import { searchRoutes } from './routes/search.js';
+import { storageRoutes } from './routes/storage.js';
 import { userRoutes } from './routes/user.js';
 
 const app = new Hono<AppEnv>();
@@ -39,6 +42,9 @@ api.route('/auth', authRoutes);
 api.route('/user', userRoutes);
 api.route('/client/auth', clientAuthRoutes);
 api.route('/client/user', clientUserRoutes);
+api.route('/storage', storageRoutes);
+api.route('/product', productRoutes);
+api.route('/search', searchRoutes);
 
 app.route('/api', api);
 
