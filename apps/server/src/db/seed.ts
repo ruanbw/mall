@@ -23,6 +23,23 @@ const PERMISSIONS: Array<{ code: string; name: string }> = [
   { code: 'system:role:update', name: '角色修改' },
   { code: 'system:role:delete', name: '角色删除' },
   { code: 'system:permission:list', name: '权限查询' },
+  { code: 'product:brand:list', name: '品牌查询' },
+  { code: 'product:brand:create', name: '品牌新增' },
+  { code: 'product:brand:update', name: '品牌修改' },
+  { code: 'product:brand:delete', name: '品牌删除' },
+  { code: 'product:category:list', name: '分类查询' },
+  { code: 'product:category:create', name: '分类新增' },
+  { code: 'product:category:update', name: '分类修改' },
+  { code: 'product:category:delete', name: '分类删除' },
+  { code: 'product:attribute:list', name: '属性查询' },
+  { code: 'product:attribute:create', name: '属性新增' },
+  { code: 'product:attribute:update', name: '属性修改' },
+  { code: 'product:attribute:delete', name: '属性删除' },
+  { code: 'product:product:list', name: '商品查询' },
+  { code: 'product:product:create', name: '商品新增' },
+  { code: 'product:product:update', name: '商品修改' },
+  { code: 'product:product:delete', name: '商品删除' },
+  { code: 'product:search:reindex', name: '商品搜索重建' },
 ];
 
 const ROLE_NAMES: Record<string, string> = {
@@ -33,7 +50,15 @@ const ROLE_NAMES: Record<string, string> = {
 /** '*' 表示授予全部权限 */
 const ROLE_PERMISSION_CODES: Record<string, '*' | string[]> = {
   super: '*',
-  admin: ['system:user:list', 'system:role:list', 'system:permission:list'],
+  admin: [
+    'system:user:list',
+    'system:role:list',
+    'system:permission:list',
+    'product:brand:list',
+    'product:category:list',
+    'product:attribute:list',
+    'product:product:list',
+  ],
 };
 
 async function ensurePermissions() {
