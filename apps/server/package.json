@@ -37,6 +37,7 @@
     "ioredis": "catalog:",
     "meilisearch": "catalog:",
     "pg": "catalog:",
+    "pinyin-pro": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
