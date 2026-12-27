@@ -2,9 +2,14 @@ import type { Task } from 'meilisearch';
 
 import type { SearchConfig } from './config.js';
 
-import { Meilisearch } from 'meilisearch';
+import { Meilisearch, MeilisearchApiError } from 'meilisearch';
 
 import { resolveSearchApiKey } from './config.js';
+
+const SETTINGS_LAG_ERROR_CODES = new Set([
+  'invalid_search_facets',
+  'invalid_search_filter',
+]);
 
 /**
  * 创建 Meilisearch 客户端。
@@ -38,4 +43,15 @@ export async function waitTask(
     );
   }
   return task;
+}
+
+/**
+ * 判断搜索失败是否由索引设置尚未同步引起
+ * （新增/变更属性后，worker 还未把新的 filterableAttributes 写入 Meilisearch）。
+ */
+export function isSearchSettingsLagError(error: unknown): boolean {
+  if (!(error instanceof MeilisearchApiError)) {
+    return false;
+  }
+  return SETTINGS_LAG_ERROR_CODES.has(error.cause?.code ?? '');
 }

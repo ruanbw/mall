@@ -10,12 +10,24 @@ import { Hono } from 'hono';
 import { productAttribute } from '../db/schema.js';
 import { attrFieldName } from '../lib/product/spec.js';
 import { fail, ok } from '../lib/response.js';
-import { createMeiliClient } from '../lib/search/client.js';
+import {
+  createMeiliClient,
+  isSearchSettingsLagError,
+} from '../lib/search/client.js';
 import { readSearchConfig } from '../lib/search/config.js';
 import {
   buildMeiliSearchParams,
   parseSearchQuery,
 } from '../lib/search/filters.js';
+
+/** 属性设置变更刚提交时，等待下一次 worker 同步的退避时间（毫秒） */
+const SETTINGS_LAG_RETRY_DELAYS_MS = [200, 400, 600];
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
 
 /** 公开商品搜索接口，挂载在 /api/search */
 export const searchRoutes = new Hono<AppEnv>();
@@ -49,27 +61,43 @@ searchRoutes.get('/products', async (c) => {
     .where(eq(productAttribute.status, 1))
     .orderBy(asc(productAttribute.code));
 
-  const searchParams = new URL(c.req.url).searchParams;
-  const parsed = parseSearchQuery(searchParams, attributes);
+  const urlSearchParams = new URL(c.req.url).searchParams;
+  const parsed = parseSearchQuery(urlSearchParams, attributes);
   if (!parsed.ok) {
     return fail(c, 400, parsed.message);
   }
   const query = parsed.value;
   const meiliParams = buildMeiliSearchParams(query, attributes);
 
-  let result: SearchResponse;
-  try {
-    result = await createMeiliClient(config, 'search')
-      .index(config.indexName)
-      .search(query.q ?? '', {
-        facets: meiliParams.facets,
-        filter: meiliParams.filter.length > 0 ? meiliParams.filter : undefined,
-        limit: meiliParams.limit,
-        offset: meiliParams.offset,
-        sort: meiliParams.sort,
-      });
-  } catch (error) {
-    console.error('[search] query failed', error);
+  const index = createMeiliClient(config, 'search').index(config.indexName);
+  const searchParams = {
+    facets: meiliParams.facets,
+    filter: meiliParams.filter.length > 0 ? meiliParams.filter : undefined,
+    limit: meiliParams.limit,
+    offset: meiliParams.offset,
+    sort: meiliParams.sort,
+  };
+  let result: SearchResponse | undefined;
+  let lastError: unknown;
+  for (
+    let attempt = 0;
+    attempt <= SETTINGS_LAG_RETRY_DELAYS_MS.length;
+    attempt += 1
+  ) {
+    try {
+      result = await index.search(query.q ?? '', searchParams);
+      break;
+    } catch (error) {
+      lastError = error;
+      const delayMs = SETTINGS_LAG_RETRY_DELAYS_MS[attempt];
+      if (delayMs === undefined || !isSearchSettingsLagError(error)) {
+        break;
+      }
+      await sleep(delayMs);
+    }
+  }
+  if (result === undefined) {
+    console.error('[search] query failed', lastError);
     return fail(c, 503, '搜索服务暂不可用');
   }
 
