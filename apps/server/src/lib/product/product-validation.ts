@@ -1,0 +1,537 @@
+import { buildSpecKey, normalizeNumericValue } from './spec.js';
+
+export const INT32_MAX = 2_147_483_647;
+export const INT32_MIN = -2_147_483_648;
+export const MAX_PRICE = 9_999_999_999.99;
+
+const NUMERIC_PATTERN = /^-?(?:\d+(?:\.\d*)?|\.\d+)$/;
+const PRICE_PATTERN = /^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/;
+
+export interface TemplateAttributeLike {
+  code: string;
+  id: string;
+  inputType: string;
+  name: string;
+  status: number;
+  unit: string;
+  valueSource: string;
+}
+
+export interface TemplateBindingLike {
+  attribute: TemplateAttributeLike;
+  attributeId: string;
+  isRequired: boolean;
+  isVariantSpec: boolean;
+}
+
+export interface PresetValueInfo {
+  attributeId: string;
+  id: string;
+  numericValue: null | string;
+  status: number;
+  valueText: string;
+}
+
+export type PresetValueMap = Map<string, PresetValueInfo>;
+
+export interface ValidationError {
+  error: string;
+  ok: false;
+}
+
+export interface ValidationSuccess<T> {
+  ok: true;
+  value: T;
+}
+
+export type ValidationResult<T> = ValidationError | ValidationSuccess<T>;
+
+export interface SpuAttributeInput {
+  attributeId: string;
+  numericValue?: null | number | string;
+  sort?: number;
+  valueId?: null | string;
+  valueText?: null | string;
+}
+
+export interface NormalizedSpuAttribute {
+  attributeId: string;
+  numericValue: null | string;
+  sort: number;
+  valueId: null | string;
+  valueText: string;
+}
+
+export interface SkuInput {
+  costPrice?: unknown;
+  id?: string;
+  imageKey?: string;
+  marketPrice?: unknown;
+  name?: string;
+  price: unknown;
+  skuCode: string;
+  sort?: number;
+  specs?: Record<string, string>;
+  stock?: number;
+}
+
+export interface NormalizedSkuSpecRow {
+  attributeId: string;
+  attributeValueId: string;
+  numericValue: null | string;
+  valueText: string;
+}
+
+export interface NormalizedSku {
+  costPrice: string;
+  id: null | string;
+  imageKey: string;
+  marketPrice: string;
+  name: string;
+  price: string;
+  skuCode: string;
+  sort: number;
+  specKey: string;
+  specRows: NormalizedSkuSpecRow[];
+  specs: Record<string, string>;
+  stock: number;
+}
+
+interface VariantSpecDim {
+  attributeId: string;
+  code: string;
+  name: string;
+}
+
+interface NormalizedSkuSpecs {
+  specKey: string;
+  specRows: NormalizedSkuSpecRow[];
+  specs: Record<string, string>;
+}
+
+function errorResult<T>(error: string): ValidationResult<T> {
+  return { error, ok: false };
+}
+
+function successResult<T>(value: T): ValidationResult<T> {
+  return { ok: true, value };
+}
+
+/** 解析金额：接受数字或数字字符串，限制非负、上限与最多两位小数，输出两位小数字符串 */
+export function parsePrice(
+  raw: unknown,
+  label = '价格',
+): ValidationResult<string> {
+  if (typeof raw === 'number') {
+    if (!Number.isFinite(raw)) {
+      return errorResult(`${label}格式不正确`);
+    }
+    if (raw < 0) {
+      return errorResult(`${label}不能小于 0`);
+    }
+    if (raw > MAX_PRICE) {
+      return errorResult(`${label}不能超过 ${MAX_PRICE.toFixed(2)}`);
+    }
+    if (!PRICE_PATTERN.test(String(raw))) {
+      return errorResult(`${label}最多保留两位小数`);
+    }
+    return successResult(raw.toFixed(2));
+  }
+  if (typeof raw === 'string') {
+    const text = raw.trim();
+    if (text.length === 0) {
+      return errorResult(`${label}不能为空`);
+    }
+    if (!NUMERIC_PATTERN.test(text)) {
+      return errorResult(`${label}格式不正确`);
+    }
+    const value = Number(text);
+    if (!Number.isFinite(value)) {
+      return errorResult(`${label}格式不正确`);
+    }
+    if (value < 0) {
+      return errorResult(`${label}不能小于 0`);
+    }
+    if (value > MAX_PRICE) {
+      return errorResult(`${label}不能超过 ${MAX_PRICE.toFixed(2)}`);
+    }
+    if (!PRICE_PATTERN.test(text)) {
+      return errorResult(`${label}最多保留两位小数`);
+    }
+    return successResult(value.toFixed(2));
+  }
+  return errorResult(`${label}格式不正确`);
+}
+
+/** 可选金额：缺省为 '0.00'，其余按 parsePrice 校验 */
+export function parseOptionalPrice(
+  raw: unknown,
+  label = '价格',
+): ValidationResult<string> {
+  return raw === undefined ? successResult('0.00') : parsePrice(raw, label);
+}
+
+function parseNumericInput(raw: unknown): null | number {
+  if (typeof raw === 'number') {
+    return Number.isFinite(raw) ? raw : null;
+  }
+  if (typeof raw === 'string') {
+    const text = raw.trim();
+    if (text.length === 0 || !NUMERIC_PATTERN.test(text)) {
+      return null;
+    }
+    const value = Number(text);
+    return Number.isFinite(value) ? value : null;
+  }
+  return null;
+}
+
+/** 生效模板中的 SKU 规格维度（启用的 isVariantSpec 属性） */
+export function activeVariantSpecDims(
+  template: TemplateBindingLike[],
+): VariantSpecDim[] {
+  return template
+    .filter(
+      (binding) => binding.attribute.status === 1 && binding.isVariantSpec,
+    )
+    .map((binding) => ({
+      attributeId: binding.attributeId,
+      code: binding.attribute.code,
+      name:
+        binding.attribute.name || binding.attribute.code || binding.attributeId,
+    }));
+}
+
+function normalizeSpuAttribute(
+  input: SpuAttributeInput,
+  binding: TemplateBindingLike,
+  presetValues: PresetValueMap,
+  index: number,
+): ValidationResult<NormalizedSpuAttribute> {
+  const meta = binding.attribute;
+  const name = meta.name || meta.code || binding.attributeId;
+  const sort = input.sort ?? index;
+
+  if (meta.valueSource === 'preset') {
+    const valueId = input.valueId ?? null;
+    if (!valueId) {
+      return errorResult(`${name}必须选择预设值`);
+    }
+    const preset = presetValues.get(valueId);
+    if (
+      !preset ||
+      preset.attributeId !== binding.attributeId ||
+      preset.status !== 1
+    ) {
+      return errorResult(`${name}的预设值不存在或已停用`);
+    }
+    const valueText = preset.valueText;
+    if (
+      meta.inputType === 'bool' &&
+      valueText !== 'true' &&
+      valueText !== 'false'
+    ) {
+      return errorResult(`${name}的值必须为 true 或 false`);
+    }
+    let numericValue: null | string = null;
+    if (meta.inputType === 'number') {
+      const parsed = parseNumericInput(preset.numericValue ?? valueText);
+      if (parsed === null) {
+        return errorResult(`${name}必须为数字`);
+      }
+      numericValue = String(normalizeNumericValue(parsed));
+    } else if (meta.inputType !== 'bool') {
+      numericValue = preset.numericValue;
+    }
+    return successResult({
+      attributeId: binding.attributeId,
+      numericValue,
+      sort,
+      valueId,
+      valueText,
+    });
+  }
+
+  if (input.valueId) {
+    return errorResult(`${name}不支持选择预设值`);
+  }
+  const valueText = (input.valueText ?? '').trim();
+  if (valueText.length === 0) {
+    return errorResult(`${name}不能为空`);
+  }
+  if (valueText.length > 255) {
+    return errorResult(`${name}长度不能超过 255 个字符`);
+  }
+  let numericValue: null | string = null;
+  if (meta.inputType === 'number') {
+    const hasNumeric =
+      input.numericValue !== undefined &&
+      input.numericValue !== null &&
+      input.numericValue !== '';
+    const parsed = parseNumericInput(
+      hasNumeric ? input.numericValue : valueText,
+    );
+    if (parsed === null) {
+      return errorResult(`${name}必须为数字`);
+    }
+    numericValue = String(normalizeNumericValue(parsed));
+  } else if (
+    meta.inputType === 'bool' &&
+    valueText !== 'true' &&
+    valueText !== 'false'
+  ) {
+    return errorResult(`${name}的值必须为 true 或 false`);
+  }
+  return successResult({
+    attributeId: binding.attributeId,
+    numericValue,
+    sort,
+    valueId: null,
+    valueText,
+  });
+}
+
+/**
+ * 校验 SPU 普通属性值：未知属性、重复属性、预设/自由填写规则、必填属性。
+ * 仅 status=1 的模板绑定参与校验；multi_enum 允许同一属性多条不同取值，
+ * 其余 inputType 的同一属性只能出现一次。
+ */
+export function validateSpuAttributes(
+  attributes: SpuAttributeInput[],
+  template: TemplateBindingLike[],
+  presetValues: PresetValueMap,
+  attributeNames?: Map<string, string>,
+): ValidationResult<NormalizedSpuAttribute[]> {
+  const activeBindings = new Map<string, TemplateBindingLike>();
+  const displayNames = new Map<string, string>();
+  for (const binding of template) {
+    displayNames.set(
+      binding.attributeId,
+      binding.attribute.name || binding.attribute.code || binding.attributeId,
+    );
+    if (binding.attribute.status === 1) {
+      activeBindings.set(binding.attributeId, binding);
+    }
+  }
+
+  const providedIds = new Set<string>();
+  const seenSingleIds = new Set<string>();
+  const seenMultiValues = new Map<string, Set<string>>();
+  const normalized: NormalizedSpuAttribute[] = [];
+  for (const [index, attribute] of attributes.entries()) {
+    const binding = activeBindings.get(attribute.attributeId);
+    if (!binding) {
+      const name =
+        displayNames.get(attribute.attributeId) ??
+        attributeNames?.get(attribute.attributeId) ??
+        attribute.attributeId;
+      return errorResult(`属性不在该类目模板中：${name}`);
+    }
+    const isMultiEnum = binding.attribute.inputType === 'multi_enum';
+    if (!isMultiEnum && seenSingleIds.has(attribute.attributeId)) {
+      return errorResult('属性重复');
+    }
+    const result = normalizeSpuAttribute(
+      attribute,
+      binding,
+      presetValues,
+      index,
+    );
+    if (!result.ok) {
+      return result;
+    }
+    if (isMultiEnum) {
+      const valueKey =
+        result.value.valueId === null
+          ? `text:${result.value.valueText}`
+          : `id:${result.value.valueId}`;
+      const seenValues =
+        seenMultiValues.get(attribute.attributeId) ?? new Set<string>();
+      if (seenValues.has(valueKey)) {
+        return errorResult('属性重复');
+      }
+      seenValues.add(valueKey);
+      seenMultiValues.set(attribute.attributeId, seenValues);
+    } else {
+      seenSingleIds.add(attribute.attributeId);
+    }
+    providedIds.add(attribute.attributeId);
+    normalized.push(result.value);
+  }
+
+  for (const binding of template) {
+    if (
+      binding.attribute.status === 1 &&
+      binding.isRequired &&
+      !binding.isVariantSpec &&
+      !providedIds.has(binding.attributeId)
+    ) {
+      const name =
+        binding.attribute.name || binding.attribute.code || binding.attributeId;
+      return errorResult(`缺少必填属性：${name}`);
+    }
+  }
+
+  return successResult(normalized);
+}
+
+function normalizeSkuSpecs(
+  inputSpecs: Record<string, string>,
+  variantDims: VariantSpecDim[],
+  dimByCode: Map<string, VariantSpecDim>,
+  presetValues: PresetValueMap,
+): ValidationResult<NormalizedSkuSpecs> {
+  for (const code of Object.keys(inputSpecs)) {
+    if (!dimByCode.has(code)) {
+      return errorResult(`SKU 规格不在模板中：${code}`);
+    }
+  }
+  if (variantDims.length === 0) {
+    return successResult({ specKey: '', specRows: [], specs: {} });
+  }
+
+  const specs: Record<string, string> = {};
+  const specRows: NormalizedSkuSpecRow[] = [];
+  const keyEntries: Array<{
+    attributeCode: string;
+    attributeValueId: string;
+  }> = [];
+  for (const dim of variantDims) {
+    const valueId = inputSpecs[dim.code];
+    if (!valueId) {
+      return errorResult(`SKU 缺少规格：${dim.name}`);
+    }
+    const preset = presetValues.get(valueId);
+    if (
+      !preset ||
+      preset.attributeId !== dim.attributeId ||
+      preset.status !== 1
+    ) {
+      return errorResult(`SKU 规格值不存在：${dim.name}`);
+    }
+    specs[dim.code] = valueId;
+    keyEntries.push({ attributeCode: dim.code, attributeValueId: valueId });
+    specRows.push({
+      attributeId: dim.attributeId,
+      attributeValueId: valueId,
+      numericValue: preset.numericValue,
+      valueText: preset.valueText,
+    });
+  }
+  return successResult({
+    specKey: buildSpecKey(keyEntries),
+    specRows,
+    specs,
+  });
+}
+
+/**
+ * 校验 SKU 列表：编码/名称/价格/库存/排序/图片 key、规格组合（维度齐全、值合法、
+ * 组合不重复）。提交的 SKU 均视为启用（status=1）。
+ */
+export function validateSkus(
+  skus: SkuInput[],
+  template: TemplateBindingLike[],
+  presetValues: PresetValueMap,
+): ValidationResult<NormalizedSku[]> {
+  const variantDims = activeVariantSpecDims(template);
+  const dimByCode = new Map(variantDims.map((dim) => [dim.code, dim]));
+  const seenCodes = new Set<string>();
+  const seenIds = new Set<string>();
+  const seenSpecKeys = new Set<string>();
+  const normalized: NormalizedSku[] = [];
+
+  for (const sku of skus) {
+    const skuCode = (sku.skuCode ?? '').trim();
+    if (skuCode.length === 0) {
+      return errorResult('SKU 编码不能为空');
+    }
+    if (skuCode.length > 64) {
+      return errorResult('SKU 编码长度不能超过 64 个字符');
+    }
+    if (seenCodes.has(skuCode)) {
+      return errorResult('SKU 编码重复');
+    }
+    seenCodes.add(skuCode);
+
+    const id = sku.id || null;
+    if (id) {
+      if (seenIds.has(id)) {
+        return errorResult('SKU 重复');
+      }
+      seenIds.add(id);
+    }
+
+    const name = (sku.name ?? '').trim();
+    if (name.length > 128) {
+      return errorResult('SKU 名称长度不能超过 128 个字符');
+    }
+
+    const priceResult = parsePrice(sku.price, 'SKU 价格');
+    if (!priceResult.ok) {
+      return errorResult(priceResult.error);
+    }
+    const marketPriceResult = parseOptionalPrice(sku.marketPrice, '市场价');
+    if (!marketPriceResult.ok) {
+      return errorResult(marketPriceResult.error);
+    }
+    const costPriceResult = parseOptionalPrice(sku.costPrice, '成本价');
+    if (!costPriceResult.ok) {
+      return errorResult(costPriceResult.error);
+    }
+
+    const stock = sku.stock ?? 0;
+    if (!Number.isInteger(stock) || stock < 0 || stock > INT32_MAX) {
+      return errorResult('库存必须为 0 到 2147483647 的整数');
+    }
+    const sort = sku.sort ?? 0;
+    if (!Number.isInteger(sort) || sort < INT32_MIN || sort > INT32_MAX) {
+      return errorResult('SKU 排序必须为整数');
+    }
+    const imageKey = sku.imageKey ?? '';
+    if (imageKey.length > 512) {
+      return errorResult('SKU 图片 key 长度不能超过 512 个字符');
+    }
+
+    const specsResult = normalizeSkuSpecs(
+      sku.specs ?? {},
+      variantDims,
+      dimByCode,
+      presetValues,
+    );
+    if (!specsResult.ok) {
+      return errorResult(specsResult.error);
+    }
+    if (seenSpecKeys.has(specsResult.value.specKey)) {
+      return errorResult('SKU 规格组合重复');
+    }
+    seenSpecKeys.add(specsResult.value.specKey);
+
+    normalized.push({
+      costPrice: costPriceResult.value,
+      id,
+      imageKey,
+      marketPrice: marketPriceResult.value,
+      name,
+      price: priceResult.value,
+      skuCode,
+      sort,
+      specKey: specsResult.value.specKey,
+      specRows: specsResult.value.specRows,
+      specs: specsResult.value.specs,
+      stock,
+    });
+  }
+
+  return successResult(normalized);
+}
+
+/** 在售（status=1）商品至少需要一个启用 SKU；返回错误信息或 null */
+export function validateOnSaleSkuRequirement(
+  status: number,
+  activeSkuCount: number,
+): null | string {
+  return status === 1 && activeSkuCount < 1
+    ? '在售商品至少需要一个启用 SKU'
+    : null;
+}
