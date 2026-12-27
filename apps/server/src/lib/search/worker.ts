@@ -16,7 +16,7 @@ export interface SearchWorkerDeps {
 
 /**
  * 搜索同步 worker：定时消费 outbox、执行 reindex 任务，
- * 首次 tick 时懒加载索引与设置（失败则下个 tick 重试）。
+ * 每个 tick 校验索引设置哈希（属性字典变更时自动同步 filterable/searchable 等设置）。
  */
 export class SearchWorker {
   private readonly client: Meilisearch;
@@ -24,7 +24,6 @@ export class SearchWorker {
   private readonly db: AppDatabase;
   private interval: null | ReturnType<typeof setInterval> = null;
   private readonly pool: Pool;
-  private settingsReady = false;
   private tickPromise: null | Promise<void> = null;
 
   constructor(deps: SearchWorkerDeps) {
@@ -76,17 +75,12 @@ export class SearchWorker {
 
   private async runTick(): Promise<void> {
     try {
-      if (!this.settingsReady) {
-        try {
-          await ensureIndexSettings(this.db, this.client, this.config);
-          this.settingsReady = true;
-        } catch (error) {
-          console.error(
-            '[search-worker] failed to ensure index settings',
-            error,
-          );
-          return;
-        }
+      try {
+        // 每次 tick 重算设置哈希：属性新增/修改/停用后无需手动重建即可生效
+        await ensureIndexSettings(this.db, this.client, this.config);
+      } catch (error) {
+        console.error('[search-worker] failed to ensure index settings', error);
+        return;
       }
       const deps = this.buildDeps();
       await processOutboxBatch(deps);
