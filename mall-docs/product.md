@@ -28,16 +28,16 @@
 ## 数据模型
 
 - **品牌 `product_brand`**：名称唯一、Logo object key、描述、排序、启停状态。
-- **分类 `product_category`**：树形（`parent_id`），冗余 `level`、`ancestor_ids`（含自身与全部祖先，GIN 索引）、`is_leaf`，最大层级 4。叶子类目才能挂商品；移动时校验防环与层级并重算整棵子树的层级/祖先链，同时为子树内商品入队搜索更新。
-- **属性 `product_attribute`**：全局唯一不可变 `code`（`^[a-z][a-z0-9_]{0,39}$`），`input_type ∈ enum | multi_enum | number | text | bool`，`value_source ∈ preset | free`，可选单位 `unit`。
-- **属性预设值 `product_attribute_value`**：`(attribute_id, value_text)` 唯一，`numeric_value` 用于数值归一化，含排序与启停。
+- **分类 `product_category`**：树形（`parent_id`），冗余 `level`、`ancestor_ids`（含自身与全部祖先，GIN 索引）、`is_leaf`，最大层级 4。叶子类目才能作为商品默认分类；新增子分类/移入子分类前会检查目标是否被商品默认分类引用（409）；删除最后一个子分类时恢复父分类 `is_leaf=true`。新增/移动/删除/模板写入在事务内用分类树 advisory xact lock 串行化，移动时在锁内重算子树层级与祖先链、校验防环，并为受影响商品入队搜索更新。
+- **属性 `product_attribute`**：全局唯一不可变 `code`（`^[a-z][a-z0-9_]{0,39}$`），`input_type ∈ enum | multi_enum | number | text | bool`，`value_source ∈ preset | free`，可选单位 `unit`。被模板/商品/SKU 引用的属性禁止禁用或修改 `input_type`/`value_source`（409）。
+- **属性预设值 `product_attribute_value`**：`(attribute_id, value_text)` 唯一，`numeric_value` 用于数值归一化，含排序与启停。数值限制在 `numeric(18,4)` 的安全范围 ±99,999,999,999,999；被商品/SKU 引用的预设值禁止禁用（409）。
 - **类目属性模板 `product_category_attribute`**：主键 `(category_id, attribute_id)`，配置 `is_required / is_filterable / is_searchable / is_variant_spec / sort`。生效模板沿类目祖先链合并，同一属性以**离叶子最近的类目**配置为准（nearest-wins）。SKU 规格维度仅允许 `enum + preset` 的属性。
 - **商品 SPU `product`**：`brand_id`（默认品牌）、`category_id`（默认叶子类目）、`status`（0 草稿 / 1 在售 / 2 下架）、`version` 乐观锁、`spu_code` 唯一。
 - **附加关系 `product_brand_rel` / `product_category_rel`**：商品可关联多个附加品牌、附加分类（默认就唯一的那一项不能重复出现）。附加分类仅用于展示/搜索，不影响属性模板。
 - **图集 `product_image`**：只存 object key，`sort` 最小的为主图；SKU 图存 `product_sku.image_key`。
 - **普通属性值 `product_attribute_value_rel`**：SPU 级属性值（`value_id` 预设值或 `value_text`/`numeric_value` 自由值）；`multi_enum` 允许同一属性多条不同值。
 - **SKU `product_sku`**：`sku_code` 唯一，价格字段 `numeric(12,2)`、`stock >= 0` 检查约束，`status` 1 启用 / 0 停用；`spec_key` 为规范化规格串（`code=valueId|...` 按 code 升序），部分唯一索引保证同一商品启用 SKU 的规格组合不重复。`specs` JSONB 是快照，真相源为 `product_sku_spec_value`（`(sku_id, attribute_id)` 唯一）。
-- 更新商品时：提交中省略的旧 SKU 会被置为停用（而非物理删除）；规格组合变化会同时更新 `spec_key` 与 `specs`。
+- 更新商品时：提交中省略的旧 SKU 会被置为停用（而非物理删除）并保留原 `sku_code`（仍占用全局唯一索引）；同一商品内本次提交的已有 SKU 支持交换/链式修改编码（事务内先写临时唯一编码，再写最终编码）；规格组合变化会同时更新 `spec_key` 与 `specs`。
 - **搜索 outbox `search_outbox`**：与业务写操作同事务写入，按商品聚合（`status = 0` 时 `product_id` 唯一）；无外键，商品硬删后仍保留 tombstone 事件用于删除索引文档。状态 0 pending / 1 processing / 2 done / 3 待重试 / 4 dead。
 - **搜索任务 `search_job`**：如 `type = 'reindex'`，状态 0 pending / 1 running / 2 done / 3 failed。
 - **搜索状态 `search_state`**：键值对，如 `settings_hash:<indexName>`。
@@ -53,22 +53,26 @@
   - 在售（status=1）商品至少需要一个 SKU / 一个启用 SKU。
 - 图片、品牌 Logo 的 object key 通过 `verifyUploadedObject` 做 `headObject` 校验（场景前缀 + 对象存在），防止提交未上传或跨场景的 key。
 - 商品更新使用 `version` 乐观锁：版本不一致返回 409；成功后 `version + 1`，详情/更新响应返回最新完整数据。
+- 商品状态切换 `PATCH /api/product/products/:id/status` 同样必须携带当前 `version`，不一致返回 409。
+- 预设值改名/改数值时，在更新 `product_attribute_value` 的同一事务内同步回写 `product_attribute_value_rel`（按 `value_id`）与 `product_sku_spec_value`（按 `attribute_value_id`）的 `value_text/numeric_value` 快照，并调用 `enqueueProductsByAttribute` 重建受影响商品。数值属性修改展示文本时必须同时提供新的数字值；非数值属性强制清空 `numeric_value`。
+- 品牌/分类信息更新、属性 `input_type`/`value_source` 变更会在同一事务内调用对应 outbox fan-out，避免搜索索引保留旧名称或旧动态字段。
+- 品牌、分类、模板绑定、预设值、SPU 与 SKU 的 `sort` 均限制在 int32 范围；数值属性值/预设值超出 `numeric(18,4)` 安全范围时返回 400。分类模板 `PUT` 响应与 `GET` 一致，返回 `{ effective, own }`。
 
 ## 对象存储抽象层
 
-`apps/server/src/lib/storage/types.ts` 定义 `ObjectStorage` 接口：`createUploadTicket`、`putObject`、`headObject`、`getUrl`、`deleteObject`、`deleteObjects`、`listObjects`。`index.ts` 按 `STORAGE_DRIVER` 懒加载具体驱动：
+`apps/server/src/lib/storage/types.ts` 定义 `ObjectStorage` 接口：`checkReady`、`createUploadTicket`、`putObject`、`headObject`、`getUrl`、`deleteObject`、`deleteObjects`、`listObjects`。`index.ts` 按 `STORAGE_DRIVER` 懒加载具体驱动：
 
 | 驱动 | 实现 | 说明 |
 | --- | --- | --- |
 | `s3` | `s3.ts`（AWS SDK v3 + presigner） | S3 协议，默认对接本地 RustFS；`forcePathStyle` 可配；可对接任何 S3 兼容服务 |
 | `fs` | `fs.ts` + `fs-sign.ts` | 本地磁盘，上传/读取走 `/api/storage/fs/*` HMAC 签名链接；默认开发驱动 |
-| `oss` | `oss.ts`（ali-oss） | 阿里云 OSS 预签名上传/访问 |
+| `oss` | `oss.ts`（ali-oss） | 阿里云 OSS 预签名上传/访问；`STORAGE_OSS_PUBLIC_BASE_URL` 仅用于公开读 URL，CNAME 访问需显式 `STORAGE_OSS_CNAME=true` 且 `STORAGE_OSS_ENDPOINT` 为绑定 Bucket 的自定义域名 |
 
 **切换 / 扩展（例如腾讯云 COS）**：新增一个实现 `ObjectStorage` 的驱动文件，在 `config.ts` 增加配置读取分支，在 `index.ts` 的 `createStorage` 注册驱动名即可；业务路由、上传组件与脚本只依赖抽象接口。COS 原生兼容 S3 协议，也可直接用 `STORAGE_DRIVER=s3` 指向 COS 的 endpoint。
 
 ### 浏览器直传流程
 
-1. 前端调用 `POST /api/storage/presign`（管理员登录），提交 `{ scene, contentType, size }`。
+1. 前端调用 `POST /api/storage/presign`（管理员登录且具备 `storage:upload` 权限），提交 `{ scene, contentType, size }`。
 2. 服务端校验场景（`brand/category/attribute/product/sku`）、图片 MIME 白名单（jpeg/png/webp/avif，拒绝 SVG）与大小上限（品牌/分类/属性 2MB，商品/SKU 10MB），按场景生成 `public/<scene>s/<uuid>.<ext>` 的 key，签发上传凭证（S3/OSS 预签名 URL；fs 为签名上传端点，含 `key/exp/ct/len/sig`）。
 3. 浏览器按返回的 `method/headers/uploadUrl` 直接 PUT 上传（不经过 API 鉴权）。
 4. 表单提交时把 `key` 交给业务接口，服务端 `headObject` 校验存在与大小/类型后入库。
@@ -77,8 +81,11 @@
 
 - `public/` 前缀为公开读（`getUrl` 返回 `STORAGE_PUBLIC_BASE_URL` 拼接地址）；非 `public/` 返回限时签名地址。
 - S3（RustFS）浏览器直传需要桶 CORS 配置，由 `storage:init` 写入允许来源（`RUSTFS_CORS_ALLOWED_ORIGINS`，默认 `http://localhost:5666`）。
-- `storage:init`：初始化桶/公开读策略/CORS（S3 驱动）或本地目录与密钥校验。
-- `storage:gc [--dry-run] [--grace-hours=N]`：列出 `public/` 下对象，挑出未被商品图/SKU 图/品牌 Logo/分类图标引用且超过宽限期（默认 24h，`STORAGE_GC_GRACE_HOURS` 可配）的孤儿对象并删除（`--dry-run` 仅打印）。
+- fs 读取路由直接以流式响应返回文件并设置长度/类型/缓存头，不再泄漏文件描述符；fs 上传在读取请求体前校验 `Content-Length` 与签名一致并拒绝 chunked 请求；全局 API 另有 11MB 请求体上限。
+- `storage:init`：初始化桶/公开读策略/CORS（S3 驱动）或本地目录；CORS 设置失败现在会抛错并以非零退出，不再静默成功。
+- `storage:gc [--dry-run] [--grace-hours=N]`：列出 `public/` 下对象，挑出未被商品图/SKU 图/品牌 Logo/分类图标引用且超过宽限期（默认 24h，`STORAGE_GC_GRACE_HOURS` 可配）的孤儿对象并删除（`--dry-run` 仅打印）。`--grace-hours` 必须是 > 0 的有限数，非法值报错退出；S3 批量删除会检查逐键 `Errors`。
+- fs 密钥：`STORAGE_FS_SECRET` 必须显式 ≥32 位；仓库内已知开发密钥仅非生产且 `ALLOW_INSECURE_DEV_SECRETS=true` 可用，生产始终拒绝。OSS V1 预签名 PUT 不绑定 `Content-Length`，超大对象仍由业务保存前 `verifyUploadedObject` 校验拒绝，属于已知限制。
+- 就绪探测：`/api/health/ready` 的 storage 检查调用驱动 `checkReady()`：fs 校验根目录可访问且为目录、S3 执行 `HeadBucket`、OSS 查询桶信息，桶/目录缺失返回 503。
 
 ## 搜索（Meilisearch）
 
@@ -94,26 +101,27 @@
 
 ### 索引设置自动同步
 
-- `buildIndexSettings(attributes)` 生成确定性 settings：searchable（`name/subtitle/spu_code/brand_names/category_names/attr_text`）、filterable（基础字段 + 所有属性的动态字段，含停用属性，避免启停触发重建）、sortable（`min_price/max_price/sales_count/total_stock/created_at/updated_at`）、typoTolerance、`maxTotalHits = 1000` 等。
-- 哈希存入 `search_state.settings_hash:spu_search`。`ensureIndexSettings` 比对数据库属性字典生成的哈希，变化时调用 `updateSettings` 等待任务完成再落库哈希。
+- `buildIndexSettings(attributes, maxTotalHits)` 生成确定性 settings：searchable（`name/subtitle/spu_code/brand_names/category_names/attr_text`）、filterable（基础字段 + 所有属性的动态字段，含停用属性，避免启停触发重建）、sortable（`min_price/max_price/sales_count/total_stock/created_at/updated_at`）、typoTolerance、`maxTotalHits`（`SEARCH_MAX_TOTAL_HITS`，默认 `10000`）等。
+- 哈希存入 `search_state.settings_hash:spu_search`。`ensureIndexSettings` 仍比对数据库属性字典生成的哈希，但每个 tick 也会读取 Meilisearch 实际 settings 做语义比较（忽略默认字段与集合顺序差异），不一致时重新写入，修复外部重置/切换实例导致的漂移。`ensureIndex` 只把 404 / `index_not_found` 当作未创建，鉴权/网络/5xx 原样抛出。
 - 搜索 worker 每个 tick 都会检查一次 settings；属性新增/修改后下一次 tick 自动生效。
 - 搜索接口在 Meilisearch 返回 `invalid_search_facets` / `invalid_search_filter`（设置尚未同步的短暂窗口）时按退避重试（200/400/600ms），避免刚加属性即 503。
 
 ### outbox 同步与重试
 
-- 所有商品写操作（创建、更新、状态变更、删除、分类移动影响子树商品）在事务内 `enqueueProductSearchEvent(tx, productId)` 写入/聚合 outbox。
-- worker（`worker:search`，默认每 `SEARCH_WORKER_INTERVAL_MS=1000` 毫秒 tick，`SEARCH_OUTBOX_BATCH_SIZE=100`）通过 PostgreSQL 会话级 advisory lock 单飞领取 outbox（`FOR UPDATE SKIP LOCKED`），处理超时（5 分钟）的 processing 记录可回收。
+- 所有商品写操作（创建、更新、状态变更、删除）在事务内 `enqueueProductSearchEvent(tx, productId)` 写入/聚合 outbox；品牌/分类改名或移动、属性结构变更、预设值更新在各自事务内调用 `enqueueProductsByBrand` / `enqueueProductsByCategory` / `enqueueProductsByAttribute` fan-out helper。冲突更新始终将 `op` 设为 `upsert`。
+- worker（`worker:search`，默认每 `SEARCH_WORKER_INTERVAL_MS=1000` 毫秒 tick，`SEARCH_OUTBOX_BATCH_SIZE=100`）通过 PostgreSQL 会话级 advisory lock 单飞领取 outbox（`FOR UPDATE SKIP LOCKED`）；处理超过 5 分钟的 processing 记录回收为 `status=3`（待重试，立即重排），不会改回 `pending` 从而与同商品新的 pending 行撞部分唯一索引。
 - 处理时重建该商品的搜索文档并写入/删除 Meilisearch 文档；失败按 `2^retryCount` 秒指数退避（上限 300s），`maxRetries = 10` 后标记 dead（status=4），错误记录在 `last_error`。
 
 ### 全量重建（reindex）
 
 1. `POST /api/product/search/reindex`（权限 `product:search:reindex`）或 `search:reindex` 脚本插入 `search_job`。
-2. worker 领取任务：创建临时索引 `${indexName}_v${timestamp}`，应用最新 settings，keyset 分页导入所有在售商品，追平 since 时间点以来的 outbox 事件与待重试/未完成事件，调用 Meilisearch `swapIndexes` 原子切换别名，再删除旧索引。
-3. `GET /api/product/search/status` 返回 outbox 各状态计数、最近 10 条任务、Meilisearch 文档数与可用性。
+2. worker 必须先取得 outbox advisory lock（与 outbox worker 互斥）再取得 reindex lock；创建临时索引 `${indexName}_v${timestamp}`，应用最新 settings，keyset 分页导入所有在售商品，对当前 pending/retry 事件做只读有限轮追平（不修改 outbox 的 status/processed_at），调用 Meilisearch `swapIndexes` 原子切换，再释放锁并删除旧索引。
+3. 追平只把当前文档写入临时索引；swap 成功后待处理事件仍由常规 outbox worker 对新基础索引幂等重放。swap 失败只清理临时索引，事件保持 pending/retry，下次可重试，不会出现“live 索引未收到更新但事件已 done”。reindex 任务 `status=1` 超过 30 分钟会被标记失败回收。
+4. `GET /api/product/search/status` 返回 outbox 各状态计数、最近 10 条任务、Meilisearch 文档数与可用性；`getStats` 使用 master key（search-only key 没有 `stats.get` 权限）。
 
 ### 公开搜索接口
 
-`GET /api/search/products`（无需登录，Redis 按 IP 限流 `SEARCH_RATE_LIMIT_PER_MIN` 默认 120/分钟，Redis 异常时跳过限流）：
+`GET /api/search/products`（无需登录，Redis 按客户端 IP 固定窗口限流 `SEARCH_RATE_LIMIT_PER_MIN` 默认 120/分钟；只有 `TRUST_PROXY_HOPS > 0` 才信任 `X-Forwarded-For`，否则使用 TCP 连接地址；Redis 异常时跳过限流）。公开搜索服务进程只要求 `MEILI_SEARCH_KEY`（生产必填），不要求持有 master key：
 
 | 参数 | 说明 |
 | --- | --- |
@@ -121,10 +129,10 @@
 | `brandId` / `categoryId` | UUID；品牌匹配默认+附加品牌，分类匹配默认+附加分类及祖先链包含该分类的商品 |
 | `priceMin` / `priceMax` | 价格区间（≥0，按 `min_price`/`max_price` 过滤） |
 | `inStock` | `true/false`；false 匹配 `total_stock = 0` |
-| `attr_<code>` | enum/multi_enum/bool 属性筛选；多值用逗号分隔或重复参数 |
+| `attr_<code>` | enum/multi_enum/bool 属性筛选；多值用逗号分隔或重复参数；值内逗号写成 `\,`、反斜杠写成 `\\`；单个值长度上限 255（覆盖预设值与自由值） |
 | `attr_<code>_min` / `attr_<code>_max` | number 属性范围筛选 |
 | `sort` | `relevance`（默认）/ `price_asc` / `price_desc` / `sales_desc` / `newest` |
-| `page` / `pageSize` | 默认 1 / 20，pageSize ≤ 100 |
+| `page` / `pageSize` | 默认 1 / 20，pageSize ≤ 100；`page * pageSize` 超出 `maxTotalHits`（默认 10000）返回 400 |
 
 未知参数或非法值返回 400；返回 `{ items, total, page, pageSize, facets: { brands, categories, attributes }, processingTimeMs }`，其中 `facets.attributes` 按启用的 enum/multi_enum/bool 属性返回值分布。
 
@@ -139,26 +147,26 @@
 
 ## API 一览（`/api` 前缀）
 
-- 存储：`POST /storage/presign`、`PUT /storage/fs/upload`（fs 驱动）、`GET /storage/fs/*`（fs 读取，签名）。
+- 存储：`POST /storage/presign`（需 `storage:upload`）、`PUT /storage/fs/upload`（fs 驱动）、`GET /storage/fs/*`（fs 读取，签名）。
 - 品牌 `/product/brands`：`GET /`（分页/关键词/状态）、`GET /options`、`POST /`、`PUT /:id`、`DELETE /:id`。
-- 分类 `/product/categories`：`GET /tree`、`GET /options`、`POST /`、`PUT /:id`、`PUT /:id/move`、`GET/PUT /:id/template`、`DELETE /:id`。
+- 分类 `/product/categories`：`GET /tree`、`GET /options`、`POST /`（被默认商品引用的父分类返回 409）、`PUT /:id`、`PUT /:id/move`（目标被默认商品引用返回 409）、`GET/PUT /:id/template`（均返回 `{ effective, own }`）、`DELETE /:id`（最后子分类删除后恢复父 `isLeaf`）。
 - 属性 `/product/attributes`：`GET /`、`GET /options`、`GET /:id`、`POST /`、`PUT /:id`、`DELETE /:id`、`POST /:id/values`、`PUT /:id/values/:valueId`、`DELETE /:id/values/:valueId`。
-- 商品 `/product/products`：`GET /`（keyword/status/brandId/categoryId/分页，返回聚合价格/库存/主图）、`GET /:id`、`POST /`、`PUT /:id`（乐观锁）、`PATCH /:id/status`、`DELETE /:id`。
+- 商品 `/product/products`：`GET /`（keyword/status/brandId/categoryId/分页，返回聚合价格/库存/主图）、`GET /:id`、`POST /`、`PUT /:id`（乐观锁）、`PATCH /:id/status`（请求体 `{ status, version }`，版本不一致 409）、`DELETE /:id`。
 - 搜索运维 `/product/search`：`POST /reindex`、`GET /status`。
 - 公开搜索：`GET /search/products`。
-- 健康检查：`GET /health/ready` 并行检查 database、redis、storage（headObject）、search（Meilisearch health），全部通过才返回 ready。
+- 健康检查：`GET /health/ready` 并行检查 database、redis、storage（驱动 `checkReady()`：fs 根目录 / S3 HeadBucket / OSS 桶信息）、search（Meilisearch health，无需 master key），全部通过才返回 ready。
 
-权限码（`db:seed` 写入）：`product:brand:*`、`product:category:*`、`product:attribute:*`、`product:product:*`（list/create/update/delete）与 `product:search:reindex`。后台管理角色默认拥有全部权限；自定义角色建议同时授予相关 `*:list`（商品编辑页加载详情与品牌/分类/属性选项分别需要对应查询权限）。
+权限码（`db:seed` 写入）：`product:brand:*`、`product:category:*`、`product:attribute:*`、`product:product:*`（list/create/update/delete）、`product:search:reindex` 与 `storage:upload`。`super` 角色自动拥有全部权限；默认只读 `admin` 角色不包含上传写权限；自定义角色建议同时授予相关 `*:list`（商品编辑页加载详情与品牌/分类/属性选项分别需要对应查询权限）。
 
 ## 环境变量（`apps/server/.env`）
 
-- 服务基础：`PORT`、`DATABASE_URL`、`REDIS_URL`、`AUTH_*`、`SEED_*`。
+- 服务基础：`PORT`、`DATABASE_URL`、`REDIS_URL`、`AUTH_*`、`TRUST_PROXY_HOPS`（默认 0，不信任 `X-Forwarded-For`）、`ALLOW_INSECURE_DEV_SECRETS`（仅本地开发显式开启，生产始终拒绝仓库占位密钥）、`AUTH_LOGIN_IP_RATE_LIMIT_PER_MIN`（60）、`AUTH_REGISTER_IP_RATE_LIMIT_PER_MIN`（10）、`SEED_*`（生产 `db:seed` 要求显式强管理员口令）。
 - 存储：`STORAGE_DRIVER`（fs | s3 | oss）、`STORAGE_PRESIGN_TTL`（默认 300s）、`STORAGE_PUBLIC_BASE_URL`；
-  - s3：`STORAGE_S3_ENDPOINT`、`STORAGE_S3_PUBLIC_ENDPOINT`（浏览器可达地址）、`STORAGE_S3_REGION`、`STORAGE_S3_BUCKET`、`STORAGE_S3_ACCESS_KEY_ID`、`STORAGE_S3_SECRET_ACCESS_KEY`、`STORAGE_S3_FORCE_PATH_STYLE`；
-  - fs：`STORAGE_FS_ROOT`、`STORAGE_FS_SECRET`（生产必须 ≥32 位强密钥）、`STORAGE_FS_PUBLIC_BASE_URL`；
-  - oss：`STORAGE_OSS_REGION`、`STORAGE_OSS_BUCKET`、`STORAGE_OSS_ACCESS_KEY_ID`、`STORAGE_OSS_ACCESS_KEY_SECRET`、`STORAGE_OSS_ENDPOINT`、`STORAGE_OSS_PUBLIC_BASE_URL`、`STORAGE_OSS_SECURE`；
+  - s3：`STORAGE_S3_ENDPOINT`、`STORAGE_S3_PUBLIC_ENDPOINT`（浏览器可达地址）、`STORAGE_S3_REGION`、`STORAGE_S3_BUCKET`、`STORAGE_S3_ACCESS_KEY_ID`、`STORAGE_S3_SECRET_ACCESS_KEY`、`STORAGE_S3_FORCE_PATH_STYLE`（false 且未显式配置公开基址时默认使用 virtual-host 形式）；
+  - fs：`STORAGE_FS_ROOT`、`STORAGE_FS_SECRET`（必须显式 ≥32 位强密钥，生产拒绝仓库已知开发值）、`STORAGE_FS_PUBLIC_BASE_URL`；
+  - oss：`STORAGE_OSS_REGION`（缺失 `oss-` 前缀时自动补全）、`STORAGE_OSS_BUCKET`、`STORAGE_OSS_ACCESS_KEY_ID`、`STORAGE_OSS_ACCESS_KEY_SECRET`、`STORAGE_OSS_ENDPOINT`、`STORAGE_OSS_PUBLIC_BASE_URL`（仅用于公开读 URL）、`STORAGE_OSS_CNAME`（默认 false；为 true 时 endpoint 必须是绑定 Bucket 的自定义域名）、`STORAGE_OSS_SECURE`；
   - 运维：`RUSTFS_CORS_ALLOWED_ORIGINS`（compose 与 `storage:init` 读取，默认 `http://localhost:5666`）、`STORAGE_GC_GRACE_HOURS`（默认 24）。
-- 搜索：`MEILI_HOST`（默认 `http://127.0.0.1:7700`）、`MEILI_MASTER_KEY`（必填，生产 ≥16 位）、`MEILI_SEARCH_KEY`（只读搜索 key，生产必填，非生产缺失时回退 master）、`SEARCH_RATE_LIMIT_PER_MIN`（120）、`SEARCH_WORKER_INTERVAL_MS`（1000）、`SEARCH_OUTBOX_BATCH_SIZE`（100）。
+- 搜索：`MEILI_HOST`（默认 `http://127.0.0.1:7700`）、`MEILI_MASTER_KEY`（worker/脚本/运维状态需要，生产 ≥16 位）、`MEILI_SEARCH_KEY`（公开搜索与健康检查使用；生产必填，非生产缺失时回退 master）、`SEARCH_RATE_LIMIT_PER_MIN`（120）、`SEARCH_MAX_TOTAL_HITS`（10000）、`SEARCH_WORKER_INTERVAL_MS`（1000）、`SEARCH_OUTBOX_BATCH_SIZE`（100）。
 
 ## 本地启动与运维脚本
 
@@ -166,7 +174,7 @@
 # 1. 启动 RustFS（S3）与 Meilisearch
 docker compose --env-file apps/server/.env up -d
 
-# 2. 迁移与种子（含权限码）
+# 2. 迁移与种子（含权限码；生产需 NODE_ENV=production 且显式提供强口令）
 pnpm_config_pm_on_fail=ignore pnpm -F @vben/server db:migrate
 pnpm_config_pm_on_fail=ignore pnpm -F @vben/server db:seed
 
@@ -185,6 +193,6 @@ pnpm_config_pm_on_fail=ignore pnpm -F @vben/server storage:gc --dry-run    # 预
 
 ## 测试与验证
 
-- 服务端单测：`pnpm_config_pm_on_fail=ignore pnpm -F @vben/server exec vitest run`，覆盖存储（fs、策略、签名、路由）、商品纯函数（分类树/模板/校验/规格字段）、搜索（配置、settings 哈希、文档构建、筛选解析、client 错误判断）等。
+- 服务端单测：`pnpm_config_pm_on_fail=ignore pnpm -F @vben/server exec vitest run`，覆盖存储（fs/s3/oss、配置、GC 参数、路由、就绪探测）、商品纯函数（分类树/模板/校验/规格、数值与排序边界、预设值更新计划）、搜索（配置、settings 语义比较与实际校对、文档构建、筛选与转义、分页边界、outbox/reindex 锁、状态接口）、认证（Lua 轮换结果、限流、env/seed 安全、路由流程）等。真实 Redis 的 Lua 集成测试默认跳过，可用 `AUTH_TEST_REDIS_URL=redis://127.0.0.1:6379/15` 显式运行。
 - 类型检查 / lint：`pnpm_config_pm_on_fail=ignore pnpm -F @vben/server typecheck`、`pnpm_config_pm_on_fail=ignore pnpm -F @vben/admin typecheck`，以及仓库根目录 eslint / oxlint / oxfmt / stylelint 检查。
 - 端到端验证（本地服务 + RustFS + Meilisearch + worker）：登录 → presign 上传（校验 400）→ 品牌/分类/属性/模板 → 创建 SPU/SKU（含多值属性、自由数值、附加品牌/分类、图集）→ 列表筛选与聚合 → 乐观锁 409/更新新增 SKU → 搜索索引与各类筛选/facets/排序/分页/非法参数 400 → 上架下架同步 → reindex 任务完成与文档数校验 → 删除商品后搜索移除。

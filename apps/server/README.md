@@ -17,12 +17,17 @@ pnpm -F @vben/server dev
 - `PORT`：监听端口，默认 `8080`
 - `DATABASE_URL`：PostgreSQL 连接串
 - `REDIS_URL`：Redis 连接串
-- `AUTH_ADMIN_JWT_SECRET` / `AUTH_CLIENT_JWT_SECRET`：系统用户 / 客户端用户的 JWT 签名密钥，必须互不相同且长度 ≥ 32；`.env` 中是随仓库提交的开发占位值，`NODE_ENV=production` 下未替换会拒绝启动
+- `AUTH_ADMIN_JWT_SECRET` / `AUTH_CLIENT_JWT_SECRET`：系统用户 / 客户端用户的 JWT 签名密钥，必须互不相同且长度 ≥ 32；`.env` 中是随仓库提交的开发占位值。生产环境始终拒绝占位或短密钥；非生产环境也必须显式设置 `ALLOW_INSECURE_DEV_SECRETS=true` 才允许使用开发占位值
 - `AUTH_ADMIN_ACCESS_TTL` / `AUTH_ADMIN_REFRESH_TTL`：系统用户 access / refresh 有效期（秒），默认 `900` / `1209600`
 - `AUTH_CLIENT_ACCESS_TTL` / `AUTH_CLIENT_REFRESH_TTL`：客户端用户 access / refresh 有效期（秒），默认 `1800` / `2592000`
-- `AUTH_COOKIE_SECURE`：HTTPS 部署时设为 `true`（refresh Cookie 增加 `Secure`）
-- `SEED_ADMIN_USERNAME` / `SEED_ADMIN_PASSWORD`：`db:seed` 创建的管理员账号（默认 `admin` / `123456`）
-- `SEED_CLIENT_USERNAME` / `SEED_CLIENT_PASSWORD`：`db:seed` 创建的演示客户端用户（留空则不创建）
+- `AUTH_COOKIE_SECURE`：refresh Cookie 是否增加 `Secure`。生产环境默认 `true`，只有显式设为 `false` 才关闭；非生产环境需显式设为 `true`
+- `AUTH_LOGIN_IP_RATE_LIMIT_PER_MIN` / `AUTH_REGISTER_IP_RATE_LIMIT_PER_MIN`：登录 / 注册按客户端 IP 的每分钟请求上限，默认 `60` / `10`
+- `TRUST_PROXY_HOPS`：可信反向代理层数，默认 `0`。只有服务部署在可信代理后才增大该值，才会读取 `X-Forwarded-For` 并从右向左跳过受信代理解析客户端 IP；直连部署置 `0`
+- `ALLOW_INSECURE_DEV_SECRETS`：仅本地开发使用，设为 `true` 时允许仓库内的占位 JWT 密钥和已知开发存储密钥；`NODE_ENV=production` 下该开关不能绕过校验
+- `SEED_ADMIN_USERNAME` / `SEED_ADMIN_PASSWORD`：`db:seed` 创建的管理员账号。开发环境允许默认回退；**生产环境必须显式设置 `NODE_ENV=production`、长度 ≥ 8 且非仓库默认值的 `SEED_ADMIN_PASSWORD`**，否则 `db:seed` 在写库前失败
+- `SEED_CLIENT_USERNAME` / `SEED_CLIENT_PASSWORD`：`db:seed` 创建的演示客户端用户（留空则不创建）；生产环境启用时同样要求显式强口令
+- 存储相关环境变量：`STORAGE_FS_SECRET` 必须显式提供 ≥ 32 位强密钥，生产环境拒绝仓库内已知开发值；`STORAGE_OSS_CNAME=true` 仅用于 `STORAGE_OSS_ENDPOINT` 为绑定 Bucket 的自定义域名，须与公开的 `STORAGE_OSS_PUBLIC_BASE_URL` 分开配置；`STORAGE_OSS_REGION` 支持自动补全 `oss-` 前缀；`STORAGE_GC_GRACE_HOURS` 为 GC 宽限期（默认 24 小时）
+- 搜索相关环境变量：`MEILI_MASTER_KEY` 供 worker、初始化/重建脚本及运维状态接口使用；公开搜索和健康检查只使用 `MEILI_SEARCH_KEY`（生产环境必填，缺失不会回退 master）；`SEARCH_MAX_TOTAL_HITS` 控制分页上限，默认 `10000`
 
 ## 数据库（Drizzle ORM + PostgreSQL）
 
@@ -49,11 +54,12 @@ pnpm -F @vben/server db:studio     # 打开 Drizzle Studio
 | Refresh token | Cookie `mall_admin_rt`（`HttpOnly; SameSite=Lax; Path=/api/auth`） | Cookie `mall_client_rt`（`HttpOnly; SameSite=Lax; Path=/api/client/auth`） |
 
 - Access token：JWT（HS256），payload `{ sub, typ: 'admin' | 'client', ver: tokenVersion, iat, exp }`。鉴权中间件 `requireAuth(realm)` 校验签名、有效期、`typ`，并回查数据库确认用户存在、已启用且 `token_version` 与 `ver` 一致。
-- Refresh token：32 字节随机串，服务端仅在 Redis 存 SHA-256 哈希（键前缀 `mall:auth:{realm}:`）。每次刷新轮换，旧 token 被重放时吊销整条会话族；登出吊销当前会话族。禁用账号或修改password时递增 `token_version`，并调用 `revokeAllUserSessions` 清理 Redis 会话。
+- Refresh token：32 字节随机串，服务端仅在 Redis 存 SHA-256 哈希（键前缀 `mall:auth:{realm}:`）。轮换由 Redis Lua 原子完成，同一旧 token 并发刷新只允许一个成功；旧 token 在 10 秒宽限期内再次提交只返回 401 且不清新 Cookie，超过宽限期视为泄露重放并吊销整条会话族。refresh 记录绑定签发时的 `token_version`，刷新时与用户当前版本不一致会吊销会话族。登出支持当前 token 与已轮换的旧 token，都能吊销同一会话族。
 - password：`node:crypto` 的 `scrypt` + 随机盐（`src/lib/password.ts`），存储格式 `scrypt$N$r$p$salt$hash`。
-- 登录失败限流：同一用户名 15 分钟内连续失败 5 次后返回 429。
+- 登录失败限流：登录尝试在 DB 查询 / scrypt 之前用 Redis 原子预占，同一原始大小写用户名 15 分钟内最多 5 次尝试，第 6 次返回 429；成功登录清零。登录 / 注册另有按客户端 IP 的每分钟限流。
 - 响应格式：成功 `{ code: 0, data, message: 'ok' }`；失败 `{ code: <HTTP 状态码>, data: null, message }` 且 HTTP 状态码同步。**登录失败返回 403**（不能返回 401，否则会触发 Vben 前端的自动刷新/登出链路）；access token 无效或过期返回 401。
 - 权限校验：业务路由可用 `requireAuth('admin')` + `requirePermission('system:user:list')`（`src/middleware/permission.ts`）。
+- 图片上传：`POST /api/storage/presign` 需要 `storage:upload` 权限；`db:seed` 为 super 角色自动授予该权限，自定义角色需手动授予。
 
 ### 系统用户接口
 
@@ -75,7 +81,7 @@ pnpm -F @vben/server db:studio     # 打开 Drizzle Studio
 
 ## Redis
 
-使用 `ioredis`，客户端在 `src/lib/redis.ts`，按需惰性连接，进程退出时优雅关闭。认证相关键位于 `mall:auth:{admin|client}:*`，详见 `src/lib/token-store.ts`。
+使用 `ioredis`，客户端在 `src/lib/redis.ts`，按需惰性连接，进程退出时优雅关闭。认证相关键位于 `mall:auth:{admin|client}:*`，详见 `src/lib/token-store.ts`：除 `rt:*`、`fam:*`、`userfams:*` 外，还包含记录并发宽限时间的 `rtused:{sha256}`、以 `sha256(原始用户名)` 为后缀的 `fail:*`，以及按 realm / 动作 / IP 隔离的 `rl:*` 限流键。
 
 ## 构建与运行
 
@@ -84,8 +90,10 @@ pnpm -F @vben/server build
 pnpm -F @vben/server start
 ```
 
+`start` 脚本会显式设置 `NODE_ENV=production`，并拒绝仓库内的弱 JWT / 存储密钥。若在缺少对应环境变量的情况下执行，生产启动会直接失败，而不是以开发占位值运行。
+
 ## 其它接口
 
 - `GET /`：返回 `Hello Hono!`
 - `GET /api/health`：存活检查
-- `GET /api/health/ready`：就绪检查（探测 PostgreSQL 与 Redis，全部可用返回 200，否则 503）
+- `GET /api/health/ready`：就绪检查（探测 PostgreSQL、Redis、对象存储与 Meilisearch，全部可用返回 200，否则 503）。对象存储使用真实的 Bucket/目录探测（S3 `HeadBucket`、OSS 桶信息、fs 根目录），不再以“不存在 key 的 headObject”代表健康。
