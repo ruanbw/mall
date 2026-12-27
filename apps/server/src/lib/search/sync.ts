@@ -1,0 +1,683 @@
+import type { Index, Meilisearch } from 'meilisearch';
+import type { Pool } from 'pg';
+
+import type { AppDatabase } from '../../db/client.js';
+import type { SearchConfig } from './config.js';
+import type {
+  SpuDocAttributeValue,
+  SpuDocCategory,
+  SpuDocInput,
+  SpuDocSku,
+} from './doc-builder.js';
+import type { DbExecutor } from './outbox.js';
+
+import { and, asc, eq, gt, gte, inArray, or, sql } from 'drizzle-orm';
+
+import {
+  product,
+  productAttribute,
+  productAttributeValue,
+  productAttributeValueRel,
+  productBrand,
+  productBrandRel,
+  productCategory,
+  productCategoryRel,
+  productImage,
+  productSku,
+  productSkuSpecValue,
+  searchOutbox,
+} from '../../db/schema.js';
+import { waitTask } from './client.js';
+import { buildSpuSearchDocument } from './doc-builder.js';
+import { ensureIndexSettings } from './settings.js';
+
+export const SEARCH_LOCK_NAMESPACE = 742_001;
+export const OUTBOX_LOCK_ID = 1;
+export const REINDEX_LOCK_ID = 2;
+
+const REINDEX_PAGE_SIZE = 300;
+const CATCHUP_BATCH_SIZE = 100;
+const MAX_CATCHUP_PASSES = 100;
+const REINDEX_JOB_ERROR_MAX_LENGTH = 2000;
+
+type OutboxClaimRow = {
+  id: number | string;
+  op: string;
+  product_id: string;
+  retry_count: number;
+};
+
+type ReindexJobRow = {
+  id: string;
+  started_at: Date | null | string;
+};
+
+type SearchSyncDeps = {
+  client: Meilisearch;
+  config: SearchConfig;
+  db: AppDatabase;
+};
+
+type SearchWorkerDeps = SearchSyncDeps & {
+  pool: Pool;
+};
+
+/**
+ * 读取单个 SPU 的完整搜索文档输入（商品、品牌、类目、属性值、可用 SKU、主图）。
+ * 商品不存在返回 null；其余过滤（非在售/无可用 SKU）交由 buildSpuSearchDocument 处理。
+ */
+export async function loadSpuDocInput(
+  db: DbExecutor,
+  productId: string,
+): Promise<null | SpuDocInput> {
+  const [productRow] = await db
+    .select({
+      id: product.id,
+      spuCode: product.spuCode,
+      name: product.name,
+      subtitle: product.subtitle,
+      description: product.description,
+      brandId: product.brandId,
+      categoryId: product.categoryId,
+      salesCount: product.salesCount,
+      status: product.status,
+      createdAt: product.createdAt,
+      updatedAt: product.updatedAt,
+    })
+    .from(product)
+    .where(eq(product.id, productId))
+    .limit(1);
+  if (!productRow) {
+    return null;
+  }
+
+  const skuRows = await db
+    .select({
+      id: productSku.id,
+      skuCode: productSku.skuCode,
+      price: productSku.price,
+      stock: productSku.stock,
+      specKey: productSku.specKey,
+    })
+    .from(productSku)
+    .where(and(eq(productSku.productId, productId), eq(productSku.status, 1)))
+    .orderBy(asc(productSku.sort), asc(productSku.skuCode));
+  const skus: SpuDocSku[] = skuRows.map((row) => ({
+    id: row.id,
+    skuCode: row.skuCode,
+    price: Number(row.price),
+    stock: row.stock,
+    specKey: row.specKey,
+  }));
+
+  const [defaultBrandRow] = await db
+    .select({ id: productBrand.id, name: productBrand.name })
+    .from(productBrand)
+    .where(eq(productBrand.id, productRow.brandId))
+    .limit(1);
+  const extraBrandRows = await db
+    .select({ id: productBrand.id, name: productBrand.name })
+    .from(productBrandRel)
+    .innerJoin(productBrand, eq(productBrand.id, productBrandRel.brandId))
+    .where(eq(productBrandRel.productId, productId))
+    .orderBy(asc(productBrand.sort), asc(productBrand.id));
+  const defaultBrand = defaultBrandRow ?? {
+    id: productRow.brandId,
+    name: '',
+  };
+
+  const [defaultCategoryRow] = await db
+    .select({
+      id: productCategory.id,
+      name: productCategory.name,
+      ancestorIds: productCategory.ancestorIds,
+    })
+    .from(productCategory)
+    .where(eq(productCategory.id, productRow.categoryId))
+    .limit(1);
+  const extraCategoryRows = await db
+    .select({
+      id: productCategory.id,
+      name: productCategory.name,
+      ancestorIds: productCategory.ancestorIds,
+    })
+    .from(productCategoryRel)
+    .innerJoin(
+      productCategory,
+      eq(productCategory.id, productCategoryRel.categoryId),
+    )
+    .where(eq(productCategoryRel.productId, productId))
+    .orderBy(asc(productCategory.sort), asc(productCategory.id));
+  const defaultCategory: SpuDocCategory = defaultCategoryRow ?? {
+    id: productRow.categoryId,
+    name: '',
+    ancestorIds: [],
+  };
+  const extraCategories: SpuDocCategory[] = extraCategoryRows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    ancestorIds: row.ancestorIds,
+  }));
+
+  const categoryIds = new Set<string>();
+  for (const category of [defaultCategory, ...extraCategories]) {
+    categoryIds.add(category.id);
+    for (const ancestorId of category.ancestorIds) {
+      categoryIds.add(ancestorId);
+    }
+  }
+  const categoryNameById: Record<string, string> = {};
+  if (categoryIds.size > 0) {
+    const categoryRows = await db
+      .select({ id: productCategory.id, name: productCategory.name })
+      .from(productCategory)
+      .where(inArray(productCategory.id, [...categoryIds]));
+    for (const row of categoryRows) {
+      categoryNameById[row.id] = row.name;
+    }
+  }
+  for (const category of [defaultCategory, ...extraCategories]) {
+    if (categoryNameById[category.id] === undefined) {
+      categoryNameById[category.id] = category.name;
+    }
+  }
+
+  const [mainImageRow] = await db
+    .select({ objectKey: productImage.objectKey })
+    .from(productImage)
+    .where(eq(productImage.productId, productId))
+    .orderBy(asc(productImage.sort), asc(productImage.createdAt))
+    .limit(1);
+  const mainImageKey = mainImageRow?.objectKey ?? '';
+
+  const spuAttributeRows = await db
+    .select({
+      attributeId: productAttribute.id,
+      code: productAttribute.code,
+      name: productAttribute.name,
+      inputType: productAttribute.inputType,
+      valueId: productAttributeValueRel.valueId,
+      valueText: productAttributeValueRel.valueText,
+      numericValue: productAttributeValueRel.numericValue,
+    })
+    .from(productAttributeValueRel)
+    .innerJoin(
+      productAttribute,
+      eq(productAttribute.id, productAttributeValueRel.attributeId),
+    )
+    .where(eq(productAttributeValueRel.productId, productId))
+    .orderBy(
+      asc(productAttribute.code),
+      asc(productAttributeValueRel.sort),
+      asc(productAttributeValueRel.id),
+    );
+  const spuAttributeValues: SpuDocAttributeValue[] = spuAttributeRows.map(
+    (row) => ({
+      attributeId: row.attributeId,
+      code: row.code,
+      name: row.name,
+      inputType: row.inputType,
+      valueId: row.valueId,
+      valueText: row.valueText,
+      numericValue: row.numericValue === null ? null : Number(row.numericValue),
+    }),
+  );
+
+  const skuSpecRows = await db
+    .select({
+      attributeId: productAttribute.id,
+      code: productAttribute.code,
+      name: productAttribute.name,
+      inputType: productAttribute.inputType,
+      valueId: productSkuSpecValue.attributeValueId,
+      valueText: productSkuSpecValue.valueText,
+      numericValue: productSkuSpecValue.numericValue,
+      fallbackNumericValue: productAttributeValue.numericValue,
+    })
+    .from(productSkuSpecValue)
+    .innerJoin(productSku, eq(productSku.id, productSkuSpecValue.skuId))
+    .innerJoin(
+      productAttribute,
+      eq(productAttribute.id, productSkuSpecValue.attributeId),
+    )
+    .innerJoin(
+      productAttributeValue,
+      eq(productAttributeValue.id, productSkuSpecValue.attributeValueId),
+    )
+    .where(and(eq(productSku.productId, productId), eq(productSku.status, 1)))
+    .orderBy(
+      asc(productAttribute.code),
+      asc(productSku.sort),
+      asc(productSku.skuCode),
+      asc(productSkuSpecValue.id),
+    );
+  const skuAttributeValues: SpuDocAttributeValue[] = skuSpecRows.map((row) => {
+    const numericRaw = row.numericValue ?? row.fallbackNumericValue;
+    return {
+      attributeId: row.attributeId,
+      code: row.code,
+      name: row.name,
+      inputType: row.inputType,
+      valueId: row.valueId,
+      valueText: row.valueText,
+      numericValue: numericRaw === null ? null : Number(numericRaw),
+    };
+  });
+
+  return {
+    product: {
+      id: productRow.id,
+      spuCode: productRow.spuCode,
+      name: productRow.name,
+      subtitle: productRow.subtitle,
+      description: productRow.description,
+      brandId: productRow.brandId,
+      categoryId: productRow.categoryId,
+      salesCount: productRow.salesCount,
+      status: productRow.status,
+      createdAt: productRow.createdAt,
+      updatedAt: productRow.updatedAt,
+    },
+    defaultBrand,
+    extraBrands: extraBrandRows,
+    defaultCategory,
+    extraCategories,
+    categoryNameById,
+    attributeValues: [...spuAttributeValues, ...skuAttributeValues],
+    skus,
+    mainImageKey,
+  };
+}
+
+async function loadSearchDocument(
+  db: AppDatabase,
+  productId: string,
+): Promise<null | Record<string, unknown>> {
+  const input = await loadSpuDocInput(db, productId);
+  return input === null ? null : buildSpuSearchDocument(input);
+}
+
+async function applyProductToIndex(
+  client: Meilisearch,
+  index: Index,
+  productId: string,
+  doc: null | Record<string, unknown>,
+  op: string,
+): Promise<void> {
+  if (op === 'delete' || doc === null) {
+    const task = await index.deleteDocument(productId);
+    await waitTask(client, task.taskUid);
+    return;
+  }
+  const task = await index.addDocuments([doc]);
+  await waitTask(client, task.taskUid);
+}
+
+/**
+ * 处理一批 outbox 事件：单实例串行（advisory lock 单飞），
+ * 成功标记 done，失败按指数退避重试或进入 dead。
+ */
+export async function processOutboxBatch(
+  deps: SearchWorkerDeps,
+  indexName = deps.config.indexName,
+): Promise<number> {
+  const pgClient = await deps.pool.connect();
+  let locked = false;
+  try {
+    const lockResult = await pgClient.query<{ locked: boolean }>(
+      'SELECT pg_try_advisory_lock($1, $2) AS locked',
+      [SEARCH_LOCK_NAMESPACE, OUTBOX_LOCK_ID],
+    );
+    locked = lockResult.rows[0]?.locked === true;
+    if (!locked) {
+      return 0;
+    }
+
+    await pgClient.query(
+      `UPDATE search_outbox
+       SET status = 0, locked_at = NULL
+       WHERE status = 1 AND locked_at < now() - ($1 * interval '1 minute')`,
+      [deps.config.lockTimeoutMinutes],
+    );
+
+    const claimResult = await pgClient.query<OutboxClaimRow>(
+      `WITH claimed AS (
+         SELECT id
+         FROM search_outbox
+         WHERE status IN (0, 3) AND next_retry_at <= now()
+         ORDER BY id
+         LIMIT $1
+         FOR UPDATE SKIP LOCKED
+       ),
+       updated AS (
+         UPDATE search_outbox
+         SET status = 1, locked_at = now()
+         WHERE id IN (SELECT id FROM claimed)
+         RETURNING id, product_id, op, retry_count
+       )
+       SELECT id, product_id, op, retry_count
+       FROM updated
+       ORDER BY id`,
+      [deps.config.outboxBatchSize],
+    );
+
+    const index = deps.client.index(indexName);
+    let processed = 0;
+    for (const row of claimResult.rows) {
+      try {
+        const doc = await loadSearchDocument(deps.db, row.product_id);
+        await applyProductToIndex(
+          deps.client,
+          index,
+          row.product_id,
+          doc,
+          row.op,
+        );
+        await pgClient.query(
+          `UPDATE search_outbox
+           SET status = 2, processed_at = now(), locked_at = NULL, last_error = ''
+           WHERE id = $1`,
+          [row.id],
+        );
+        processed += 1;
+      } catch (error) {
+        console.error(
+          '[search-outbox] failed to process event',
+          {
+            id: row.id,
+            productId: row.product_id,
+          },
+          error,
+        );
+        const message = error instanceof Error ? error.message : String(error);
+        const nextRetry = row.retry_count + 1;
+        const status = nextRetry >= deps.config.maxRetries ? 4 : 3;
+        const backoffSeconds = Math.min(2 ** nextRetry, 300);
+        try {
+          await pgClient.query(
+            `UPDATE search_outbox
+             SET status = $2,
+                 retry_count = $3,
+                 locked_at = NULL,
+                 last_error = $4,
+                 next_retry_at = now() + ($5 * interval '1 second')
+             WHERE id = $1`,
+            [row.id, status, nextRetry, message, backoffSeconds],
+          );
+          processed += 1;
+        } catch (updateError) {
+          console.error(
+            '[search-outbox] failed to record failure',
+            {
+              id: row.id,
+            },
+            updateError,
+          );
+        }
+      }
+    }
+    return processed;
+  } finally {
+    if (locked) {
+      try {
+        await pgClient.query('SELECT pg_advisory_unlock($1, $2)', [
+          SEARCH_LOCK_NAMESPACE,
+          OUTBOX_LOCK_ID,
+        ]);
+      } catch (error) {
+        console.error('[search-outbox] failed to release advisory lock', error);
+      }
+    }
+    pgClient.release();
+  }
+}
+
+/**
+ * 全量重建索引：
+ * 1. 基础索引存在且设置最新；
+ * 2. 构建临时索引（同 settings，primaryKey=id）并全量写入在售且含可用 SKU 的商品；
+ * 3. 追平重建期间产生的 outbox 事件（应用到临时索引）；
+ * 4. swap 交换两个索引，随后删除旧索引。
+ * 任意失败都会尽力清理临时索引并抛出异常。
+ */
+export async function runReindex(
+  deps: SearchSyncDeps,
+  jobId?: number,
+  startedAt?: Date,
+): Promise<void> {
+  const since = startedAt ?? new Date();
+  const targetIndex = `${deps.config.indexName}_v${Date.now()}`;
+  const { client, config, db } = deps;
+  console.log('[search-reindex] start', { jobId, targetIndex });
+
+  try {
+    const { settings } = await ensureIndexSettings(db, client, config);
+
+    const targetHandle = client.index(targetIndex);
+    const createTask = await client.createIndex(targetIndex, {
+      primaryKey: 'id',
+    });
+    await waitTask(client, createTask.taskUid);
+    const settingsTask = await targetHandle.updateSettings(settings);
+    await waitTask(client, settingsTask.taskUid);
+
+    let lastId = '00000000-0000-0000-0000-000000000000';
+    let indexed = 0;
+    let hasMore = true;
+    while (hasMore) {
+      const rows = await db
+        .select({ id: product.id })
+        .from(product)
+        .where(
+          and(
+            eq(product.status, 1),
+            sql`EXISTS (SELECT 1 FROM product_sku s WHERE s.product_id = product.id AND s.status = 1)`,
+            gt(product.id, lastId),
+          ),
+        )
+        .orderBy(asc(product.id))
+        .limit(REINDEX_PAGE_SIZE);
+      if (rows.length === 0) {
+        break;
+      }
+      const docs: Record<string, unknown>[] = [];
+      for (const row of rows) {
+        const doc = await loadSearchDocument(db, row.id);
+        if (doc !== null) {
+          docs.push(doc);
+        }
+      }
+      if (docs.length > 0) {
+        const task = await targetHandle.addDocuments(docs);
+        await waitTask(client, task.taskUid);
+        indexed += docs.length;
+      }
+      const lastRow = rows.at(-1);
+      if (lastRow !== undefined) {
+        lastId = lastRow.id;
+      }
+      hasMore = rows.length === REINDEX_PAGE_SIZE;
+    }
+
+    const appliedOutboxIds = new Set<number>();
+    for (let pass = 0; pass < MAX_CATCHUP_PASSES; pass += 1) {
+      let appliedInPass = false;
+      let cursor: null | number = null;
+      for (;;) {
+        const recentCondition = or(
+          gte(searchOutbox.createdAt, since),
+          inArray(searchOutbox.status, [0, 3]),
+        );
+        const rows = await db
+          .select({
+            id: searchOutbox.id,
+            op: searchOutbox.op,
+            productId: searchOutbox.productId,
+            status: searchOutbox.status,
+          })
+          .from(searchOutbox)
+          .where(
+            cursor === null
+              ? recentCondition
+              : and(recentCondition, gt(searchOutbox.id, cursor)),
+          )
+          .orderBy(asc(searchOutbox.id))
+          .limit(CATCHUP_BATCH_SIZE);
+        if (rows.length === 0) {
+          break;
+        }
+        for (const row of rows) {
+          if (appliedOutboxIds.has(row.id)) {
+            continue;
+          }
+          const doc = await loadSearchDocument(db, row.productId);
+          await applyProductToIndex(
+            client,
+            targetHandle,
+            row.productId,
+            doc,
+            row.op,
+          );
+          if (row.status === 0 || row.status === 3) {
+            await db
+              .update(searchOutbox)
+              .set({
+                lastError: '',
+                lockedAt: null,
+                processedAt: sql`now()`,
+                status: 2,
+              })
+              .where(eq(searchOutbox.id, row.id));
+          }
+          appliedOutboxIds.add(row.id);
+          appliedInPass = true;
+        }
+        const lastRow = rows.at(-1);
+        if (lastRow !== undefined) {
+          cursor = lastRow.id;
+        }
+        if (rows.length < CATCHUP_BATCH_SIZE) {
+          break;
+        }
+      }
+      if (!appliedInPass) {
+        break;
+      }
+    }
+
+    const swapTask = await client.swapIndexes([
+      { indexes: [targetIndex, config.indexName] },
+    ]);
+    await waitTask(client, swapTask.taskUid);
+    console.log('[search-reindex] swapped', { indexed, jobId, targetIndex });
+  } catch (error) {
+    try {
+      const deleteTask = await client.deleteIndex(targetIndex);
+      await waitTask(client, deleteTask.taskUid);
+    } catch {
+      // 清理临时索引失败不覆盖原始错误
+    }
+    throw error;
+  }
+
+  // swap 成功后旧索引（原基础索引）已被交换到 targetIndex 名称下，尽力删除
+  try {
+    const deleteTask = await client.deleteIndex(targetIndex);
+    await waitTask(client, deleteTask.taskUid);
+  } catch (error) {
+    console.error(
+      '[search-reindex] failed to delete old index',
+      {
+        targetIndex,
+      },
+      error,
+    );
+  }
+}
+
+/**
+ * 领取并执行一个 pending 的 reindex 任务（同一时刻仅一个重建任务）。
+ */
+export async function processReindexJobs(
+  deps: SearchWorkerDeps,
+): Promise<number> {
+  const pgClient = await deps.pool.connect();
+  let locked = false;
+  try {
+    const lockResult = await pgClient.query<{ locked: boolean }>(
+      'SELECT pg_try_advisory_lock($1, $2) AS locked',
+      [SEARCH_LOCK_NAMESPACE, REINDEX_LOCK_ID],
+    );
+    locked = lockResult.rows[0]?.locked === true;
+    if (!locked) {
+      return 0;
+    }
+
+    const claimResult = await pgClient.query<ReindexJobRow>(
+      `UPDATE search_job
+       SET status = 1, started_at = now()
+       WHERE id = (
+         SELECT id
+         FROM search_job
+         WHERE type = 'reindex' AND status = 0
+         ORDER BY id
+         LIMIT 1
+         FOR UPDATE SKIP LOCKED
+       )
+       RETURNING id, started_at`,
+    );
+    const job = claimResult.rows[0];
+    if (!job) {
+      return 0;
+    }
+
+    const jobId = Number(job.id);
+    const startedAt = job.started_at ? new Date(job.started_at) : new Date();
+    try {
+      await runReindex(
+        { client: deps.client, config: deps.config, db: deps.db },
+        jobId,
+        startedAt,
+      );
+      await pgClient.query(
+        `UPDATE search_job
+         SET status = 2, finished_at = now(), error = ''
+         WHERE id = $1`,
+        [jobId],
+      );
+    } catch (error) {
+      console.error('[search-reindex] job failed', { jobId }, error);
+      const message = error instanceof Error ? error.message : String(error);
+      try {
+        await pgClient.query(
+          `UPDATE search_job
+           SET status = 3, finished_at = now(), error = $2
+           WHERE id = $1`,
+          [jobId, message.slice(0, REINDEX_JOB_ERROR_MAX_LENGTH)],
+        );
+      } catch (updateError) {
+        console.error(
+          '[search-reindex] failed to record job failure',
+          { jobId },
+          updateError,
+        );
+      }
+    }
+    return 1;
+  } finally {
+    if (locked) {
+      try {
+        await pgClient.query('SELECT pg_advisory_unlock($1, $2)', [
+          SEARCH_LOCK_NAMESPACE,
+          REINDEX_LOCK_ID,
+        ]);
+      } catch (error) {
+        console.error(
+          '[search-reindex] failed to release advisory lock',
+          error,
+        );
+      }
+    }
+    pgClient.release();
+  }
+}
