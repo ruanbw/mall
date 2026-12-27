@@ -1,0 +1,197 @@
+import type { OssStorageConfig } from './config.js';
+import type {
+  GetUrlOptions,
+  ObjectMeta,
+  ObjectStorage,
+  PutObjectInput,
+  PutObjectOptions,
+  UploadTicket,
+  UploadTicketOptions,
+} from './types.js';
+
+import OSS from 'ali-oss';
+
+import {
+  contentTypeForKey,
+  isPublicObjectKey,
+  isSafeObjectKey,
+} from './policy.js';
+
+function isOssNotFound(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) {
+    return false;
+  }
+  const record = error as { code?: string; status?: number };
+  return (
+    record.status === 404 ||
+    record.code === 'NoSuchKey' ||
+    record.code === 'NoSuchBucket'
+  );
+}
+
+function headerValue(
+  headers: Record<string, unknown> | undefined,
+  name: string,
+): string | undefined {
+  if (!headers) {
+    return undefined;
+  }
+  const value = headers[name] ?? headers[name.toLowerCase()];
+  const first = Array.isArray(value) ? value[0] : value;
+  if (typeof first === 'string') {
+    return first;
+  }
+  return typeof first === 'number' ? String(first) : undefined;
+}
+
+/**
+ * 阿里云 OSS 驱动（ali-oss Node SDK）。
+ * 说明：V1 签名的预签名 PUT 不签 Content-Length，大小限制需在上传后 headObject 校验。
+ */
+export class OssStorage implements ObjectStorage {
+  readonly driver = 'oss' as const;
+  private readonly client: OSS;
+  private readonly options: OssStorageConfig;
+
+  constructor(options: OssStorageConfig) {
+    this.options = options;
+    this.client = new OSS({
+      region: options.region,
+      accessKeyId: options.accessKeyId,
+      accessKeySecret: options.accessKeySecret,
+      bucket: options.bucket,
+      endpoint: options.endpoint,
+      secure: options.secure,
+      // 使用默认 OSS 域名访问（非自定义域名）
+      cname: Boolean(options.publicBaseUrl),
+    });
+  }
+
+  async createUploadTicket(
+    key: string,
+    opts: UploadTicketOptions,
+  ): Promise<UploadTicket> {
+    if (!isSafeObjectKey(key)) {
+      throw new Error(`invalid object key: ${key}`);
+    }
+    const expiresIn = opts.expiresIn ?? this.options.presignTtl;
+    const uploadUrl = this.client.signatureUrl(key, {
+      method: 'PUT',
+      expires: expiresIn,
+      'Content-Type': opts.contentType,
+    });
+    return {
+      key,
+      method: 'PUT',
+      uploadUrl,
+      headers: { 'Content-Type': opts.contentType },
+      expiresAt: new Date(Date.now() + expiresIn * 1000).toISOString(),
+      publicUrl: await this.getUrl(key),
+    };
+  }
+
+  async deleteObject(key: string): Promise<void> {
+    try {
+      await this.client.delete(key);
+    } catch (error) {
+      if (!isOssNotFound(error)) {
+        throw error;
+      }
+    }
+  }
+
+  async deleteObjects(keys: string[]): Promise<void> {
+    for (let index = 0; index < keys.length; index += 1000) {
+      const batch = keys.slice(index, index + 1000);
+      if (batch.length === 0) {
+        continue;
+      }
+      await this.client.deleteMulti(batch, { quiet: true });
+    }
+  }
+
+  async getUrl(key: string, opts?: GetUrlOptions): Promise<string> {
+    if (!isSafeObjectKey(key)) {
+      throw new Error(`invalid object key: ${key}`);
+    }
+    if (isPublicObjectKey(key)) {
+      return this.publicUrl(key);
+    }
+    return this.client.signatureUrl(key, {
+      method: 'GET',
+      expires: opts?.expiresIn ?? 600,
+    });
+  }
+
+  async headObject(key: string): Promise<null | ObjectMeta> {
+    try {
+      const result = await this.client.head(key);
+      const headers = result.res?.headers as Record<string, unknown>;
+      const size = Number(headerValue(headers, 'content-length') ?? 0);
+      const contentType =
+        headerValue(headers, 'content-type') ?? contentTypeForKey(key);
+      const lastModifiedRaw = headerValue(headers, 'last-modified');
+      return {
+        key,
+        size,
+        contentType,
+        etag: headerValue(headers, 'etag'),
+        lastModified: lastModifiedRaw ? new Date(lastModifiedRaw) : undefined,
+      };
+    } catch (error) {
+      if (isOssNotFound(error)) {
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  async listObjects(prefix: string): Promise<ObjectMeta[]> {
+    const result: ObjectMeta[] = [];
+    let marker: string | undefined;
+    do {
+      const response = await this.client.list(
+        {
+          prefix,
+          marker,
+          'max-keys': 1000,
+        },
+        {},
+      );
+      for (const object of response.objects ?? []) {
+        result.push({
+          key: object.name,
+          size: object.size ?? 0,
+          contentType: contentTypeForKey(object.name),
+          etag: object.etag,
+          lastModified: object.lastModified
+            ? new Date(object.lastModified)
+            : undefined,
+        });
+      }
+      marker = response.isTruncated ? response.nextMarker : undefined;
+    } while (marker);
+    return result;
+  }
+
+  async putObject(
+    key: string,
+    body: PutObjectInput,
+    opts: PutObjectOptions,
+  ): Promise<void> {
+    const headers: Record<string, string> = {
+      'Content-Type': opts.contentType,
+    };
+    if (opts.cacheControl) {
+      headers['Cache-Control'] = opts.cacheControl;
+    }
+    await this.client.put(key, body, { headers });
+  }
+
+  private publicUrl(key: string): string {
+    const base =
+      this.options.publicBaseUrl ??
+      `https://${this.options.bucket}.${this.options.region}.aliyuncs.com`;
+    return `${base.replace(/\/+$/, '')}/${key}`;
+  }
+}
