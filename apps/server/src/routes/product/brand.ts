@@ -11,8 +11,10 @@ import {
   isUniqueViolation,
   likeContainsPattern,
 } from '../../lib/product/master-data.js';
+import { INT32_MAX, INT32_MIN } from '../../lib/product/spec.js';
 import { readJsonObject } from '../../lib/request.js';
 import { fail, ok } from '../../lib/response.js';
+import { enqueueProductsByBrand } from '../../lib/search/outbox.js';
 import { getStorage } from '../../lib/storage/index.js';
 import {
   StorageValidationError,
@@ -67,6 +69,8 @@ const createBodySchema = z.object({
   sort: z
     .number({ error: '排序值必须为整数' })
     .int({ error: '排序值必须为整数' })
+    .min(INT32_MIN, { error: '排序值超出范围' })
+    .max(INT32_MAX, { error: '排序值超出范围' })
     .default(0),
   status: statusSchema.default(1),
 });
@@ -89,6 +93,8 @@ const updateBodySchema = z.object({
   sort: z
     .number({ error: '排序值必须为整数' })
     .int({ error: '排序值必须为整数' })
+    .min(INT32_MIN, { error: '排序值超出范围' })
+    .max(INT32_MAX, { error: '排序值超出范围' })
     .optional(),
   status: statusSchema.optional(),
 });
@@ -312,11 +318,19 @@ brandRoutes.put(
     }
 
     try {
-      const [updated] = await c.var.db
-        .update(productBrand)
-        .set({ ...updates, updatedAt: new Date() })
-        .where(eq(productBrand.id, id))
-        .returning();
+      const updated = await c.var.db.transaction(async (tx) => {
+        const [row] = await tx
+          .update(productBrand)
+          .set({ ...updates, updatedAt: new Date() })
+          .where(eq(productBrand.id, id))
+          .returning();
+        if (!row) {
+          return null;
+        }
+        // 品牌信息变更后，受影响商品（默认品牌或附加品牌）需在搜索索引中重建
+        await enqueueProductsByBrand(tx, id);
+        return row;
+      });
       if (!updated) {
         return fail(c, 404, NOT_FOUND);
       }

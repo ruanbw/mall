@@ -1,7 +1,12 @@
-import { buildSpecKey, normalizeNumericValue } from './spec.js';
+import {
+  buildSpecKey,
+  INT32_MAX,
+  INT32_MIN,
+  parseNormalizedNumericInput,
+} from './spec.js';
 
-export const INT32_MAX = 2_147_483_647;
-export const INT32_MIN = -2_147_483_648;
+export { INT32_MAX, INT32_MIN } from './spec.js';
+
 export const MAX_PRICE = 9_999_999_999.99;
 
 const NUMERIC_PATTERN = /^-?(?:\d+(?:\.\d*)?|\.\d+)$/;
@@ -171,21 +176,6 @@ export function parseOptionalPrice(
   return raw === undefined ? successResult('0.00') : parsePrice(raw, label);
 }
 
-function parseNumericInput(raw: unknown): null | number {
-  if (typeof raw === 'number') {
-    return Number.isFinite(raw) ? raw : null;
-  }
-  if (typeof raw === 'string') {
-    const text = raw.trim();
-    if (text.length === 0 || !NUMERIC_PATTERN.test(text)) {
-      return null;
-    }
-    const value = Number(text);
-    return Number.isFinite(value) ? value : null;
-  }
-  return null;
-}
-
 /** 生效模板中的 SKU 规格维度（启用的 isVariantSpec 属性） */
 export function activeVariantSpecDims(
   template: TemplateBindingLike[],
@@ -211,6 +201,9 @@ function normalizeSpuAttribute(
   const meta = binding.attribute;
   const name = meta.name || meta.code || binding.attributeId;
   const sort = input.sort ?? index;
+  if (!Number.isInteger(sort) || sort < INT32_MIN || sort > INT32_MAX) {
+    return errorResult(`${name}排序必须为 -2147483648 到 2147483647 的整数`);
+  }
 
   if (meta.valueSource === 'preset') {
     const valueId = input.valueId ?? null;
@@ -235,11 +228,13 @@ function normalizeSpuAttribute(
     }
     let numericValue: null | string = null;
     if (meta.inputType === 'number') {
-      const parsed = parseNumericInput(preset.numericValue ?? valueText);
+      const parsed = parseNormalizedNumericInput(
+        preset.numericValue ?? valueText,
+      );
       if (parsed === null) {
         return errorResult(`${name}必须为数字`);
       }
-      numericValue = String(normalizeNumericValue(parsed));
+      numericValue = String(parsed);
     } else if (meta.inputType !== 'bool') {
       numericValue = preset.numericValue;
     }
@@ -268,13 +263,13 @@ function normalizeSpuAttribute(
       input.numericValue !== undefined &&
       input.numericValue !== null &&
       input.numericValue !== '';
-    const parsed = parseNumericInput(
+    const parsed = parseNormalizedNumericInput(
       hasNumeric ? input.numericValue : valueText,
     );
     if (parsed === null) {
       return errorResult(`${name}必须为数字`);
     }
-    numericValue = String(normalizeNumericValue(parsed));
+    numericValue = String(parsed);
   } else if (
     meta.inputType === 'bool' &&
     valueText !== 'true' &&
@@ -534,4 +529,12 @@ export function validateOnSaleSkuRequirement(
   return status === 1 && activeSkuCount < 1
     ? '在售商品至少需要一个启用 SKU'
     : null;
+}
+
+/** SKU 编码交换/链式调整时使用的临时编码前缀 */
+export const TEMP_SKU_CODE_PREFIX = '__tmp_';
+
+/** 生成临时 SKU 编码：'__tmp_' + uuid，长度 42（不超过 sku_code 的 64 字符上限） */
+export function buildTemporarySkuCode(uuid: string): string {
+  return `${TEMP_SKU_CODE_PREFIX}${uuid}`;
 }

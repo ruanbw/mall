@@ -8,7 +8,10 @@ import {
   buildSpecKeyFromSnapshot,
   isAttributeInputType,
   isAttributeValueSource,
+  MAX_NUMERIC_VALUE,
   normalizeNumericValue,
+  parseFiniteNumericInput,
+  parseNormalizedNumericInput,
 } from './spec.js';
 import {
   MAX_CATEGORY_LEVEL,
@@ -52,6 +55,33 @@ describe('spec key', () => {
       max: 'attr_capacity_gb_max',
     });
     expect(normalizeNumericValue(1.234567)).toBe(1.2346);
+  });
+
+  it('parses and bounds numeric inputs for numeric(18,4)', () => {
+    expect(parseFiniteNumericInput(' 2.5 ')).toBe(2.5);
+    expect(parseFiniteNumericInput(1.234567)).toBe(1.234567);
+    expect(parseFiniteNumericInput('1e3')).toBeNull();
+    expect(parseFiniteNumericInput('Infinity')).toBeNull();
+    expect(parseFiniteNumericInput(Number.POSITIVE_INFINITY)).toBeNull();
+    expect(parseFiniteNumericInput(Number.NaN)).toBeNull();
+    expect(parseFiniteNumericInput('')).toBeNull();
+    expect(parseFiniteNumericInput('abc')).toBeNull();
+    expect(parseFiniteNumericInput(null)).toBeNull();
+    expect(parseFiniteNumericInput(undefined)).toBeNull();
+
+    expect(parseNormalizedNumericInput(1.234567)).toBe(1.2346);
+    expect(parseNormalizedNumericInput(' 2.5 ')).toBe(2.5);
+    expect(parseNormalizedNumericInput(MAX_NUMERIC_VALUE)).toBe(
+      MAX_NUMERIC_VALUE,
+    );
+    expect(parseNormalizedNumericInput(-MAX_NUMERIC_VALUE)).toBe(
+      -MAX_NUMERIC_VALUE,
+    );
+    expect(parseNormalizedNumericInput(MAX_NUMERIC_VALUE + 1)).toBeNull();
+    expect(parseNormalizedNumericInput(-MAX_NUMERIC_VALUE - 1)).toBeNull();
+    expect(parseNormalizedNumericInput(1e308)).toBeNull();
+    expect(parseNormalizedNumericInput('Infinity')).toBeNull();
+    expect(parseNormalizedNumericInput(Number.NEGATIVE_INFINITY)).toBeNull();
   });
 });
 

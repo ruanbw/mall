@@ -1,3 +1,5 @@
+// cspell:ignore xact
+import type { AppDatabase } from '../../db/client.js';
 import type { ProductCategory } from '../../db/schema.js';
 import type {
   CategoryTreeInput,
@@ -7,7 +9,7 @@ import type { AppEnv } from '../../types.js';
 
 import { randomUUID } from 'node:crypto';
 
-import { asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
@@ -28,6 +30,7 @@ import {
   resolveCategoryPathNames,
   validateTemplateBindingAttributes,
 } from '../../lib/product/master-data.js';
+import { INT32_MAX, INT32_MIN } from '../../lib/product/spec.js';
 import { loadEffectiveCategoryTemplate } from '../../lib/product/template-db.js';
 import { readJsonObject } from '../../lib/request.js';
 import { fail, ok } from '../../lib/response.js';
@@ -43,6 +46,32 @@ import { requirePermission } from '../../middleware/permission.js';
 const NOT_FOUND = '分类不存在';
 const PARENT_NOT_FOUND = '父级分类不存在';
 const CATEGORY_REFERENCED = '分类仍被商品引用，无法删除';
+const CATEGORY_HAS_DEFAULT_PRODUCTS =
+  '分类已被商品设为默认分类，不能新增或移入子分类';
+const CATEGORY_DELETE_HAS_CHILDREN = '请先删除子分类';
+
+/**
+ * 类目树结构写操作（create/move/delete/template）的全局串行化锁。
+ * 固定键值且与搜索同步（742001 命名空间）区分；xact 级锁随事务提交/回滚自动释放。
+ */
+const CATEGORY_TREE_LOCK_NAMESPACE = 742_002;
+const CATEGORY_TREE_LOCK_ID = 1;
+
+type DbExecutor =
+  | AppDatabase
+  | Parameters<Parameters<AppDatabase['transaction']>[0]>[0];
+
+type RouteErrorStatus = 400 | 404 | 409;
+
+class HttpFail extends Error {
+  readonly status: RouteErrorStatus;
+
+  constructor(status: RouteErrorStatus, message: string) {
+    super(message);
+    this.name = 'HttpFail';
+    this.status = status;
+  }
+}
 
 const categoryRoutes = new Hono<AppEnv>();
 
@@ -51,6 +80,12 @@ const statusSchema = z.union([z.literal(0), z.literal(1)], {
 });
 
 const idSchema = z.uuid('ID 格式不合法');
+
+const sortSchema = z
+  .number({ error: '排序值必须为整数' })
+  .int({ error: '排序值必须为整数' })
+  .min(INT32_MIN, { error: '排序值超出范围' })
+  .max(INT32_MAX, { error: '排序值超出范围' });
 
 const createBodySchema = z.object({
   name: z
@@ -63,10 +98,7 @@ const createBodySchema = z.object({
     .string({ error: '图标对象 key 格式不合法' })
     .max(512, { error: '图标对象 key 不能超过 512 个字符' })
     .default(''),
-  sort: z
-    .number({ error: '排序值必须为整数' })
-    .int({ error: '排序值必须为整数' })
-    .default(0),
+  sort: sortSchema.default(0),
   status: statusSchema.default(1),
 });
 
@@ -81,10 +113,7 @@ const updateBodySchema = z.object({
     .string({ error: '图标对象 key 格式不合法' })
     .max(512, { error: '图标对象 key 不能超过 512 个字符' })
     .optional(),
-  sort: z
-    .number({ error: '排序值必须为整数' })
-    .int({ error: '排序值必须为整数' })
-    .optional(),
+  sort: sortSchema.optional(),
   status: statusSchema.optional(),
 });
 
@@ -99,9 +128,7 @@ const templateBindingSchema = z.object(
     isFilterable: z.boolean({ error: '是否可筛选必须为布尔值' }),
     isSearchable: z.boolean({ error: '是否可搜索必须为布尔值' }),
     isVariantSpec: z.boolean({ error: '是否为 SKU 规格维度必须为布尔值' }),
-    sort: z
-      .number({ error: '排序值必须为整数' })
-      .int({ error: '排序值必须为整数' }),
+    sort: sortSchema,
   },
   { error: '绑定配置格式不合法' },
 );
@@ -111,6 +138,43 @@ const templateBodySchema = z.object({
     .array(templateBindingSchema, { error: '绑定列表格式不合法' })
     .max(200, { error: '绑定属性数量不能超过 200 个' }),
 });
+
+async function lockCategoryTree(tx: DbExecutor): Promise<void> {
+  await tx.execute(
+    sql`SELECT pg_advisory_xact_lock(${CATEGORY_TREE_LOCK_NAMESPACE}, ${CATEGORY_TREE_LOCK_ID})`,
+  );
+}
+
+/** 分类是否被商品默认分类（product.category_id）引用；附加分类不影响叶子不变量 */
+async function hasDefaultProducts(
+  db: DbExecutor,
+  categoryId: string,
+): Promise<boolean> {
+  const [row] = await db
+    .select({ id: product.id })
+    .from(product)
+    .where(eq(product.categoryId, categoryId))
+    .limit(1);
+  return Boolean(row);
+}
+
+async function loadOwnCategoryTemplate(db: DbExecutor, categoryId: string) {
+  return db
+    .select({
+      attributeId: productCategoryAttribute.attributeId,
+      isRequired: productCategoryAttribute.isRequired,
+      isFilterable: productCategoryAttribute.isFilterable,
+      isSearchable: productCategoryAttribute.isSearchable,
+      isVariantSpec: productCategoryAttribute.isVariantSpec,
+      sort: productCategoryAttribute.sort,
+    })
+    .from(productCategoryAttribute)
+    .where(eq(productCategoryAttribute.categoryId, categoryId))
+    .orderBy(
+      asc(productCategoryAttribute.sort),
+      asc(productCategoryAttribute.attributeId),
+    );
+}
 
 async function resolveIconUrl(iconKey: string): Promise<string> {
   if (!iconKey) {
@@ -234,60 +298,69 @@ categoryRoutes.post(
       }
     }
 
-    let parent: null | {
-      ancestorIds: string[];
-      id: string;
-      level: number;
-    } = null;
-    if (parentId !== null) {
-      const [row] = await c.var.db
-        .select({
-          id: productCategory.id,
-          level: productCategory.level,
-          ancestorIds: productCategory.ancestorIds,
-        })
-        .from(productCategory)
-        .where(eq(productCategory.id, parentId))
-        .limit(1);
-      if (!row) {
-        return fail(c, 404, PARENT_NOT_FOUND);
-      }
-      parent = row;
-    }
-
     const id = randomUUID();
-    const placement = planCategoryPlacement(id, parent);
-    if (!placement.ok) {
-      return fail(c, 400, placement.error);
+    try {
+      const created = await c.var.db.transaction(async (tx) => {
+        await lockCategoryTree(tx);
+        let parent: null | {
+          ancestorIds: string[];
+          id: string;
+          level: number;
+        } = null;
+        if (parentId !== null) {
+          const [row] = await tx
+            .select({
+              id: productCategory.id,
+              level: productCategory.level,
+              ancestorIds: productCategory.ancestorIds,
+            })
+            .from(productCategory)
+            .where(eq(productCategory.id, parentId))
+            .for('update');
+          if (!row) {
+            throw new HttpFail(404, PARENT_NOT_FOUND);
+          }
+          if (await hasDefaultProducts(tx, parentId)) {
+            throw new HttpFail(409, CATEGORY_HAS_DEFAULT_PRODUCTS);
+          }
+          parent = row;
+        }
+        const placement = planCategoryPlacement(id, parent);
+        if (!placement.ok) {
+          throw new HttpFail(400, placement.error);
+        }
+        const [row] = await tx
+          .insert(productCategory)
+          .values({
+            id,
+            parentId: placement.parentId,
+            name,
+            level: placement.level,
+            ancestorIds: placement.ancestorIds,
+            isLeaf: true,
+            iconKey,
+            sort,
+            status,
+          })
+          .returning();
+        if (!row) {
+          throw new Error('failed to create category');
+        }
+        if (placement.parentId !== null) {
+          await tx
+            .update(productCategory)
+            .set({ isLeaf: false, updatedAt: new Date() })
+            .where(eq(productCategory.id, placement.parentId));
+        }
+        return row;
+      });
+      return ok(c, await mapCategoryNode(created));
+    } catch (error) {
+      if (error instanceof HttpFail) {
+        return fail(c, error.status, error.message);
+      }
+      throw error;
     }
-
-    const created = await c.var.db.transaction(async (tx) => {
-      const [row] = await tx
-        .insert(productCategory)
-        .values({
-          id,
-          parentId: placement.parentId,
-          name,
-          level: placement.level,
-          ancestorIds: placement.ancestorIds,
-          isLeaf: true,
-          iconKey,
-          sort,
-          status,
-        })
-        .returning();
-      if (!row) {
-        throw new Error('failed to create category');
-      }
-      if (placement.parentId !== null) {
-        await tx
-          .update(productCategory)
-          .set({ isLeaf: false, updatedAt: new Date() })
-          .where(eq(productCategory.id, placement.parentId));
-      }
-      return row;
-    });
-    return ok(c, await mapCategoryNode(created));
   },
 );
 
@@ -347,15 +420,27 @@ categoryRoutes.put(
       updates.status = status;
     }
 
-    const [updated] = await c.var.db
-      .update(productCategory)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(productCategory.id, id))
-      .returning();
-    if (!updated) {
-      return fail(c, 404, NOT_FOUND);
+    try {
+      const updated = await c.var.db.transaction(async (tx) => {
+        const [row] = await tx
+          .update(productCategory)
+          .set({ ...updates, updatedAt: new Date() })
+          .where(eq(productCategory.id, id))
+          .returning();
+        if (!row) {
+          throw new HttpFail(404, NOT_FOUND);
+        }
+        // 分类改名/图标/排序/状态变更后，默认或附加分类落在该类目及其子孙的商品需重建索引
+        await enqueueProductsByCategory(tx, [id]);
+        return row;
+      });
+      return ok(c, await mapCategoryNode(updated));
+    } catch (error) {
+      if (error instanceof HttpFail) {
+        return fail(c, error.status, error.message);
+      }
+      throw error;
     }
-    return ok(c, await mapCategoryNode(updated));
   },
 );
 
@@ -380,113 +465,130 @@ categoryRoutes.put(
     }
     const newParentId = parsed.data.parentId;
 
-    const [node] = await c.var.db
-      .select({
-        id: productCategory.id,
-        parentId: productCategory.parentId,
-        level: productCategory.level,
-        ancestorIds: productCategory.ancestorIds,
-      })
-      .from(productCategory)
-      .where(eq(productCategory.id, id))
-      .limit(1);
-    if (!node) {
-      return fail(c, 404, NOT_FOUND);
-    }
-    if (node.parentId === newParentId) {
-      return ok(c, { id });
-    }
-    if (newParentId === id) {
-      return fail(c, 400, '不能移动到自身或子分类下');
-    }
+    try {
+      await c.var.db.transaction(async (tx) => {
+        await lockCategoryTree(tx);
+        const [node] = await tx
+          .select({
+            id: productCategory.id,
+            parentId: productCategory.parentId,
+            level: productCategory.level,
+            ancestorIds: productCategory.ancestorIds,
+          })
+          .from(productCategory)
+          .where(eq(productCategory.id, id))
+          .for('update');
+        if (!node) {
+          throw new HttpFail(404, NOT_FOUND);
+        }
+        if (node.parentId === newParentId) {
+          return;
+        }
+        if (newParentId === id) {
+          throw new HttpFail(400, '不能移动到自身或子分类下');
+        }
 
-    let newParent: null | {
-      ancestorIds: string[];
-      id: string;
-      level: number;
-      parentId: null | string;
-    } = null;
-    if (newParentId !== null) {
-      const [row] = await c.var.db
-        .select({
-          id: productCategory.id,
-          parentId: productCategory.parentId,
-          level: productCategory.level,
-          ancestorIds: productCategory.ancestorIds,
-        })
-        .from(productCategory)
-        .where(eq(productCategory.id, newParentId))
-        .limit(1);
-      if (!row) {
-        return fail(c, 404, PARENT_NOT_FOUND);
-      }
-      newParent = row;
-    }
+        let newParent: null | {
+          ancestorIds: string[];
+          id: string;
+          level: number;
+          parentId: null | string;
+        } = null;
+        if (newParentId !== null) {
+          const [row] = await tx
+            .select({
+              id: productCategory.id,
+              parentId: productCategory.parentId,
+              level: productCategory.level,
+              ancestorIds: productCategory.ancestorIds,
+            })
+            .from(productCategory)
+            .where(eq(productCategory.id, newParentId))
+            .for('update');
+          if (!row) {
+            throw new HttpFail(404, PARENT_NOT_FOUND);
+          }
+          // 目标父分类若被商品作为默认分类引用，移入子分类会破坏“默认分类必须为叶子”的不变量
+          if (await hasDefaultProducts(tx, newParentId)) {
+            throw new HttpFail(409, CATEGORY_HAS_DEFAULT_PRODUCTS);
+          }
+          newParent = row;
+        }
 
-    const allCategories = await c.var.db
-      .select({
-        id: productCategory.id,
-        parentId: productCategory.parentId,
-        level: productCategory.level,
-        ancestorIds: productCategory.ancestorIds,
-      })
-      .from(productCategory);
-    const plan = planCategoryMove({
-      node,
-      newParent,
-      categories: allCategories,
-    });
-    if (!plan.ok) {
-      return fail(c, 400, plan.error);
-    }
-    if (!plan.changed) {
-      return ok(c, { id });
-    }
+        const allCategories = await tx
+          .select({
+            id: productCategory.id,
+            parentId: productCategory.parentId,
+            level: productCategory.level,
+            ancestorIds: productCategory.ancestorIds,
+          })
+          .from(productCategory);
+        const plan = planCategoryMove({
+          node,
+          newParent,
+          categories: allCategories,
+        });
+        if (!plan.ok) {
+          throw new HttpFail(400, plan.error);
+        }
+        if (!plan.changed) {
+          return;
+        }
 
-    await c.var.db.transaction(async (tx) => {
-      const now = new Date();
-      for (const descendant of plan.descendants) {
+        const now = new Date();
+        for (const descendant of plan.descendants) {
+          await tx
+            .update(productCategory)
+            .set({
+              level: descendant.level,
+              ancestorIds: descendant.ancestorIds,
+              updatedAt: now,
+            })
+            .where(eq(productCategory.id, descendant.id));
+        }
         await tx
           .update(productCategory)
           .set({
-            level: descendant.level,
-            ancestorIds: descendant.ancestorIds,
+            parentId: plan.node.parentId,
+            level: plan.node.level,
+            ancestorIds: plan.node.ancestorIds,
             updatedAt: now,
           })
-          .where(eq(productCategory.id, descendant.id));
-      }
-      await tx
-        .update(productCategory)
-        .set({
-          parentId: plan.node.parentId,
-          level: plan.node.level,
-          ancestorIds: plan.node.ancestorIds,
-          updatedAt: now,
-        })
-        .where(eq(productCategory.id, id));
+          .where(eq(productCategory.id, id));
 
-      if (node.parentId !== null) {
-        const [remainingChild] = await tx
-          .select({ id: productCategory.id })
-          .from(productCategory)
-          .where(eq(productCategory.parentId, node.parentId))
-          .limit(1);
-        if (!remainingChild) {
+        if (node.parentId !== null) {
+          const [remainingChild] = await tx
+            .select({ id: productCategory.id })
+            .from(productCategory)
+            .where(
+              and(
+                eq(productCategory.parentId, node.parentId),
+                ne(productCategory.id, id),
+              ),
+            )
+            .limit(1);
+          if (!remainingChild) {
+            await tx
+              .update(productCategory)
+              .set({ isLeaf: true, updatedAt: now })
+              .where(eq(productCategory.id, node.parentId));
+          }
+        }
+        if (plan.node.parentId !== null) {
           await tx
             .update(productCategory)
-            .set({ isLeaf: true, updatedAt: now })
-            .where(eq(productCategory.id, node.parentId));
+            .set({ isLeaf: false, updatedAt: now })
+            .where(eq(productCategory.id, plan.node.parentId));
         }
+        await enqueueProductsByCategory(tx, plan.subtreeIds);
+      });
+      return ok(c, { id });
+    } catch (error) {
+      if (error instanceof HttpFail) {
+        return fail(c, error.status, error.message);
       }
-      if (plan.node.parentId !== null) {
-        await tx
-          .update(productCategory)
-          .set({ isLeaf: false, updatedAt: now })
-          .where(eq(productCategory.id, plan.node.parentId));
-      }
-      await enqueueProductsByCategory(tx, plan.subtreeIds);
-    });
-    return ok(c, { id });
+      throw error;
+    }
   },
 );
 
@@ -503,21 +605,7 @@ categoryRoutes.get(
 
     const [effective, own] = await Promise.all([
       loadEffectiveCategoryTemplate(c.var.db, id),
-      c.var.db
-        .select({
-          attributeId: productCategoryAttribute.attributeId,
-          isRequired: productCategoryAttribute.isRequired,
-          isFilterable: productCategoryAttribute.isFilterable,
-          isSearchable: productCategoryAttribute.isSearchable,
-          isVariantSpec: productCategoryAttribute.isVariantSpec,
-          sort: productCategoryAttribute.sort,
-        })
-        .from(productCategoryAttribute)
-        .where(eq(productCategoryAttribute.categoryId, id))
-        .orderBy(
-          asc(productCategoryAttribute.sort),
-          asc(productCategoryAttribute.attributeId),
-        ),
+      loadOwnCategoryTemplate(c.var.db, id),
     ]);
     if (effective === null) {
       return fail(c, 404, NOT_FOUND);
@@ -552,59 +640,73 @@ categoryRoutes.put(
     }
     const bindings = normalized.bindings;
 
-    const [category] = await c.var.db
-      .select({ id: productCategory.id })
-      .from(productCategory)
-      .where(eq(productCategory.id, id))
-      .limit(1);
-    if (!category) {
-      return fail(c, 404, NOT_FOUND);
-    }
+    try {
+      await c.var.db.transaction(async (tx) => {
+        await lockCategoryTree(tx);
+        const [category] = await tx
+          .select({ id: productCategory.id })
+          .from(productCategory)
+          .where(eq(productCategory.id, id))
+          .limit(1);
+        if (!category) {
+          throw new HttpFail(404, NOT_FOUND);
+        }
 
-    const attributeIds = bindings.map((binding) => binding.attributeId);
-    const attributes =
-      attributeIds.length === 0
-        ? []
-        : await c.var.db
-            .select({
-              id: productAttribute.id,
-              inputType: productAttribute.inputType,
-              valueSource: productAttribute.valueSource,
-            })
-            .from(productAttribute)
-            .where(inArray(productAttribute.id, attributeIds));
-    const attributeCheck = validateTemplateBindingAttributes(
-      bindings,
-      attributes,
-    );
-    if (!attributeCheck.ok) {
-      return fail(c, 400, attributeCheck.error);
-    }
-
-    await c.var.db.transaction(async (tx) => {
-      await tx
-        .delete(productCategoryAttribute)
-        .where(eq(productCategoryAttribute.categoryId, id));
-      if (bindings.length > 0) {
-        await tx.insert(productCategoryAttribute).values(
-          bindings.map((binding) => ({
-            categoryId: id,
-            attributeId: binding.attributeId,
-            isRequired: binding.isRequired,
-            isFilterable: binding.isFilterable,
-            isSearchable: binding.isSearchable,
-            isVariantSpec: binding.isVariantSpec,
-            sort: binding.sort,
-          })),
+        const attributeIds = bindings.map((binding) => binding.attributeId);
+        const attributes =
+          attributeIds.length === 0
+            ? []
+            : await tx
+                .select({
+                  id: productAttribute.id,
+                  inputType: productAttribute.inputType,
+                  valueSource: productAttribute.valueSource,
+                })
+                .from(productAttribute)
+                .where(inArray(productAttribute.id, attributeIds))
+                .for('share');
+        const attributeCheck = validateTemplateBindingAttributes(
+          bindings,
+          attributes,
         );
-      }
-    });
+        if (!attributeCheck.ok) {
+          throw new HttpFail(400, attributeCheck.error);
+        }
 
-    const effective = await loadEffectiveCategoryTemplate(c.var.db, id);
+        await tx
+          .delete(productCategoryAttribute)
+          .where(eq(productCategoryAttribute.categoryId, id));
+        if (bindings.length > 0) {
+          await tx.insert(productCategoryAttribute).values(
+            bindings.map((binding) => ({
+              categoryId: id,
+              attributeId: binding.attributeId,
+              isRequired: binding.isRequired,
+              isFilterable: binding.isFilterable,
+              isSearchable: binding.isSearchable,
+              isVariantSpec: binding.isVariantSpec,
+              sort: binding.sort,
+            })),
+          );
+        }
+        // 模板调整会改变类目下商品的可索引属性集合
+        await enqueueProductsByCategory(tx, [id]);
+      });
+    } catch (error) {
+      if (error instanceof HttpFail) {
+        return fail(c, error.status, error.message);
+      }
+      throw error;
+    }
+
+    const [effective, own] = await Promise.all([
+      loadEffectiveCategoryTemplate(c.var.db, id),
+      loadOwnCategoryTemplate(c.var.db, id),
+    ]);
     if (effective === null) {
       return fail(c, 404, NOT_FOUND);
     }
-    return ok(c, { effective });
+    return ok(c, { effective, own });
   },
 );
 
@@ -619,48 +721,69 @@ categoryRoutes.delete(
     }
     const id = idParsed.data;
 
-    const [existing] = await c.var.db
-      .select({ id: productCategory.id })
-      .from(productCategory)
-      .where(eq(productCategory.id, id))
-      .limit(1);
-    if (!existing) {
-      return fail(c, 404, NOT_FOUND);
-    }
-
-    const [[child], [productRef], [relRef]] = await Promise.all([
-      c.var.db
-        .select({ id: productCategory.id })
-        .from(productCategory)
-        .where(eq(productCategory.parentId, id))
-        .limit(1),
-      c.var.db
-        .select({ id: product.id })
-        .from(product)
-        .where(eq(product.categoryId, id))
-        .limit(1),
-      c.var.db
-        .select({ productId: productCategoryRel.productId })
-        .from(productCategoryRel)
-        .where(eq(productCategoryRel.categoryId, id))
-        .limit(1),
-    ]);
-    if (child) {
-      return fail(c, 409, '请先删除子分类');
-    }
-    if (productRef || relRef) {
-      return fail(c, 409, CATEGORY_REFERENCED);
-    }
-
     try {
-      await c.var.db.delete(productCategory).where(eq(productCategory.id, id));
+      await c.var.db.transaction(async (tx) => {
+        await lockCategoryTree(tx);
+        const [existing] = await tx
+          .select({
+            id: productCategory.id,
+            parentId: productCategory.parentId,
+          })
+          .from(productCategory)
+          .where(eq(productCategory.id, id))
+          .for('update');
+        if (!existing) {
+          throw new HttpFail(404, NOT_FOUND);
+        }
+
+        const [child] = await tx
+          .select({ id: productCategory.id })
+          .from(productCategory)
+          .where(eq(productCategory.parentId, id))
+          .limit(1);
+        if (child) {
+          throw new HttpFail(409, CATEGORY_DELETE_HAS_CHILDREN);
+        }
+        const [productRef] = await tx
+          .select({ id: product.id })
+          .from(product)
+          .where(eq(product.categoryId, id))
+          .limit(1);
+        const [relRef] = await tx
+          .select({ productId: productCategoryRel.productId })
+          .from(productCategoryRel)
+          .where(eq(productCategoryRel.categoryId, id))
+          .limit(1);
+        if (productRef || relRef) {
+          throw new HttpFail(409, CATEGORY_REFERENCED);
+        }
+
+        await tx.delete(productCategory).where(eq(productCategory.id, id));
+
+        if (existing.parentId !== null) {
+          const [remainingChild] = await tx
+            .select({ id: productCategory.id })
+            .from(productCategory)
+            .where(eq(productCategory.parentId, existing.parentId))
+            .limit(1);
+          if (!remainingChild) {
+            await tx
+              .update(productCategory)
+              .set({ isLeaf: true, updatedAt: new Date() })
+              .where(eq(productCategory.id, existing.parentId));
+          }
+        }
+      });
+      return ok(c, { id });
     } catch (error) {
+      if (error instanceof HttpFail) {
+        return fail(c, error.status, error.message);
+      }
       if (isForeignKeyViolation(error)) {
         return fail(c, 409, CATEGORY_REFERENCED);
       }
       throw error;
     }
-    return ok(c, { id });
   },
 );
 

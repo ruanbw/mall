@@ -12,6 +12,8 @@ import type {
 } from '../../lib/product/product-validation.js';
 import type { AppEnv } from '../../types.js';
 
+import { randomUUID } from 'node:crypto';
+
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
@@ -30,6 +32,7 @@ import {
   productSkuSpecValue,
 } from '../../db/schema.js';
 import {
+  buildTemporarySkuCode,
   INT32_MAX,
   INT32_MIN,
   validateOnSaleSkuRequirement,
@@ -232,7 +235,13 @@ const listQuerySchema = z.object({
 });
 
 const statusBodySchema = z.object(
-  { status: statusSchema },
+  {
+    status: statusSchema,
+    version: z
+      .number({ error: '版本号格式不正确' })
+      .int('版本号必须为整数')
+      .min(1, '版本号不合法'),
+  },
   { error: '请求参数格式不正确' },
 );
 
@@ -650,7 +659,8 @@ async function validateBrandAndCategoryRefs(
     .select({ id: productCategory.id, isLeaf: productCategory.isLeaf })
     .from(productCategory)
     .where(eq(productCategory.id, input.categoryId))
-    .limit(1);
+    // 共享锁阻止并发的分类树移动/删除把默认分类变为非叶子或删除；配合分类侧 FOR UPDATE
+    .for('share');
   if (!defaultCategory) {
     throw new HttpFail(400, '默认分类不存在');
   }
@@ -745,6 +755,8 @@ async function checkSkuCodeConflicts(
   if (rows.length === 0) {
     return;
   }
+  // 同一商品内、本次提交的 SKU（ownIds）之间允许复用编码以支持交换/链式调整；
+  // 本次被省略的停用 SKU 不在 ownIds 中，其保留的 sku_code 仍会被视为冲突。
   const ownIds = new Set(
     existingProductId === null
       ? []
@@ -1196,6 +1208,8 @@ productItemRoutes.put(
         }
         const prepared = await prepareProductData(tx, input, id);
         const now = new Date();
+        // 先停用全部现有 SKU。本次未提交（被省略）的 SKU 保持停用且原 sku_code 保留，
+        // 不释放其编码（仍占用全局唯一索引），因此其它 SKU 不能复用被省略 SKU 的编码。
         await tx
           .update(productSku)
           .set({ status: 0, updatedAt: now })
@@ -1226,6 +1240,19 @@ productItemRoutes.put(
           .delete(productAttributeValueRel)
           .where(eq(productAttributeValueRel.productId, id));
         await insertRelations(tx, id, prepared, input.images);
+        // 本次提交的已有 SKU 先统一写入临时唯一编码 '__tmp_'+uuid（42 字符，≤64），
+        // 释放它们原先占用的 sku_code，随后再写最终编码。
+        // 这样同商品内的 SKU 编码交换/链式调整不会在中间状态撞全局唯一索引；
+        // 所有临时写入与最终写入同事务，任一步失败都会整体回滚。
+        const providedSkuIds = prepared.skus
+          .map((sku) => sku.id)
+          .filter((skuId): skuId is string => skuId !== null);
+        for (const skuId of providedSkuIds) {
+          await tx
+            .update(productSku)
+            .set({ skuCode: buildTemporarySkuCode(randomUUID()) })
+            .where(and(eq(productSku.id, skuId), eq(productSku.productId, id)));
+        }
         for (const sku of prepared.skus) {
           await (sku.id === null
             ? insertSku(tx, id, sku)
@@ -1266,7 +1293,7 @@ productItemRoutes.patch(
     if (!parsed.success) {
       return fail(c, 400, zodErrorMessage(parsed.error));
     }
-    const { status } = parsed.data;
+    const { status, version } = parsed.data;
     try {
       const result = await c.var.db.transaction(async (tx) => {
         const [existing] = await tx
@@ -1276,6 +1303,9 @@ productItemRoutes.patch(
           .for('update');
         if (!existing) {
           throw new HttpFail(404, '商品不存在');
+        }
+        if (existing.version !== version) {
+          throw new HttpFail(409, '商品已被修改，请刷新后重试');
         }
         if (status === 1) {
           const [countRow] = await tx
