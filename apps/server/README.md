@@ -60,6 +60,7 @@ pnpm -F @vben/server db:studio     # 打开 Drizzle Studio
 - 响应格式：成功 `{ code: 0, data, message: 'ok' }`；失败 `{ code: <HTTP 状态码>, data: null, message }` 且 HTTP 状态码同步。**登录失败返回 403**（不能返回 401，否则会触发 Vben 前端的自动刷新/登出链路）；access token 无效或过期返回 401。
 - 权限校验：业务路由可用 `requireAuth('admin')` + `requirePermission('system:user:list')`（`src/middleware/permission.ts`）。
 - 图片上传：`POST /api/storage/presign` 需要 `storage:upload` 权限；`db:seed` 为 super 角色自动授予该权限，自定义角色需手动授予。
+- 用户管理：`/api/system/*` 提供系统用户与客户端用户 CRUD，使用 `system:user:*` / `system:client-user:*` 权限码；用户禁用、口令重置与删除会使该用户会话失效，且有当前用户自保护、最后启用超级管理员保护及非 super 操作者角色提升限制。
 
 ### 系统用户接口
 
@@ -78,6 +79,17 @@ pnpm -F @vben/server db:studio     # 打开 Drizzle Studio
 - `GET /api/client/user/me`：Bearer 鉴权，返回 `{ id, username, nickname, avatar }`
 
 两个域的 token 互不通用：admin token 调 `/api/client/*` 返回 401，client token 调管理端接口同样 401。
+
+### 用户管理接口（`/api/system`）
+
+以下接口均需管理员 Bearer 鉴权与对应权限码：
+
+- `GET /api/system/users`：keyword / status / role / page / pageSize，返回 `{ items, total, page, pageSize }`
+- `GET /api/system/users/:id`、`POST /api/system/users`、`PUT /api/system/users/:id`、`DELETE /api/system/users/:id`（`system:user:{list,create,update,delete}`；用户名创建后不可改，PUT 可重置口令）
+- `GET /api/system/roles/options`：角色下拉选项（需要 `system:user:list`）
+- `GET /api/system/client-users`、`GET /api/system/client-users/:id`、`POST /api/system/client-users`、`PUT /api/system/client-users/:id`、`DELETE /api/system/client-users/:id`（`system:client-user:{list,create,update,delete}`；用户名创建后不可改，PUT 可重置口令）
+
+列表响应不返回口令哈希。禁用用户/重置口令/删除用户会递增 `token_version` 并吊销 refresh 会话。当前登录用户不可禁用或删除自己；最后一个启用的 `super` 管理员不可删除、禁用或移除超级管理员角色；非 `super` 操作者不可创建或修改 `super` 用户或分配/移除 `super` 角色。已有数据库升级后需重新执行 `db:seed` 以写入 `system:client-user:*` 权限码。
 
 ## Redis
 

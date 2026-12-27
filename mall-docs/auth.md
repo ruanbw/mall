@@ -75,9 +75,18 @@ JWT payload：`{ sub: userId, typ: 'admin' | 'client', ver: tokenVersion, iat, e
 
 种子数据（`src/db/seed.ts`，`pnpm -F @vben/server db:seed`，幂等）：
 
-- 权限码：`system:user:{list,create,update,delete}`、`system:role:{list,create,update,delete}`、`system:permission:list`
+- 权限码：`system:user:{list,create,update,delete}`、`system:role:{list,create,update,delete}`、`system:permission:list`、`system:client-user:{list,create,update,delete}`
 - 角色：`super`（全部权限）、`admin`（只读）
 - 管理员：`SEED_ADMIN_USERNAME` / `SEED_ADMIN_PASSWORD`（开发默认 `admin` / `123456`），绑定 `super`
+
+### 用户管理接口（`/api/system`，管理员 Bearer + 权限码）
+
+- 系统用户：`GET /users`（keyword/status/role/page/pageSize）、`GET /users/:id`、`POST /users`（`username/password/realName?/avatar?/status?/roleIds`）、`PUT /users/:id`（`realName?/avatar?/status?/roleIds?/password?`，用户名不可改）、`DELETE /users/:id`；权限分别为 `system:user:list/create/update/delete`。
+- 角色选项：`GET /roles/options` 返回全部角色 `{ id, code, name, status }`，需要 `system:user:list`。
+- 客户端用户：`GET /client-users`（keyword/status/page/pageSize）、`GET /client-users/:id`、`POST /client-users`（`username/password/nickname?/avatar?/status?`）、`PUT /client-users/:id`（`nickname?/avatar?/status?/password?`，用户名不可改）、`DELETE /client-users/:id`；权限分别为 `system:client-user:list/create/update/delete`。
+- 列表统一返回 `{ items, total, page, pageSize }`，响应字段白名单不包含口令哈希；用户名 `^[a-zA-Z0-9_]{3,32}$`、口令 8–64 位、分页 `pageSize ≤ 100`。
+- 安全约束：不允许禁用/删除当前登录用户；不允许删除、禁用或降级最后一个启用的 `super` 管理员（409）；非 `super` 操作者不可创建/修改 `super` 用户或分配/移除 `super` 角色（403）。重复用户名返回 409，参数错误 400，不存在 404。
+- 禁用用户、重置口令或删除用户时，后端在事务中递增 `token_version`，提交后尽力调用 `revokeAllUserSessions` 清理 refresh 会话；旧 access token 因版本/用户校验立即失效。`db:seed` 需重新执行以写入新增权限码。
 
 ### 客户端用户
 
@@ -93,6 +102,7 @@ JWT payload：`{ sub: userId, typ: 'admin' | 'client', ver: tokenVersion, iat, e
 - `apps/admin/src/views/_core/authentication/login.vue`：已移除 mock 账号下拉与纯前端滑块验证码，仅保留用户名/password。
 - `apps/admin/.env.production`：`VITE_GLOB_API_URL=/api`（同源反代；若前后端跨站部署需改为完整地址并处理 CORS credentials 与 `SameSite=None; Secure`）。
 - 开发环境 Vite 代理：`/api` → `http://localhost:8080/api`（同源，Cookie 生效）。
+- 动态路由 `meta.authority` 同时按用户角色与最新权限码匹配；`router/guard.ts` 在生成路由前重新拉取 `/api/auth/codes`，刷新页面后权限菜单立即生效。
 - `AUTH_LOGIN_IP_RATE_LIMIT_PER_MIN` / `AUTH_REGISTER_IP_RATE_LIMIT_PER_MIN`：按客户端 IP 的登录 / 注册限流，默认 60 / 10。
 - `TRUST_PROXY_HOPS`：可信代理层数，默认 0（不信任 `X-Forwarded-For`）；只有部署在可信反向代理之后才配置。
 - `AUTH_COOKIE_SECURE`：生产默认开启 `Secure`，显式 `false` 才关闭。
@@ -102,7 +112,7 @@ JWT payload：`{ sub: userId, typ: 'admin' | 'client', ver: tokenVersion, iat, e
 
 - 客户端暂不支持手机号/邮箱/短信验证码/第三方登录，`client_user` 未建对应列，后续通过迁移新增即可。
 - refresh token 目前仅 HttpOnly Cookie（浏览器应用）；若后续原生 App 需要，可在不破坏现有逻辑的前提下让刷新接口兼容请求体 `refreshToken`、登录响应按客户端类型返回 refreshToken。
-- 暂无管理员/角色/权限管理接口与界面，权限码表与中间件已就位，新建业务路由时直接组合 `requireAuth('admin')` + `requirePermission(code)`。
+- 系统用户与客户端用户的 CRUD 接口及管理端页面已提供；角色/权限本身的 CRUD 仍未提供（角色仅作为系统用户分配选项）。
 - 无服务端验证码/异地登录提醒/审计日志，需要时再加。
 - 生产部署务必覆盖 `AUTH_ADMIN_JWT_SECRET`、`AUTH_CLIENT_JWT_SECRET`（≥32 字符），确保 `NODE_ENV=production`（`pnpm -F @vben/server start` 已自动设置）；此时仓库占位/短 JWT 密钥始终拒绝，`ALLOW_INSECURE_DEV_SECRETS=true` 不能作为生产旁路。`AUTH_COOKIE_SECURE` 生产默认开启。生产执行 `db:seed` 必须显式提供 `SEED_ADMIN_PASSWORD`（≥8 且非仓库默认值）；启用 `SEED_CLIENT_USERNAME` 时同样要求显式 `SEED_CLIENT_PASSWORD`。
 
