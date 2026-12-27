@@ -19,17 +19,28 @@
     "db:seed": "tsx --env-file-if-exists=.env src/db/seed.ts",
     "db:studio": "drizzle-kit studio",
     "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "search:init": "tsx --env-file-if-exists=.env src/scripts/search-init.ts",
+    "search:reindex": "tsx --env-file-if-exists=.env src/scripts/search-reindex.ts",
     "start": "node --env-file-if-exists=.env dist/index.js",
-    "typecheck": "tsc --noEmit"
+    "storage:gc": "tsx --env-file-if-exists=.env src/scripts/storage-gc.ts",
+    "storage:init": "tsx --env-file-if-exists=.env src/scripts/storage-init.ts",
+    "typecheck": "tsc --noEmit",
+    "worker:search": "tsx --env-file-if-exists=.env src/worker/search.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "catalog:",
+    "@aws-sdk/s3-request-presigner": "catalog:",
     "@hono/node-server": "catalog:",
+    "ali-oss": "catalog:",
     "drizzle-orm": "catalog:",
     "hono": "catalog:",
     "ioredis": "catalog:",
-    "pg": "catalog:"
+    "meilisearch": "catalog:",
+    "pg": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
+    "@types/ali-oss": "catalog:",
     "@types/pg": "catalog:",
     "drizzle-kit": "catalog:",
     "tsx": "catalog:"

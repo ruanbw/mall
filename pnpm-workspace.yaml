@@ -37,6 +37,8 @@ overrides:
 
 catalog:
   '@ast-grep/napi': ^0.51.4
+  '@aws-sdk/client-s3': ^3.1197.0
+  '@aws-sdk/s3-request-presigner': ^3.1197.0
   '@changesets/changelog-github': ^1.0.1
   '@changesets/cli': ^3.2.0
   '@changesets/git': ^4.0.2
@@ -77,6 +79,7 @@ catalog:
   '@tiptap/starter-kit': ^3.35.3
   '@tiptap/vue-3': ^3.35.3
   '@tsdown/css': ^0.23.1
+  '@types/ali-oss': ^6.23.5
   '@types/archiver': ^8.0.0
   '@types/html-minifier-terser': ^7.0.2
   '@types/json-bigint': ^1.0.4
@@ -98,6 +101,7 @@ catalog:
   '@vueuse/integrations': ^15.1.0
   '@vueuse/motion': ^3.0.3
   '@vxe-ui/core': ^4.5.18
+  ali-oss: ^6.23.0
   ant-design-vue: ^4.2.6
   antdv-next: ^1.8.7
   archiver: ^8.0.0
@@ -149,6 +153,7 @@ catalog:
   lefthook: ^2.3.3
   lodash.clonedeep: ^4.5.0
   medium-zoom: ^1.1.2
+  meilisearch: ^0.64.2
   naive-ui: ^2.45.3
   nitropack: ^2.14.0
   nprogress: ^0.2.0
