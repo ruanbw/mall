@@ -42,6 +42,34 @@ export function sortTemplateBindings(
   );
 }
 
+/** 带生效来源类目的合并结果（sourceCategoryId 为最终生效的那一层类目） */
+export interface ResolvedCategoryBinding extends CategoryAttributeBinding {
+  sourceCategoryId: string;
+}
+
+/**
+ * 沿祖先链合并类目属性模板，返回排序后的生效绑定列表。
+ * chains 按 [叶子, 父, ..., 根] 传入，同一 attributeId 以离叶子最近的配置为准。
+ */
+export function resolveCategoryTemplate(
+  chains: CategoryChainNode[],
+): ResolvedCategoryBinding[] {
+  const merged = new Map<string, ResolvedCategoryBinding>();
+  for (const node of chains.toReversed()) {
+    for (const binding of node.bindings) {
+      merged.set(binding.attributeId, {
+        ...binding,
+        sourceCategoryId: node.categoryId,
+      });
+    }
+  }
+  return [...merged.values()].toSorted(
+    (left, right) =>
+      left.sort - right.sort ||
+      left.attributeId.localeCompare(right.attributeId),
+  );
+}
+
 /** 模板中的 SKU 规格维度属性（isVariantSpec=true） */
 export function variantSpecBindings(
   template: Map<string, CategoryAttributeBinding>,
