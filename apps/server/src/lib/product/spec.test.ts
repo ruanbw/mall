@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  attrFieldName,
+  ATTRIBUTE_CODE_RE,
+  attrRangeFieldNames,
+  buildSpecKey,
+  buildSpecKeyFromSnapshot,
+  isAttributeInputType,
+  isAttributeValueSource,
+  normalizeNumericValue,
+} from './spec.js';
+import {
+  MAX_CATEGORY_LEVEL,
+  mergeCategoryTemplate,
+  sortTemplateBindings,
+  variantSpecBindings,
+} from './template.js';
+
+describe('spec key', () => {
+  it('is stable regardless of spec order and uses value ids', () => {
+    const specs = [
+      { attributeCode: 'capacity_gb', attributeValueId: 'v-256' },
+      { attributeCode: 'color', attributeValueId: 'v-black' },
+    ];
+    expect(buildSpecKey(specs)).toBe('capacity_gb=v-256|color=v-black');
+    expect(buildSpecKey(specs.toReversed())).toBe(
+      'capacity_gb=v-256|color=v-black',
+    );
+    expect(
+      buildSpecKeyFromSnapshot({ color: 'v-black', capacity_gb: 'v-256' }),
+    ).toBe('capacity_gb=v-256|color=v-black');
+  });
+
+  it('validates attribute code and enums', () => {
+    expect(ATTRIBUTE_CODE_RE.test('color')).toBe(true);
+    expect(ATTRIBUTE_CODE_RE.test('capacity_gb')).toBe(true);
+    expect(ATTRIBUTE_CODE_RE.test('Color')).toBe(false);
+    expect(ATTRIBUTE_CODE_RE.test('1color')).toBe(false);
+    expect(ATTRIBUTE_CODE_RE.test('color-name')).toBe(false);
+    expect(ATTRIBUTE_CODE_RE.test('a'.repeat(41))).toBe(false);
+    expect(isAttributeInputType('multi_enum')).toBe(true);
+    expect(isAttributeInputType('sku')).toBe(false);
+    expect(isAttributeValueSource('preset')).toBe(true);
+    expect(isAttributeValueSource('auto')).toBe(false);
+  });
+
+  it('derives search field names and normalizes numeric values', () => {
+    expect(attrFieldName('color')).toBe('attr_color');
+    expect(attrRangeFieldNames('capacity_gb')).toEqual({
+      min: 'attr_capacity_gb_min',
+      max: 'attr_capacity_gb_max',
+    });
+    expect(normalizeNumericValue(1.234567)).toBe(1.2346);
+  });
+});
+
+describe('category attribute template', () => {
+  const binding = (
+    attributeId: string,
+    overrides: Partial<{
+      isFilterable: boolean;
+      isRequired: boolean;
+      isSearchable: boolean;
+      isVariantSpec: boolean;
+      sort: number;
+    }> = {},
+  ) => ({
+    attributeId,
+    isRequired: false,
+    isFilterable: true,
+    isSearchable: true,
+    isVariantSpec: false,
+    sort: 0,
+    ...overrides,
+  });
+
+  it('merges along the ancestor chain with nearest-wins semantics', () => {
+    const merged = mergeCategoryTemplate([
+      {
+        categoryId: 'leaf',
+        bindings: [binding('color', { isRequired: true, isVariantSpec: true })],
+      },
+      {
+        categoryId: 'parent',
+        bindings: [
+          binding('color', { isRequired: false, sort: 5 }),
+          binding('material', { sort: 2 }),
+        ],
+      },
+      { categoryId: 'root', bindings: [binding('gender', { sort: 1 })] },
+    ]);
+    expect(merged.get('color')).toMatchObject({
+      isRequired: true,
+      isVariantSpec: true,
+    });
+    expect(merged.get('material')?.sort).toBe(2);
+    expect(merged.size).toBe(3);
+
+    const sorted = sortTemplateBindings(merged);
+    expect(sorted.map((item) => item.attributeId)).toEqual([
+      'color',
+      'gender',
+      'material',
+    ]);
+    expect(variantSpecBindings(merged).map((item) => item.attributeId)).toEqual(
+      ['color'],
+    );
+  });
+
+  it('exposes max category depth', () => {
+    expect(MAX_CATEGORY_LEVEL).toBe(4);
+  });
+});

@@ -1,0 +1,82 @@
+export const ATTRIBUTE_CODE_RE = /^[a-z][a-z0-9_]{0,39}$/;
+
+export const ATTRIBUTE_INPUT_TYPES = [
+  'enum',
+  'multi_enum',
+  'number',
+  'text',
+  'bool',
+] as const;
+
+export type AttributeInputType = (typeof ATTRIBUTE_INPUT_TYPES)[number];
+
+export const ATTRIBUTE_VALUE_SOURCES = ['preset', 'free'] as const;
+
+export type AttributeValueSource = (typeof ATTRIBUTE_VALUE_SOURCES)[number];
+
+export function isAttributeInputType(
+  value: unknown,
+): value is AttributeInputType {
+  return (
+    typeof value === 'string' &&
+    (ATTRIBUTE_INPUT_TYPES as readonly string[]).includes(value)
+  );
+}
+
+export function isAttributeValueSource(
+  value: unknown,
+): value is AttributeValueSource {
+  return (
+    typeof value === 'string' &&
+    (ATTRIBUTE_VALUE_SOURCES as readonly string[]).includes(value)
+  );
+}
+
+export interface SpecInput {
+  attributeCode: string;
+  attributeValueId: string;
+}
+
+/**
+ * 规范化 SKU 规格组合串：按 attributeCode 升序拼接 `code=valueId`，用 `|` 分隔。
+ * 使用 UUID 值而非展示文字，属性值改名不会导致 spec_key 漂移；
+ * attribute.code 创建后不可变，保证同一 SKU 组合稳定可比较。
+ */
+export function buildSpecKey(specs: SpecInput[]): string {
+  return specs
+    .toSorted((left, right) =>
+      left.attributeCode.localeCompare(right.attributeCode),
+    )
+    .map((spec) => `${spec.attributeCode}=${spec.attributeValueId}`)
+    .join('|');
+}
+
+/** 从 specs JSONB 快照（{code: valueId}）生成 spec_key */
+export function buildSpecKeyFromSnapshot(
+  specs: Record<string, string>,
+): string {
+  return buildSpecKey(
+    Object.entries(specs).map(([attributeCode, attributeValueId]) => ({
+      attributeCode,
+      attributeValueId,
+    })),
+  );
+}
+
+/** 搜索索引中枚举/多选/布尔属性字段名 */
+export function attrFieldName(code: string): string {
+  return `attr_${code}`;
+}
+
+/** 搜索索引中数值属性的区间字段名（存在满足区间的取值时生效） */
+export function attrRangeFieldNames(code: string): {
+  max: string;
+  min: string;
+} {
+  return { min: `attr_${code}_min`, max: `attr_${code}_max` };
+}
+
+/** 页面/索引中数值属性统一保留 4 位小数（与 numeric(18,4) 对齐） */
+export function normalizeNumericValue(value: number): number {
+  return Math.round(value * 10_000) / 10_000;
+}
