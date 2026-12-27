@@ -1,0 +1,92 @@
+import process from 'node:process';
+
+export type SeedEnv = Record<string, string | undefined>;
+
+export interface SeedUserConfig {
+  password: string;
+  username: string;
+}
+
+export interface SeedConfig {
+  admin: SeedUserConfig;
+  client: null | SeedUserConfig;
+}
+
+export const MIN_SEED_PASSWORD_LENGTH = 8;
+
+/**
+ * 仓库文档与 .env 中长期使用的开发默认口令。
+ * 生产环境禁止继续使用；不要把它打印到日志或测试输出。
+ */
+export const DEV_DEFAULT_SEED_PASSWORD = '123456';
+
+/** 生产环境明确拒绝的仓库默认/占位口令集合 */
+const FORBIDDEN_PRODUCTION_SEED_PASSWORDS = new Set([
+  DEV_DEFAULT_SEED_PASSWORD,
+]);
+
+function isProduction(env: SeedEnv): boolean {
+  return env.NODE_ENV?.trim().toLowerCase() === 'production';
+}
+
+/**
+ * 校验种子账号口令（纯函数）：
+ * - 生产：必须显式提供、至少 8 个非空白字符、且不是仓库默认开发口令；
+ * - 非生产：未提供时回退到开发默认口令，保持本地一键 seed 体验。
+ * 错误信息只包含变量名，不包含口令值。
+ */
+export function validateSeedPassword(
+  name: string,
+  raw: string | undefined,
+  production: boolean,
+): string {
+  if (!production) {
+    return raw && raw.length > 0 ? raw : DEV_DEFAULT_SEED_PASSWORD;
+  }
+  if (!raw) {
+    throw new Error(`${name} must be set explicitly in production`);
+  }
+  if (
+    FORBIDDEN_PRODUCTION_SEED_PASSWORDS.has(raw) ||
+    FORBIDDEN_PRODUCTION_SEED_PASSWORDS.has(raw.trim())
+  ) {
+    throw new Error(
+      `${name} must not use the repository development default in production`,
+    );
+  }
+  if (raw.trim().length < MIN_SEED_PASSWORD_LENGTH) {
+    throw new Error(
+      `${name} must be at least ${MIN_SEED_PASSWORD_LENGTH} non-whitespace characters in production`,
+    );
+  }
+  return raw;
+}
+
+/** 纯函数：解析 seed 所需账号；不修改 process.env，也不输出任何口令 */
+export function resolveSeedConfig(env: SeedEnv = process.env): SeedConfig {
+  const production = isProduction(env);
+
+  const adminUsername = env.SEED_ADMIN_USERNAME?.trim() || 'admin';
+  const adminPassword = validateSeedPassword(
+    'SEED_ADMIN_PASSWORD',
+    env.SEED_ADMIN_PASSWORD,
+    production,
+  );
+
+  const clientUsername = env.SEED_CLIENT_USERNAME?.trim() || '';
+  const client = clientUsername
+    ? {
+        password: validateSeedPassword(
+          'SEED_CLIENT_PASSWORD',
+          env.SEED_CLIENT_PASSWORD,
+          production,
+        ),
+        username: clientUsername,
+      }
+    : null;
+
+  return {
+    admin: { password: adminPassword, username: adminUsername },
+    client,
+  };
+}
