@@ -13,15 +13,24 @@
   "type": "module",
   "scripts": {
     "build": "tsc",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio",
     "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
     "start": "node --env-file-if-exists=.env dist/index.js",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@hono/node-server": "catalog:",
-    "hono": "catalog:"
+    "drizzle-orm": "catalog:",
+    "hono": "catalog:",
+    "ioredis": "catalog:",
+    "pg": "catalog:"
   },
   "devDependencies": {
+    "@types/pg": "catalog:",
+    "drizzle-kit": "catalog:",
     "tsx": "catalog:"
   }
 }

@@ -84,6 +84,7 @@ catalog:
   '@types/lodash.clonedeep': ^4.5.9
   '@types/node': ^26.6.12
   '@types/nprogress': ^0.2.3
+  '@types/pg': ^8.23.1
   '@types/qrcode': ^1.5.6
   '@types/qs': ^6.15.1
   '@types/sortablejs': ^1.15.9
@@ -117,6 +118,8 @@ catalog:
   dayjs: ^1.11.23
   defu: ^6.1.7
   dotenv: ^17.4.2
+  drizzle-kit: ^0.31.11
+  drizzle-orm: ^0.45.4
   echarts: ^6.1.0
   element-plus: ^2.14.10
   es-toolkit: ^1.54.0
@@ -138,6 +141,7 @@ catalog:
   happy-dom: ^20.14.6
   hono: ^5.0.6
   html-minifier-terser: ^7.2.0
+  ioredis: ^6.2.0
   is-ci: ^4.1.0
   json-bigint: ^1.0.0
   jsonwebtoken: ^9.0.3
@@ -152,6 +156,7 @@ catalog:
   oxfmt: ^0.75.0
   oxlint: ^1.90.0
   oxlint-tsgolint: ^7.0.2005
+  pg: ^8.23.1
   pinia: ^4.1.1
   pinia-plugin-persistedstate: ^4.7.1
   pkg-types: ^2.4.0
