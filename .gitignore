@@ -60,3 +60,6 @@ skills-lock.json
 .atomcode
 datalog
 .playwright-mcp
+
+# server 本地对象存储（fs 驱动默认目录）
+apps/server/data/
