@@ -27,12 +27,16 @@
 
 ## 数据模型
 
-- **品牌 `product_brand`**：名称唯一、Logo object key、描述、排序、启停状态。
-- **分类 `product_category`**：树形（`parent_id`），冗余 `level`、`ancestor_ids`（含自身与全部祖先，GIN 索引）、`is_leaf`，最大层级 4。叶子类目才能挂商品；移动时校验防环与层级并重算整棵子树的层级/祖先链，同时为子树内商品入队搜索更新。
+- **品牌 `product_brand`**：名称唯一、`slug` 全局唯一（对外 URL 标识）、Logo object key、描述、排序、启停状态。
+- **分类 `product_category`**：树形（`parent_id`），`slug` 全局唯一（对外 URL 标识），冗余 `level`、`ancestor_ids`（含自身与全部祖先，GIN 索引）、`is_leaf`，最大层级 4。叶子类目才能挂商品；移动时校验防环与层级并重算整棵子树的层级/祖先链，同时为子树内商品入队搜索更新。
 - **属性 `product_attribute`**：全局唯一不可变 `code`（`^[a-z][a-z0-9_]{0,39}$`），`input_type ∈ enum | multi_enum | number | text | bool`，`value_source ∈ preset | free`，可选单位 `unit`。
 - **属性预设值 `product_attribute_value`**：`(attribute_id, value_text)` 唯一，`numeric_value` 用于数值归一化，含排序与启停。
 - **类目属性模板 `product_category_attribute`**：主键 `(category_id, attribute_id)`，配置 `is_required / is_filterable / is_searchable / is_variant_spec / sort`。生效模板沿类目祖先链合并，同一属性以**离叶子最近的类目**配置为准（nearest-wins）。SKU 规格维度仅允许 `enum + preset` 的属性。
-- **商品 SPU `product`**：`brand_id`（默认品牌）、`category_id`（默认叶子类目）、`status`（0 草稿 / 1 在售 / 2 下架）、`version` 乐观锁、`spu_code` 唯一。
+- **商品 SPU `product`**：`brand_id`（默认品牌）、`category_id`（默认叶子类目）、`status`（0 草稿 / 1 在售 / 2 下架）、`version` 乐观锁、`spu_code` 唯一、`slug` 全局唯一（对外 URL 标识）。
+- **slug 约定**：`product_brand` / `product_category` / `product` 的 `slug` 为 `varchar(128)`，各自全局唯一，格式 `^[a-z0-9]+(?:-[a-z0-9]+)*$`。属性 `product_attribute` 已有不可变 `code`，不再重复设 slug；SKU 用 `sku_code`，均不设 slug。
+  - 新增时未传 `slug`（或传空串）：按名称转拼音/英文小写生成；商品在名称为空时用 `spu_code` 兜底；同前缀冲突自动追加 `-2`、`-3`……。
+  - 显式传入 `slug` 冲突返回 409；更新时省略 `slug` 保持原值（避免已发布链接失效），显式传入非法格式或重复值返回 400/409。
+  - 迁移 `0002` 会先把历史数据回填为 `brand-<uuid>` / `category-<uuid>` / `product-<uuid>` 再建唯一约束，可在后台再改为可读 slug；上线前执行 `db:migrate`，并重建搜索索引以补齐搜索文档的 slug 字段。
 - **附加关系 `product_brand_rel` / `product_category_rel`**：商品可关联多个附加品牌、附加分类（默认就唯一的那一项不能重复出现）。附加分类仅用于展示/搜索，不影响属性模板。
 - **图集 `product_image`**：只存 object key，`sort` 最小的为主图；SKU 图存 `product_sku.image_key`。
 - **普通属性值 `product_attribute_value_rel`**：SPU 级属性值（`value_id` 预设值或 `value_text`/`numeric_value` 自由值）；`multi_enum` 允许同一属性多条不同值。
@@ -86,7 +90,7 @@
 
 ### 文档字段
 
-- 基础：`id`、`spu_code`、`name`、`subtitle`、`description`、`default_brand_id/name`、`brand_ids/names`（默认 + 附加）、`default_category_id/name`、`category_ids/names`（默认 + 附加 + 全部祖先，便于按父类目筛选）、`min_price`、`max_price`、`total_stock`、`sku_count`、`sales_count`、`created_at`、`updated_at`（毫秒时间戳）、`main_image_key`。
+- 基础：`id`、`spu_code`、`slug`、`name`、`subtitle`、`description`、`default_brand_id/name/slug`、`brand_ids/names/slugs`（默认 + 附加）、`default_category_id/name/slug`、`category_ids/names/slugs`（默认 + 附加 + 全部祖先，便于按父类目筛选）、`min_price`、`max_price`、`total_stock`、`sku_count`、`sales_count`、`created_at`、`updated_at`（毫秒时间戳）、`main_image_key`。
 - 通用文本：`attr_text`（属性值、规格键等拼接，参与关键词搜索）；`spec_keys`。
 - 动态属性（由属性字典决定）：
   - enum / multi_enum / bool → `attr_<code>`（字符串数组，可筛选/出分面）；
@@ -101,7 +105,7 @@
 
 ### outbox 同步与重试
 
-- 所有商品写操作（创建、更新、状态变更、删除、分类移动影响子树商品）在事务内 `enqueueProductSearchEvent(tx, productId)` 写入/聚合 outbox。
+- 所有商品写操作（创建、更新、状态变更、删除、分类移动影响子树商品）在事务内 `enqueueProductSearchEvent(tx, productId)` 写入/聚合 outbox；品牌/分类的名称或 slug 变更也会 fan-out 受影响商品入队（`enqueueProductsByBrand` / `enqueueProductsByCategory`）。
 - worker（`worker:search`，默认每 `SEARCH_WORKER_INTERVAL_MS=1000` 毫秒 tick，`SEARCH_OUTBOX_BATCH_SIZE=100`）通过 PostgreSQL 会话级 advisory lock 单飞领取 outbox（`FOR UPDATE SKIP LOCKED`），处理超时（5 分钟）的 processing 记录可回收。
 - 处理时重建该商品的搜索文档并写入/删除 Meilisearch 文档；失败按 `2^retryCount` 秒指数退避（上限 300s），`maxRetries = 10` 后标记 dead（status=4），错误记录在 `last_error`。
 
@@ -131,19 +135,19 @@
 ## 管理后台
 
 - 路由 `/product`（菜单名「商品」），子页面：商品列表（`/product/product`）、新增（`/product/product/create`）、编辑（`/product/product/edit/:id`）、品牌管理（`/product/brand`）、分类管理（`/product/category`）、属性管理（`/product/attribute`），按对应权限码显示 / 操作（`v-access:code`）。
-- **商品列表**：关键词、状态、品牌、分类（树）筛选；展示主图、SPU 编码、品牌、分类、价格区间、库存、SKU 数、状态、销量、排序、更新时间；操作含编辑、上架/下架、删除；工具栏含新增商品与「重建搜索索引」。
-- **商品新增/编辑**：动态类目属性表单（按生效模板渲染预设/自由输入控件、multi_enum 多值、数值单位、必填校验）；商品图集（上传、预览、设为主图、删除）；规格维度勾选 + 笛卡尔积生成 SKU 表格（编码、名称、价格、库存、SKU 图、保留已有 SKU 并支持新增/组合变化）；保存带乐观锁 `version`，创建后跳转编辑页。
-- **分类管理**：vxe 树表格；新增顶级/子分类、编辑（图标、排序、状态）、移动（选择新父级，禁用自身及子树）、删除、模板配置抽屉（本类目绑定编辑 + 生效模板只读表）。
-- **品牌管理**：列表/搜索/分页、Logo 上传、排序/状态、增删改。
+- **商品列表**：关键词、状态、品牌、分类（树）筛选；展示主图、SPU 编码、Slug、品牌、分类、价格区间、库存、SKU 数、状态、销量、排序、更新时间；操作含编辑、上架/下架、删除；工具栏含新增商品与「重建搜索索引」。
+- **商品新增/编辑**：动态类目属性表单（按生效模板渲染预设/自由输入控件、multi_enum 多值、数值单位、必填校验）；Slug 输入（新增留空按名称/SPU 编码自动生成，编辑留空保持不变）；商品图集（上传、预览、设为主图、删除）；规格维度勾选 + 笛卡尔积生成 SKU 表格（编码、名称、价格、库存、SKU 图、保留已有 SKU 并支持新增/组合变化）；保存带乐观锁 `version`，创建后跳转编辑页。
+- **分类管理**：vxe 树表格（展示 Slug）；新增顶级/子分类、编辑（Slug、图标、排序、状态）、移动（选择新父级，禁用自身及子树）、删除、模板配置抽屉（本类目绑定编辑 + 生效模板只读表）。
+- **品牌管理**：列表/搜索/分页（展示 Slug，关键词匹配名称或 Slug）、Slug 编辑、Logo 上传、排序/状态、增删改。
 - **属性管理**：属性列表（编码、类型、值来源、值数量）、新增/编辑（类型与值来源创建后约束提示）、预设值维护（增删改）。
 
 ## API 一览（`/api` 前缀）
 
 - 存储：`POST /storage/presign`、`PUT /storage/fs/upload`（fs 驱动）、`GET /storage/fs/*`（fs 读取，签名）。
-- 品牌 `/product/brands`：`GET /`（分页/关键词/状态）、`GET /options`、`POST /`、`PUT /:id`、`DELETE /:id`。
-- 分类 `/product/categories`：`GET /tree`、`GET /options`、`POST /`、`PUT /:id`、`PUT /:id/move`、`GET/PUT /:id/template`、`DELETE /:id`。
+- 品牌 `/product/brands`：`GET /`（分页/关键词/状态，返回 `slug`，关键词匹配名称或 `slug`）、`GET /options`、`POST /`、`PUT /:id`、`DELETE /:id`；创建/更新支持可选 `slug`。
+- 分类 `/product/categories`：`GET /tree`、`GET /options`（均返回 `slug`）、`POST /`、`PUT /:id`、`PUT /:id/move`、`GET/PUT /:id/template`、`DELETE /:id`；创建/更新支持可选 `slug`。
 - 属性 `/product/attributes`：`GET /`、`GET /options`、`GET /:id`、`POST /`、`PUT /:id`、`DELETE /:id`、`POST /:id/values`、`PUT /:id/values/:valueId`、`DELETE /:id/values/:valueId`。
-- 商品 `/product/products`：`GET /`（keyword/status/brandId/categoryId/分页，返回聚合价格/库存/主图）、`GET /:id`、`POST /`、`PUT /:id`（乐观锁）、`PATCH /:id/status`、`DELETE /:id`。
+- 商品 `/product/products`：`GET /`（keyword/status/brandId/categoryId/分页，返回 `slug` 及聚合价格/库存/主图；keyword 匹配名称/SPU 编码/slug）、`GET /:id`（返回 `slug`）、`POST /`、`PUT /:id`（乐观锁，支持可选 `slug`）、`PATCH /:id/status`、`DELETE /:id`。
 - 搜索运维 `/product/search`：`POST /reindex`、`GET /status`。
 - 公开搜索：`GET /search/products`。
 - 健康检查：`GET /health/ready` 并行检查 database、redis、storage（headObject）、search（Meilisearch health），全部通过才返回 ready。
