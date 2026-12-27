@@ -11,5 +11,37 @@
     "title": "Dashboard",
     "analytics": "Analytics",
     "workspace": "Workspace"
+  },
+  "product": {
+    "title": "Products",
+    "brand": {
+      "title": "Brands"
+    },
+    "category": {
+      "title": "Categories"
+    },
+    "attribute": {
+      "title": "Attributes"
+    },
+    "product": {
+      "title": "Products",
+      "create": "Create Product",
+      "edit": "Edit Product"
+    },
+    "common": {
+      "create": "Create",
+      "edit": "Edit",
+      "delete": "Delete",
+      "search": "Search",
+      "reset": "Reset",
+      "save": "Save",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "actions": "Actions",
+      "status": "Status",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "sort": "Sort"
+    }
   }
 }
