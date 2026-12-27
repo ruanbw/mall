@@ -78,6 +78,13 @@ const overrides: OxlintConfig = {
       },
     },
     {
+      // 服务端需要输出启动与请求日志
+      files: ['apps/server/**/*.ts'],
+      rules: {
+        'no-console': 'off',
+      },
+    },
+    {
       files: [
         'scripts/**/*.js',
         'scripts/**/*.cjs',

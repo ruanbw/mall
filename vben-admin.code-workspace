@@ -5,6 +5,10 @@
       "path": "apps/admin"
     },
     {
+      "name": "@vben/server",
+      "path": "apps/server"
+    },
+    {
       "name": "@vben/commitlint-config",
       "path": "internal/lint-configs/commitlint-config"
     },

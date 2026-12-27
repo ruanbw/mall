@@ -47,6 +47,7 @@ catalog:
   '@eslint-community/eslint-plugin-eslint-comments': ^4.8.1
   '@eslint/js': ^10.0.1
   '@faker-js/faker': ^10.6.0
+  '@hono/node-server': ^2.2.0
   '@iconify/json': ^2.2.572
   '@iconify/tailwind4': ^1.2.3
   '@iconify/vue': ^5.0.6
@@ -135,6 +136,7 @@ catalog:
   globals: ^17.15.1
   h3: ^1.15.11
   happy-dom: ^20.14.6
+  hono: ^5.0.6
   html-minifier-terser: ^7.2.0
   is-ci: ^4.1.0
   json-bigint: ^1.0.0
@@ -181,6 +183,7 @@ catalog:
   theme-colors: ^0.1.0
   tippy.js: ^6.3.7
   tsdown: ^0.22.14
+  tsx: ^4.23.16
   turbo: ^2.11.17
   tw-animate-css: ^1.5.0
   typescript: ^6.0.3
