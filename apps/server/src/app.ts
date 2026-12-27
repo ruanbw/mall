@@ -14,6 +14,7 @@ import { healthRoutes } from './routes/health.js';
 import { productRoutes } from './routes/product/index.js';
 import { searchRoutes } from './routes/search.js';
 import { storageRoutes } from './routes/storage.js';
+import { systemRoutes } from './routes/system/index.js';
 import { userRoutes } from './routes/user.js';
 
 const app = new Hono<AppEnv>();
@@ -54,6 +55,7 @@ api.route('/client/user', clientUserRoutes);
 api.route('/storage', storageRoutes);
 api.route('/product', productRoutes);
 api.route('/search', searchRoutes);
+api.route('/system', systemRoutes);
 
 app.route('/api', api);
 
