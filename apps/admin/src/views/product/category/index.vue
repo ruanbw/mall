@@ -45,6 +45,7 @@ import {
 import ObjectUpload from '#/components/object-upload/ObjectUpload.vue';
 
 const MAX_CATEGORY_LEVEL = 4;
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const INPUT_TYPE_LABELS: Partial<
   Record<ProductAttributeApi.AttributeInputType, string>
@@ -77,6 +78,7 @@ interface CategoryFormState {
   name: string;
   parentId: null | string;
   parentName: string;
+  slug: string;
   sort: number;
   status: number;
 }
@@ -183,6 +185,11 @@ const [Grid, gridApi] = useVbenVxeGrid<ProductCategoryApi.CategoryNode>({
         treeNode: true,
       },
       {
+        field: 'slug',
+        minWidth: 160,
+        title: 'Slug',
+      },
+      {
         field: 'level',
         title: '层级',
         width: 80,
@@ -281,6 +288,7 @@ const form = reactive<CategoryFormState>({
   name: '',
   parentId: null,
   parentName: '顶级分类',
+  slug: '',
   sort: 0,
   status: 1,
 });
@@ -299,6 +307,7 @@ function resetForm() {
   form.name = '';
   form.parentId = null;
   form.parentName = '顶级分类';
+  form.slug = '';
   form.sort = 0;
   form.status = 1;
 }
@@ -336,6 +345,7 @@ function openEdit(node: ProductCategoryApi.CategoryNode) {
     ? (categoryNameById.value.get(node.parentId) ?? '')
     : '顶级分类';
   form.name = node.name ?? '';
+  form.slug = node.slug ?? '';
   form.iconKey = node.iconKey ?? '';
   form.iconUrl = node.iconUrl ?? '';
   form.sort = normalizeInteger(node.sort);
@@ -364,9 +374,17 @@ async function handleFormSubmit() {
     message.warning('分类名称不能超过 64 个字符');
     return;
   }
+  const slug = form.slug.trim();
+  if (slug && (slug.length > 128 || !SLUG_PATTERN.test(slug))) {
+    message.warning(
+      'Slug 只能包含小写字母、数字和连字符，且不能以连字符开头或结尾，最长 128 个字符',
+    );
+    return;
+  }
   const payload = {
     iconKey: form.iconKey || '',
     name,
+    ...(slug ? { slug } : {}),
     sort: normalizeInteger(form.sort),
     status: form.status === 0 ? 0 : 1,
   };
@@ -890,6 +908,18 @@ async function saveTemplate() {
             :maxlength="64"
             placeholder="请输入分类名称"
             show-count
+          />
+        </FormItem>
+        <FormItem
+          label="Slug"
+          extra="小写字母、数字和连字符；新增留空按分类名称自动生成，编辑留空保持不变"
+        >
+          <Input
+            v-model:value="form.slug"
+            :maxlength="128"
+            :placeholder="
+              formMode === 'edit' ? '留空则不修改' : '留空按分类名称自动生成'
+            "
           />
         </FormItem>
         <FormItem label="图标">

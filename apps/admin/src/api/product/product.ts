@@ -17,6 +17,7 @@ export namespace ProductApi {
     minPrice: string;
     name: string;
     salesCount: number;
+    slug: string;
     skuCount: number;
     sort: number;
     spuCode: string;
@@ -126,6 +127,7 @@ export namespace ProductApi {
     images?: Array<{ objectKey: string; sort?: number }>;
     name: string;
     skus?: SkuInput[];
+    slug?: string;
     sort?: number;
     spuCode: string;
     status?: ProductStatus;

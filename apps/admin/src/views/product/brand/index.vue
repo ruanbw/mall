@@ -49,6 +49,7 @@ interface BrandFormState {
   logoKey: string;
   logoUrl: string;
   name: string;
+  slug: string;
   sort: number;
   status: number;
 }
@@ -57,6 +58,8 @@ const statusOptions = [
   { label: $t('page.product.common.enabled'), value: 1 },
   { label: $t('page.product.common.disabled'), value: 0 },
 ];
+
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function formatDateTime(value: unknown): string {
   return typeof value === 'string' && value
@@ -101,6 +104,11 @@ const [Grid, gridApi] = useVbenVxeGrid<ProductBrandApi.Brand>({
         field: 'name',
         minWidth: 160,
         title: '品牌名称',
+      },
+      {
+        field: 'slug',
+        minWidth: 160,
+        title: 'Slug',
       },
       {
         field: 'sort',
@@ -171,6 +179,7 @@ const form = reactive<BrandFormState>({
   logoKey: '',
   logoUrl: '',
   name: '',
+  slug: '',
   sort: 0,
   status: 1,
 });
@@ -178,6 +187,7 @@ const form = reactive<BrandFormState>({
 function resetForm() {
   form.id = '';
   form.name = '';
+  form.slug = '';
   form.logoKey = '';
   form.logoUrl = '';
   form.description = '';
@@ -195,6 +205,7 @@ function openEdit(row: ProductBrandApi.Brand) {
   editingId.value = row.id;
   form.id = row.id;
   form.name = row.name;
+  form.slug = row.slug ?? '';
   form.logoKey = row.logoKey;
   form.logoUrl = row.logoUrl;
   form.description = row.description;
@@ -217,6 +228,13 @@ async function handleSubmit() {
     message.warning('品牌名称不能超过 64 个字符');
     return;
   }
+  const slug = form.slug.trim();
+  if (slug && (slug.length > 128 || !SLUG_PATTERN.test(slug))) {
+    message.warning(
+      'Slug 只能包含小写字母、数字和连字符，且不能以连字符开头或结尾，最长 128 个字符',
+    );
+    return;
+  }
   const description = form.description.trim();
   if (description.length > 2000) {
     message.warning('品牌描述不能超过 2000 个字符');
@@ -234,6 +252,7 @@ async function handleSubmit() {
     name,
     sort,
     status: form.status,
+    ...(slug ? { slug } : {}),
   };
 
   submitting.value = true;
@@ -330,6 +349,16 @@ async function handleDelete(row: ProductBrandApi.Brand) {
             v-model:value="form.name"
             :maxlength="64"
             placeholder="请输入品牌名称"
+          />
+        </FormItem>
+        <FormItem
+          label="Slug"
+          extra="小写字母、数字和连字符；新增留空按品牌名称自动生成，编辑留空保持不变"
+        >
+          <Input
+            v-model:value="form.slug"
+            :maxlength="128"
+            :placeholder="editingId ? '留空则不修改' : '留空按品牌名称自动生成'"
           />
         </FormItem>
         <FormItem label="Logo">

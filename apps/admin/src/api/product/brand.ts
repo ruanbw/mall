@@ -8,6 +8,7 @@ export namespace ProductBrandApi {
     logoKey: string;
     logoUrl: string;
     name: string;
+    slug: string;
     sort: number;
     status: number;
     updatedAt: string;
@@ -18,6 +19,7 @@ export namespace ProductBrandApi {
     logoKey: string;
     logoUrl: string;
     name: string;
+    slug: string;
   }
 
   export interface ListParams {
@@ -36,6 +38,7 @@ export namespace ProductBrandApi {
     description?: string;
     logoKey?: string;
     name: string;
+    slug?: string;
     sort?: number;
     status?: number;
   }
