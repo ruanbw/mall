@@ -1,10 +1,12 @@
 import type { AppEnv } from './types.js';
 
 import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
 
 import { db } from './db/client.js';
 import { redis } from './lib/redis.js';
+import { fail } from './lib/response.js';
 import { authRoutes } from './routes/auth.js';
 import { clientAuthRoutes } from './routes/client-auth.js';
 import { clientUserRoutes } from './routes/client-user.js';
@@ -36,6 +38,13 @@ app.onError((error, c) => {
 app.get('/', (c) => c.text('Hello Hono!'));
 
 const api = new Hono<AppEnv>();
+
+api.use(
+  bodyLimit({
+    maxSize: 11 * 1024 * 1024,
+    onError: (c) => fail(c, 413, '请求体过大'),
+  }),
+);
 
 api.route('/health', healthRoutes);
 api.route('/auth', authRoutes);
