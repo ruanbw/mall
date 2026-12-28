@@ -108,7 +108,7 @@ function throwingDb(calls: string[]) {
 function resultDb(
   calls: string[],
   rows: unknown[],
-  options: { onUpdate?: () => void } = {},
+  options: { onUpdate?: () => void; updateError?: Error } = {},
 ) {
   const selectChain = {
     from: () => selectChain,
@@ -123,6 +123,9 @@ function resultDb(
     where: async () => {
       calls.push('db.update');
       options.onUpdate?.();
+      if (options.updateError) {
+        throw options.updateError;
+      }
       return [];
     },
   };
@@ -346,6 +349,33 @@ describe('admin login hardening', () => {
       'fresh-admin-refresh',
       '/api/auth',
     );
+  });
+
+  it('does not issue a session or cookie when updating lastLoginAt fails', async () => {
+    const calls: string[] = [];
+    const db = resultDb(
+      calls,
+      [
+        {
+          id: 'admin-1',
+          passwordHash,
+          status: 1,
+          tokenVersion: 7,
+          username: 'admin',
+        },
+      ],
+      { updateError: new Error('db write failed') },
+    );
+    const app = createApp(db);
+
+    const response = await postJson(app, '/api/auth/login', {
+      password: TEST_PASSWORD,
+      username: 'admin',
+    });
+
+    expect(response.status).toBe(500);
+    expect(mocks.issueRefreshToken).not.toHaveBeenCalled();
+    expect(response.headers.get('set-cookie')).toBeNull();
   });
 
   it('does not record another failure increment after a bad password (attempt already reserved)', async () => {
@@ -744,6 +774,35 @@ describe('client login hardening', () => {
       'fresh-client-refresh',
       '/api/client/auth',
     );
+  });
+});
+
+describe('client login success ordering', () => {
+  it('does not issue a session or cookie when updating lastLoginAt fails', async () => {
+    const calls: string[] = [];
+    const db = resultDb(
+      calls,
+      [
+        {
+          id: 'client-1',
+          passwordHash,
+          status: 1,
+          tokenVersion: 4,
+          username: 'alice',
+        },
+      ],
+      { updateError: new Error('db write failed') },
+    );
+    const app = createApp(db);
+
+    const response = await postJson(app, '/api/client/auth/login', {
+      password: TEST_PASSWORD,
+      username: 'alice',
+    });
+
+    expect(response.status).toBe(500);
+    expect(mocks.issueRefreshToken).not.toHaveBeenCalled();
+    expect(response.headers.get('set-cookie')).toBeNull();
   });
 });
 

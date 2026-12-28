@@ -158,24 +158,25 @@ clientAuthRoutes.post('/login', async (c) => {
   }
 
   await clearLoginFailures(redis, 'client', username);
+  // 先写入登录时间再创建会话/下发 Cookie，避免 DB 写入失败时仍返回可用会话
+  const now = new Date();
+  await db
+    .update(clientUser)
+    .set({ lastLoginAt: now, updatedAt: now })
+    .where(eq(clientUser.id, user.id));
+
   const refresh = await issueRefreshToken(
     redis,
     'client',
     user.id,
     user.tokenVersion,
   );
-  setRefreshCookie(c, 'client', refresh.token);
   const accessToken = await signAccessToken(
     'client',
     user.id,
     user.tokenVersion,
   );
-
-  const now = new Date();
-  await db
-    .update(clientUser)
-    .set({ lastLoginAt: now, updatedAt: now })
-    .where(eq(clientUser.id, user.id));
+  setRefreshCookie(c, 'client', refresh.token);
 
   return ok(c, { accessToken });
 });
