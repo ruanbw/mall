@@ -9,7 +9,7 @@ import type { AppEnv } from '../../types.js';
 
 import { randomUUID } from 'node:crypto';
 
-import { and, asc, eq, inArray, like, ne, or, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, like, ne, or } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
@@ -19,6 +19,7 @@ import {
   productCategory,
   productCategoryAttribute,
 } from '../../db/schema.js';
+import { lockCategoryTree } from '../../lib/product/locks.js';
 import {
   buildCategoryTree,
   compareCategorySiblings,
@@ -54,13 +55,6 @@ const CATEGORY_REFERENCED = '分类仍被商品引用，无法删除';
 const DUPLICATE_SLUG = 'Slug 已存在';
 const CATEGORY_HAS_PRODUCTS = '分类已被商品引用，不能新增或移入子分类';
 const CATEGORY_DELETE_HAS_CHILDREN = '请先删除子分类';
-
-/**
- * 类目树结构写操作（create/move/delete/template）的全局串行化锁。
- * 固定键值且与搜索同步（742001 命名空间）区分；xact 级锁随事务提交/回滚自动释放。
- */
-const CATEGORY_TREE_LOCK_NAMESPACE = 742_002;
-const CATEGORY_TREE_LOCK_ID = 1;
 
 type DbExecutor =
   | AppDatabase
@@ -145,12 +139,6 @@ const templateBodySchema = z.object({
     .array(templateBindingSchema, { error: '绑定列表格式不合法' })
     .max(200, { error: '绑定属性数量不能超过 200 个' }),
 });
-
-async function lockCategoryTree(tx: DbExecutor): Promise<void> {
-  await tx.execute(
-    sql`SELECT pg_advisory_xact_lock(${CATEGORY_TREE_LOCK_NAMESPACE}, ${CATEGORY_TREE_LOCK_ID})`,
-  );
-}
 
 /** 分类是否被商品（product.category_id）引用 */
 async function hasProducts(

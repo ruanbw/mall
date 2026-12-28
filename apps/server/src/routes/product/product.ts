@@ -35,6 +35,7 @@ import {
   renderDetailHtml,
   sanitizeDetailHtml,
 } from '../../lib/product/detail-html.js';
+import { lockCatalogDefinitionsForShare } from '../../lib/product/locks.js';
 import {
   buildTemporarySkuCode,
   INT32_MAX,
@@ -1126,6 +1127,8 @@ productItemRoutes.post(
         input.detailImageKeys,
       );
       const detail = await c.var.db.transaction(async (tx) => {
+        // 与属性定义、类目模板写入互斥；必须在本事务任何行锁之前获取共享锁
+        await lockCatalogDefinitionsForShare(tx);
         const prepared = await prepareProductData(tx, input, null);
         const slug = await resolveProductSlug(tx, input);
         const [inserted] = await tx
@@ -1195,6 +1198,8 @@ productItemRoutes.put(
         input.detailImageKeys,
       );
       const detail = await c.var.db.transaction(async (tx) => {
+        // 与属性定义、类目模板写入互斥；必须在本事务任何行锁之前获取共享锁
+        await lockCatalogDefinitionsForShare(tx);
         const [existing] = await tx
           .select({
             id: product.id,
