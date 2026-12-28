@@ -13,10 +13,10 @@ import type {
 import { randomUUID } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
 import {
+  link,
   mkdir,
   open,
   readdir,
-  rename,
   rm,
   stat,
   writeFile,
@@ -48,6 +48,26 @@ function isNotFoundError(error: unknown): boolean {
     'code' in error &&
     (error as NodeJS.ErrnoException).code === 'ENOENT'
   );
+}
+
+function isAlreadyExistsError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as NodeJS.ErrnoException).code === 'EEXIST'
+  );
+}
+
+/** fs 对象写入冲突：目标 key 已存在（并发上传时也由原子 link 兜底拒绝覆盖） */
+export class FsObjectExistsError extends Error {
+  readonly key: string;
+
+  constructor(key: string) {
+    super(`object already exists: ${key}`);
+    this.name = 'FsObjectExistsError';
+    this.key = key;
+  }
 }
 
 /** 将 object key 解析为根目录内的绝对路径；越界或非法 key 返回 null */
@@ -224,11 +244,17 @@ export class FsStorage implements ObjectStorage {
           ? writeFile(temp, body, { flag: 'wx' })
           : pipeline(body, createWriteStream(temp, { flags: 'wx' }));
       await writeTask;
-      await rename(temp, full);
+      // 用 link 而不是 rename：目标已存在时 link 原子返回 EEXIST，
+      // 避免并发上传同一 key 时后写者静默覆盖先写者。
+      await link(temp, full);
     } catch (error) {
       await rm(temp, { force: true }).catch(() => undefined);
+      if (isAlreadyExistsError(error)) {
+        throw new FsObjectExistsError(key);
+      }
       throw error;
     }
+    await rm(temp, { force: true }).catch(() => undefined);
   }
 
   private async walk(

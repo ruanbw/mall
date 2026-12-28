@@ -13,7 +13,7 @@ export type {
   StorageConfig,
 } from './config.js';
 export { readStorageConfig } from './config.js';
-export { FsStorage, resolveFsObjectPath } from './fs.js';
+export { FsObjectExistsError, FsStorage, resolveFsObjectPath } from './fs.js';
 export { OssStorage } from './oss.js';
 export * from './policy.js';
 export { S3Storage } from './s3.js';

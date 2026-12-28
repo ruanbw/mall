@@ -6,9 +6,22 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { Hono } from 'hono';
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
-import { getStorage, resetStorageForTests } from '../lib/storage/index.js';
+import {
+  FsObjectExistsError,
+  FsStorage,
+  getStorage,
+  resetStorageForTests,
+} from '../lib/storage/index.js';
 
 const SECRET = 'route-test-secret-0123456789abcdef';
 const AUTH_ADMIN_SECRET = 'storage-route-test-admin-jwt-secret-0123456789';
@@ -104,6 +117,33 @@ describe('storageRoutes (fs driver)', () => {
       },
     );
     expect(secondUpload.status).toBe(409);
+  });
+
+  it('returns 409 when the object appears between the existence check and write', async () => {
+    const app = createApp();
+    const key = 'public/products/route-race.jpg';
+    const ticket = await ticketFor(key, 'image/jpeg', 3);
+    const uploadUrl = new URL(ticket.uploadUrl, 'http://localhost');
+    const spy = vi
+      .spyOn(FsStorage.prototype, 'putObject')
+      .mockRejectedValueOnce(new FsObjectExistsError(key));
+    try {
+      const response = await app.request(
+        `${uploadUrl.pathname}${uploadUrl.search}`,
+        {
+          method: 'PUT',
+          headers: { 'Content-Length': '3', 'Content-Type': 'image/jpeg' },
+          body: new Uint8Array([1, 2, 3]),
+        },
+      );
+      expect(response.status).toBe(409);
+      expect(await response.json()).toMatchObject({
+        code: 409,
+        message: '对象已存在',
+      });
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('rejects mismatched content-type, missing/chunked/mismatched Content-Length, tampered signature and expiry', async () => {

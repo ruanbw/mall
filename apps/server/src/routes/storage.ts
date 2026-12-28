@@ -13,7 +13,7 @@ import {
   signFsUpload,
   verifyFsSignature,
 } from '../lib/storage/fs-sign.js';
-import { FsStorage } from '../lib/storage/fs.js';
+import { FsObjectExistsError, FsStorage } from '../lib/storage/fs.js';
 import { getStorage } from '../lib/storage/index.js';
 import {
   buildObjectKey,
@@ -149,11 +149,19 @@ storageRoutes.put('/fs/upload', async (c) => {
   ) {
     return fail(c, 400, '文件大小与签名不一致');
   }
-  await storage.putObject(key, bytes, {
-    contentType,
-    contentLength,
-    cacheControl: CACHE_IMMUTABLE,
-  });
+  try {
+    await storage.putObject(key, bytes, {
+      contentType,
+      contentLength,
+      cacheControl: CACHE_IMMUTABLE,
+    });
+  } catch (error) {
+    // headObject 预检与写入之间仍可能有并发上传完成；以写入层原子冲突为准
+    if (error instanceof FsObjectExistsError) {
+      return fail(c, 409, '对象已存在');
+    }
+    throw error;
+  }
   return ok(c, {
     key,
     publicUrl: await storage.getUrl(key),

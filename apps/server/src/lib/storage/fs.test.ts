@@ -14,7 +14,7 @@ import {
   signFsUpload,
   verifyFsSignature,
 } from './fs-sign.js';
-import { FsStorage } from './fs.js';
+import { FsObjectExistsError, FsStorage } from './fs.js';
 import {
   buildObjectKey,
   isSafeObjectKey,
@@ -162,6 +162,40 @@ describe('fsStorage', () => {
     expect(await storage.headObject(key)).toBeNull();
     await storage.deleteObjects(['public/brands/logo.png', 'missing']);
     expect(await storage.listObjects('public/')).toEqual([]);
+  });
+
+  it('rejects overwriting an existing key atomically under concurrent writes', async () => {
+    const key = 'public/products/exclusive.jpg';
+    await storage.putObject(key, new Uint8Array([1, 2, 3]), {
+      contentType: 'image/jpeg',
+    });
+    await expect(
+      storage.putObject(key, new Uint8Array([4, 5]), {
+        contentType: 'image/jpeg',
+      }),
+    ).rejects.toBeInstanceOf(FsObjectExistsError);
+    const existing = await storage.headObject(key);
+    expect(existing?.size).toBe(3);
+
+    const raceKey = 'public/products/race.jpg';
+    const results = await Promise.allSettled([
+      storage.putObject(raceKey, new Uint8Array([1, 2, 3]), {
+        contentType: 'image/jpeg',
+      }),
+      storage.putObject(raceKey, new Uint8Array([4, 5, 6, 7]), {
+        contentType: 'image/jpeg',
+      }),
+    ]);
+    const fulfilled = results.filter((result) => result.status === 'fulfilled');
+    const rejected = results.filter((result) => result.status === 'rejected');
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
+    expect(rejected[0].reason).toBeInstanceOf(FsObjectExistsError);
+    const listed = await storage.listObjects('public/products/');
+    expect(listed.some((item) => item.key.endsWith('.tmp'))).toBe(false);
+    const winner = await storage.headObject(raceKey);
+    const size = winner?.size;
+    expect([3, 4]).toContain(size);
   });
 
   it('closes the file handle after consuming the read stream', async () => {
