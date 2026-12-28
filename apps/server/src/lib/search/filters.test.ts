@@ -104,6 +104,19 @@ describe('parseSearchQuery', () => {
     expect(parseValue([['inStock', 'false']]).inStock).toBe(false);
   });
 
+  it('normalizes uppercase UUID filter values to lowercase', () => {
+    const value = parseValue([
+      ['brandId', BRAND_ID.toUpperCase()],
+      ['categoryId', 'AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE'],
+    ]);
+    expect(value.brandId).toBe(BRAND_ID);
+    expect(value.categoryId).toBe('aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee');
+    expect(buildMeiliSearchParams(value, ATTRIBUTES).filter).toEqual([
+      `brand_id = "${BRAND_ID}"`,
+      'category_ids = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"',
+    ]);
+  });
+
   it('validates q length, ids, numbers, sort and pagination bounds', () => {
     expect(parseValue([['q', 'a'.repeat(100)]]).q).toHaveLength(100);
     expect(parseValue([['pageSize', '100']]).pageSize).toBe(100);

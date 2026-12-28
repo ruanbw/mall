@@ -291,7 +291,7 @@ export function parseSearchQuery(
       if (!UUID_RE.test(value)) {
         return { message: '参数错误', ok: false };
       }
-      brandId = value;
+      brandId = value.toLowerCase();
       continue;
     }
     if (key === 'categoryId') {
@@ -299,7 +299,7 @@ export function parseSearchQuery(
       if (!UUID_RE.test(value)) {
         return { message: '参数错误', ok: false };
       }
-      categoryId = value;
+      categoryId = value.toLowerCase();
       continue;
     }
     if (key === 'priceMin') {
