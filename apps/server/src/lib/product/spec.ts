@@ -58,9 +58,15 @@ export interface SpecInput {
  */
 export function buildSpecKey(specs: SpecInput[]): string {
   return specs
-    .toSorted((left, right) =>
-      left.attributeCode.localeCompare(right.attributeCode),
-    )
+    .toSorted((left, right) => {
+      if (left.attributeCode < right.attributeCode) {
+        return -1;
+      }
+      if (left.attributeCode > right.attributeCode) {
+        return 1;
+      }
+      return 0;
+    })
     .map((spec) => `${spec.attributeCode}=${spec.attributeValueId}`)
     .join('|');
 }

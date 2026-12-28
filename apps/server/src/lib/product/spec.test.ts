@@ -37,6 +37,15 @@ describe('spec key', () => {
     ).toBe('capacity_gb=v-256|color=v-black');
   });
 
+  it('orders dimensions by code point rather than locale collation', () => {
+    expect(
+      buildSpecKey([
+        { attributeCode: 'a_b', attributeValueId: 'v-underscore' },
+        { attributeCode: 'a1', attributeValueId: 'v-digit' },
+      ]),
+    ).toBe('a1=v-digit|a_b=v-underscore');
+  });
+
   it('validates attribute code and enums', () => {
     expect(ATTRIBUTE_CODE_RE.test('color')).toBe(true);
     expect(ATTRIBUTE_CODE_RE.test('capacity_gb')).toBe(true);
