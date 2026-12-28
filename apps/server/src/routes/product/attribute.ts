@@ -774,7 +774,7 @@ attributeRoutes.post(
           if (parsedNumeric === null) {
             throw new HttpFail(400, '数值属性预设值必须填写数字值');
           }
-          numericValueForDb = parsedNumeric.toString();
+          numericValueForDb = parsedNumeric;
         }
 
         const [row] = await tx

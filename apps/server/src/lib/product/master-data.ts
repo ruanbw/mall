@@ -367,7 +367,7 @@ export function hasDuplicateAttributeValueText(
  */
 export function parseAttributeNumericInput(
   value: null | number | string | undefined,
-): null | number {
+): null | string {
   if (value === null || value === undefined) {
     return null;
   }
@@ -443,7 +443,7 @@ export function planAttributePresetValueUpdate(
       if (parsed === null) {
         return { ok: false, error: '数值属性预设值必须填写数字值' };
       }
-      updates.numericValue = parsed.toString();
+      updates.numericValue = parsed;
     } else if (
       patch.valueText !== undefined &&
       patch.valueText !== existing.valueText
@@ -491,7 +491,7 @@ export function normalizeAttributePresetValues(
           error: '数值属性预设值必须填写数字值',
         };
       }
-      numericValue = parsed.toString();
+      numericValue = parsed;
     }
     normalized.push({
       valueText: value.valueText,

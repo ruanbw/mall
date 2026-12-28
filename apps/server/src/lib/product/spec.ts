@@ -191,21 +191,76 @@ export function parseFiniteNumericInput(raw: unknown): null | number {
   return null;
 }
 
+const MAX_NUMERIC_VALUE_TEXT = '99999999999999';
+
 /**
- * 解析并归一化为 numeric(18,4) 范围内保留 4 位小数的数值。
- * 非有限值、超过 99999999999999 或四舍五入后越界的输入返回 null。
+ * 按十进制字符串四舍五入保留 4 位小数（远离零方向），避免大数乘 10000
+ * 超出 IEEE-754 安全整数范围造成精度漂移。
  */
-export function parseNormalizedNumericInput(raw: unknown): null | number {
-  const value = parseFiniteNumericInput(raw);
-  if (value === null || Math.abs(value) > MAX_NUMERIC_VALUE) {
+function normalizeDecimalText(text: string): null | string {
+  const match = /^(-?)(\d*)(?:\.(\d*))?$/.exec(text);
+  if (!match) {
     return null;
   }
-  const normalized = normalizeNumericValue(value);
+  const [, sign, intRaw = '', fracRaw = ''] = match;
+  if (intRaw.length === 0 && fracRaw.length === 0) {
+    return null;
+  }
+  const intPart = intRaw.replace(/^0+/, '') || '0';
+  if (intPart.length > 14) {
+    return null;
+  }
+  if (intPart === MAX_NUMERIC_VALUE_TEXT && /[1-9]/.test(fracRaw)) {
+    return null;
+  }
+  // 取前 4 位小数，第 5 位及之后按四舍五入进位。
+  const frac4 = `${fracRaw}0000`.slice(0, 4);
+  const fifthDigit = fracRaw.charAt(4) || '0';
+  let scaled = BigInt(`${intPart}${frac4}`);
+  if (fifthDigit >= '5') {
+    scaled += 1n;
+  }
+  if (scaled === 0n) {
+    return '0';
+  }
+  const scaledText = scaled.toString().padStart(5, '0');
+  const roundedInt = scaledText.slice(0, -4) || '0';
+  const roundedFrac = scaledText.slice(-4).replace(/0+$/, '');
   if (
-    !Number.isFinite(normalized) ||
-    Math.abs(normalized) > MAX_NUMERIC_VALUE
+    roundedInt.length > 14 ||
+    (roundedInt.length === 14 && roundedInt > MAX_NUMERIC_VALUE_TEXT) ||
+    (roundedInt === MAX_NUMERIC_VALUE_TEXT && roundedFrac.length > 0)
   ) {
     return null;
   }
-  return normalized === 0 ? 0 : normalized;
+  const body =
+    roundedFrac.length > 0 ? `${roundedInt}.${roundedFrac}` : roundedInt;
+  return `${sign === '-' ? '-' : ''}${body}`;
+}
+
+/**
+ * 解析并归一化为 numeric(18,4) 范围内保留 4 位小数的十进制字符串。
+ * 非有限值、超过 99999999999999 或四舍五入后越界的输入返回 null。
+ * 以字符串输出以保留大数值的 4 位小数精度。
+ */
+export function parseNormalizedNumericInput(raw: unknown): null | string {
+  if (typeof raw === 'number') {
+    if (!Number.isFinite(raw) || Math.abs(raw) > MAX_NUMERIC_VALUE) {
+      return null;
+    }
+    const text = String(raw);
+    if (!NUMERIC_INPUT_PATTERN.test(text)) {
+      // 仅可能是极小值（如 1e-7），保留 4 位小数后为 0。
+      return '0';
+    }
+    return normalizeDecimalText(text);
+  }
+  if (typeof raw === 'string') {
+    const text = raw.trim();
+    if (text.length === 0 || !NUMERIC_INPUT_PATTERN.test(text)) {
+      return null;
+    }
+    return normalizeDecimalText(text);
+  }
+  return null;
 }

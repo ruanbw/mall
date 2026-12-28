@@ -231,7 +231,7 @@ function normalizeSpuAttribute(
       if (parsed === null) {
         return errorResult(`${name}必须为数字`);
       }
-      numericValue = String(parsed);
+      numericValue = parsed;
     } else if (meta.inputType !== 'bool') {
       numericValue = preset.numericValue;
     }
@@ -266,7 +266,7 @@ function normalizeSpuAttribute(
     if (parsed === null) {
       return errorResult(`${name}必须为数字`);
     }
-    numericValue = String(parsed);
+    numericValue = parsed;
   } else if (meta.inputType === 'bool' && !isBoolPresetValueText(valueText)) {
     return errorResult(`${name}的值必须为 true 或 false`);
   }

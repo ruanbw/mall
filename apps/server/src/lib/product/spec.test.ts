@@ -115,10 +115,7 @@ describe('spec key', () => {
 
   it('rejects dynamic attribute fields that collide with reserved search fields', () => {
     expect(
-      findAttributeSearchFieldConflict(
-        { code: 'text', inputType: 'enum' },
-        [],
-      ),
+      findAttributeSearchFieldConflict({ code: 'text', inputType: 'enum' }, []),
     ).toEqual({ field: 'attr_text', reserved: true });
     expect(
       findAttributeSearchFieldConflict(
@@ -127,17 +124,11 @@ describe('spec key', () => {
       ),
     ).toEqual({ field: 'attr_text', reserved: true });
     expect(
-      findAttributeSearchFieldConflict(
-        { code: 'text', inputType: 'bool' },
-        [],
-      ),
+      findAttributeSearchFieldConflict({ code: 'text', inputType: 'bool' }, []),
     ).toEqual({ field: 'attr_text', reserved: true });
     // text 属性不生成动态字段，number 属性使用 attr_text_min/max，均不占用保留字段。
     expect(
-      findAttributeSearchFieldConflict(
-        { code: 'text', inputType: 'text' },
-        [],
-      ),
+      findAttributeSearchFieldConflict({ code: 'text', inputType: 'text' }, []),
     ).toBeNull();
     expect(
       findAttributeSearchFieldConflict(
@@ -159,17 +150,28 @@ describe('spec key', () => {
     expect(parseFiniteNumericInput(null)).toBeNull();
     expect(parseFiniteNumericInput(undefined)).toBeNull();
 
-    expect(parseNormalizedNumericInput(1.234567)).toBe(1.2346);
-    expect(parseNormalizedNumericInput(' 2.5 ')).toBe(2.5);
+    expect(parseNormalizedNumericInput(1.234567)).toBe('1.2346');
+    expect(parseNormalizedNumericInput(' 2.5 ')).toBe('2.5');
+    expect(parseNormalizedNumericInput('0.00005')).toBe('0.0001');
+    expect(parseNormalizedNumericInput('-0.00005')).toBe('-0.0001');
+    expect(parseNormalizedNumericInput('-0.00004')).toBe('0');
+    expect(parseNormalizedNumericInput('12345678901234.5678')).toBe(
+      '12345678901234.5678',
+    );
+    expect(parseNormalizedNumericInput('99999999999998.99999')).toBe(
+      '99999999999999',
+    );
     expect(parseNormalizedNumericInput(MAX_NUMERIC_VALUE)).toBe(
-      MAX_NUMERIC_VALUE,
+      String(MAX_NUMERIC_VALUE),
     );
     expect(parseNormalizedNumericInput(-MAX_NUMERIC_VALUE)).toBe(
-      -MAX_NUMERIC_VALUE,
+      String(-MAX_NUMERIC_VALUE),
     );
+    expect(parseNormalizedNumericInput('99999999999999.00001')).toBeNull();
     expect(parseNormalizedNumericInput(MAX_NUMERIC_VALUE + 1)).toBeNull();
     expect(parseNormalizedNumericInput(-MAX_NUMERIC_VALUE - 1)).toBeNull();
     expect(parseNormalizedNumericInput(1e308)).toBeNull();
+    expect(parseNormalizedNumericInput(1e-7)).toBe('0');
     expect(parseNormalizedNumericInput('Infinity')).toBeNull();
     expect(parseNormalizedNumericInput(Number.NEGATIVE_INFINITY)).toBeNull();
   });

@@ -460,11 +460,14 @@ describe('category template bindings', () => {
 
 describe('attribute preset values', () => {
   it('parses and normalizes numeric inputs', () => {
-    expect(parseAttributeNumericInput(1.234567)).toBe(1.2346);
-    expect(parseAttributeNumericInput(' 2.5 ')).toBe(2.5);
-    expect(parseAttributeNumericInput('0')).toBe(0);
-    expect(parseAttributeNumericInput(0)).toBe(0);
-    expect(parseAttributeNumericInput('-2.34567')).toBe(-2.3457);
+    expect(parseAttributeNumericInput(1.234567)).toBe('1.2346');
+    expect(parseAttributeNumericInput(' 2.5 ')).toBe('2.5');
+    expect(parseAttributeNumericInput('0')).toBe('0');
+    expect(parseAttributeNumericInput(0)).toBe('0');
+    expect(parseAttributeNumericInput('-2.34567')).toBe('-2.3457');
+    expect(parseAttributeNumericInput('12345678901234.5678')).toBe(
+      '12345678901234.5678',
+    );
     expect(parseAttributeNumericInput('')).toBeNull();
     expect(parseAttributeNumericInput('   ')).toBeNull();
     expect(parseAttributeNumericInput('abc')).toBeNull();
@@ -476,10 +479,10 @@ describe('attribute preset values', () => {
     expect(parseAttributeNumericInput(null)).toBeNull();
     expect(parseAttributeNumericInput(undefined)).toBeNull();
     expect(parseAttributeNumericInput(MAX_NUMERIC_VALUE)).toBe(
-      MAX_NUMERIC_VALUE,
+      String(MAX_NUMERIC_VALUE),
     );
     expect(parseAttributeNumericInput(-MAX_NUMERIC_VALUE)).toBe(
-      -MAX_NUMERIC_VALUE,
+      String(-MAX_NUMERIC_VALUE),
     );
     expect(parseAttributeNumericInput(MAX_NUMERIC_VALUE + 1)).toBeNull();
     expect(parseAttributeNumericInput(-MAX_NUMERIC_VALUE - 1)).toBeNull();
