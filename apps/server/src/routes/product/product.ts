@@ -644,7 +644,7 @@ async function validateBrandAndCategoryRefs(
     throw new HttpFail(400, '品牌不存在');
   }
   const [brand] = await tx
-    .select({ id: productBrand.id })
+    .select({ id: productBrand.id, status: productBrand.status })
     .from(productBrand)
     .where(eq(productBrand.id, input.brandId))
     // 共享锁阻止并发的品牌删除在商品写入前提交（与品牌删除的 FOR UPDATE 配合）
@@ -652,12 +652,19 @@ async function validateBrandAndCategoryRefs(
   if (!brand) {
     throw new HttpFail(400, '品牌不存在');
   }
+  if (brand.status !== 1) {
+    throw new HttpFail(400, '品牌已停用');
+  }
 
   if (!isUuidLike(input.categoryId)) {
     throw new HttpFail(400, '分类不存在');
   }
   const [category] = await tx
-    .select({ id: productCategory.id, isLeaf: productCategory.isLeaf })
+    .select({
+      id: productCategory.id,
+      isLeaf: productCategory.isLeaf,
+      status: productCategory.status,
+    })
     .from(productCategory)
     .where(eq(productCategory.id, input.categoryId))
     // 共享锁阻止并发的分类树移动/删除把商品分类变为非叶子或删除；配合分类侧 FOR UPDATE
@@ -667,6 +674,9 @@ async function validateBrandAndCategoryRefs(
   }
   if (!category.isLeaf) {
     throw new HttpFail(400, '商品只能挂载叶子分类');
+  }
+  if (category.status !== 1) {
+    throw new HttpFail(400, '分类已停用');
   }
 }
 
