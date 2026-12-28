@@ -276,4 +276,33 @@ describe('buildSpuSearchDocument', () => {
   it('falls back to an empty main image key', () => {
     expect(buildDoc(makeInput({ mainImageKey: '' })).main_image_key).toBe('');
   });
+
+  it('handles very large sku and numeric attribute lists', () => {
+    const count = 140_000;
+    const doc = buildDoc(
+      makeInput({
+        attributeValues: Array.from({ length: count }, (_, index) => ({
+          attributeId: 'attr-capacity',
+          code: 'capacity',
+          name: '容量',
+          inputType: 'number',
+          valueText: '',
+          numericValue: index + 1,
+        })),
+        skus: Array.from({ length: count }, (_, index) => ({
+          id: `sku-${index}`,
+          skuCode: `SKU-${index}`,
+          price: index === 1 ? 0.5 : 99,
+          stock: 1,
+          specKey: '',
+        })),
+      }),
+    );
+    expect(doc.attr_capacity_min).toBe(1);
+    expect(doc.attr_capacity_max).toBe(count);
+    expect(doc.min_price).toBe(0.5);
+    expect(doc.max_price).toBe(99);
+    expect(doc.total_stock).toBe(count);
+    expect(doc.sku_count).toBe(count);
+  });
 });

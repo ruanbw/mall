@@ -176,8 +176,18 @@ function buildDynamicAttributeFields(
       }
       if (numbers.length > 0) {
         const rangeFields = attrRangeFieldNames(code);
-        fields[rangeFields.min] = Math.min(...numbers);
-        fields[rangeFields.max] = Math.max(...numbers);
+        let min = numbers[0] ?? 0;
+        let max = min;
+        for (const numeric of numbers) {
+          if (numeric < min) {
+            min = numeric;
+          }
+          if (numeric > max) {
+            max = numeric;
+          }
+        }
+        fields[rangeFields.min] = min;
+        fields[rangeFields.max] = max;
       }
     }
     // text 属性不生成动态字段，仅参与 attr_text
@@ -198,12 +208,19 @@ export function buildSpuSearchDocument(
 
   const { categoryIds, categoryNames, categorySlugs } =
     buildCategoryFields(input);
-  const prices = input.skus.map((sku) => sku.price);
+  let minPrice = input.skus[0]?.price ?? 0;
+  let maxPrice = minPrice;
   let totalStock = 0;
   const specKeys: string[] = [];
   const seenSpecKeys = new Set<string>();
   for (const sku of input.skus) {
     totalStock += sku.stock;
+    if (sku.price < minPrice) {
+      minPrice = sku.price;
+    }
+    if (sku.price > maxPrice) {
+      maxPrice = sku.price;
+    }
     if (sku.specKey.length > 0 && !seenSpecKeys.has(sku.specKey)) {
       seenSpecKeys.add(sku.specKey);
       specKeys.push(sku.specKey);
@@ -229,8 +246,8 @@ export function buildSpuSearchDocument(
     category_slugs: categorySlugs,
     attr_text: buildAttrText(input.attributeValues),
     spec_keys: specKeys,
-    min_price: Math.min(...prices),
-    max_price: Math.max(...prices),
+    min_price: minPrice,
+    max_price: maxPrice,
     total_stock: totalStock,
     sku_count: input.skus.length,
     sales_count: input.product.salesCount,
