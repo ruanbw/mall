@@ -10,6 +10,7 @@ import type {
 } from './types.js';
 
 import {
+  type BucketLocationConstraint,
   CreateBucketCommand,
   DeleteObjectCommand,
   DeleteObjectsCommand,
@@ -291,7 +292,19 @@ export async function initS3Bucket(
     if (!isBucketMissing(error)) {
       throw error;
     }
-    await client.send(new CreateBucketCommand({ Bucket: config.bucket }));
+    // AWS S3 除 us-east-1 外创建桶时必须指定 LocationConstraint
+    await client.send(
+      new CreateBucketCommand({
+        Bucket: config.bucket,
+        ...(config.region === 'us-east-1'
+          ? {}
+          : {
+              CreateBucketConfiguration: {
+                LocationConstraint: config.region as BucketLocationConstraint,
+              },
+            }),
+      }),
+    );
     messages.push(`bucket ${config.bucket} 已创建`);
   }
 

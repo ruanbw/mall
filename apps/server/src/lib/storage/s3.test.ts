@@ -167,8 +167,36 @@ describe('initS3Bucket', () => {
       corsOrigins: ['http://localhost:5666'],
     });
     expect(created.join('\n')).toContain('bucket mall 已创建');
-    expect(
-      missingCommands.some((command) => command instanceof CreateBucketCommand),
-    ).toBe(true);
+    const createCommand = missingCommands.find(
+      (command) => command instanceof CreateBucketCommand,
+    ) as CreateBucketCommand | undefined;
+    expect(createCommand).toBeInstanceOf(CreateBucketCommand);
+    expect(createCommand?.input.Bucket).toBe('mall');
+    expect(createCommand?.input.CreateBucketConfiguration).toBeUndefined();
+  });
+
+  it('passes LocationConstraint when creating a bucket outside us-east-1', async () => {
+    const missingCommands: unknown[] = [];
+    spyS3Send(async (command) => {
+      missingCommands.push(command);
+      if (command instanceof HeadBucketCommand) {
+        const error = new Error('NotFound') as Error & {
+          $metadata: { httpStatusCode: number };
+        };
+        error.name = 'NotFound';
+        error.$metadata = { httpStatusCode: 404 };
+        throw error;
+      }
+      return {};
+    });
+    await initS3Bucket(s3Config({ region: 'ap-southeast-1' }), {
+      corsOrigins: ['http://localhost:5666'],
+    });
+    const createCommand = missingCommands.find(
+      (command) => command instanceof CreateBucketCommand,
+    ) as CreateBucketCommand | undefined;
+    expect(createCommand?.input.CreateBucketConfiguration).toEqual({
+      LocationConstraint: 'ap-southeast-1',
+    });
   });
 });
