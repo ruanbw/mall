@@ -17,6 +17,21 @@ describe('device catalog generator', () => {
     expect(validateCatalog(dataset)).toEqual([]);
   });
 
+  it('rejects non-finite SKU cost prices', () => {
+    const mutated = structuredClone(dataset);
+    const [product] = mutated.products;
+    const [sku] = product?.skus ?? [];
+    expect(product).toBeDefined();
+    expect(sku).toBeDefined();
+    if (!product || !sku) {
+      return;
+    }
+    sku.costPrice = Number.NaN;
+    expect(validateCatalog(mutated)).toContain(
+      `${product.spuCode} ${product.name}：SKU ${sku.skuCode} 市场价或成本价不合理`,
+    );
+  });
+
   it('has the expected volume and category split', () => {
     expect(dataset.products).toHaveLength(100);
     expect(dataset.summary).toMatchObject({

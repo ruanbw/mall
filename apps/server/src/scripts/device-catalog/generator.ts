@@ -2796,6 +2796,7 @@ export function validateCatalog(dataset: CatalogDataset): string[] {
         errors.push(`${prefix}：SKU ${sku.skuCode} 价格不合法`);
       }
       if (
+        !Number.isFinite(sku.costPrice) ||
         sku.marketPrice < sku.price ||
         sku.costPrice < 0 ||
         sku.costPrice >= sku.price
