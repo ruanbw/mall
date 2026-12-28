@@ -5,6 +5,8 @@ import type { Redis } from 'ioredis';
 import type { AppDatabase } from '../db/client.js';
 import type { AppEnv } from '../types.js';
 
+import { createHash } from 'node:crypto';
+
 import { Hono } from 'hono';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -19,6 +21,10 @@ vi.mock('../lib/search/client.js', async (importOriginal) => {
     await importOriginal<typeof import('../lib/search/client.js')>();
   return { ...actual, createMeiliClient: mocks.createMeiliClient };
 });
+
+function sha256(value: string): string {
+  return createHash('sha256').update(value).digest('hex');
+}
 
 const ATTRIBUTES = [
   { code: 'color', inputType: 'enum' },
@@ -147,7 +153,7 @@ describe('gET /api/search/products', () => {
     expect(evalMock).toHaveBeenCalledWith(
       expect.any(String),
       1,
-      'mall:search:rl:anonymous',
+      `mall:search:rl:${sha256('anonymous')}`,
       '60',
     );
   });
@@ -181,7 +187,7 @@ describe('gET /api/search/products', () => {
     expect(evalMock).toHaveBeenLastCalledWith(
       expect.any(String),
       1,
-      'mall:search:rl:anonymous',
+      `mall:search:rl:${sha256('anonymous')}`,
       '60',
     );
 
@@ -192,7 +198,7 @@ describe('gET /api/search/products', () => {
     expect(evalMock).toHaveBeenLastCalledWith(
       expect.any(String),
       1,
-      'mall:search:rl:198.51.100.20',
+      `mall:search:rl:${sha256('198.51.100.20')}`,
       '60',
     );
   });

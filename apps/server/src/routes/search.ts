@@ -3,6 +3,7 @@ import type { Index, SearchResponse } from 'meilisearch';
 import type { SearchConfig } from '../lib/search/config.js';
 import type { AppEnv } from '../types.js';
 
+import { createHash } from 'node:crypto';
 import process from 'node:process';
 
 import { asc, eq } from 'drizzle-orm';
@@ -50,7 +51,9 @@ searchRoutes.get('/products', async (c) => {
 
   try {
     const ip = getClientIp(c);
-    const rateLimitKey = `mall:search:rl:${ip}`;
+    // IP 以 sha256 存入 Redis，避免键中保留明文客户端地址
+    const ipHash = createHash('sha256').update(ip).digest('hex');
+    const rateLimitKey = `mall:search:rl:${ipHash}`;
     const rate = await consumeFixedWindow(
       c.var.redis,
       rateLimitKey,
