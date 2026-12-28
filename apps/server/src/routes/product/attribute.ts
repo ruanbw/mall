@@ -199,10 +199,11 @@ async function assertNoAttributeFieldConflict(
     .from(productAttribute);
   const conflict = findAttributeSearchFieldConflict(candidate, attributes);
   if (conflict) {
-    throw new HttpFail(
-      409,
-      `属性「${candidate.code}」与属性「${conflict.otherCode}」的搜索筛选字段冲突，请调整属性编码或输入类型`,
-    );
+    const message =
+      'reserved' in conflict
+        ? `属性「${candidate.code}」的搜索筛选字段「${conflict.field}」与系统保留字段冲突，请调整属性编码或输入类型`
+        : `属性「${candidate.code}」与属性「${conflict.otherCode}」的搜索筛选字段冲突，请调整属性编码或输入类型`;
+    throw new HttpFail(409, message);
   }
 }
 

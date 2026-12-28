@@ -84,4 +84,24 @@ describe('attribute search field conflict', () => {
         '属性「capacity_min」与属性「capacity」的搜索筛选字段冲突，请调整属性编码或输入类型',
     });
   });
+
+  it('rejects creating an attribute whose search field is reserved', async () => {
+    const response = await createApp().request('/attributes', {
+      body: JSON.stringify({
+        code: 'text',
+        inputType: 'enum',
+        name: '文本',
+        valueSource: 'preset',
+      }),
+      headers: { 'Content-Type': 'application/json' },
+      method: 'POST',
+    });
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({
+      code: 409,
+      message:
+        '属性「text」的搜索筛选字段「attr_text」与系统保留字段冲突，请调整属性编码或输入类型',
+    });
+  });
 });

@@ -113,6 +113,40 @@ describe('spec key', () => {
     ).toBeNull();
   });
 
+  it('rejects dynamic attribute fields that collide with reserved search fields', () => {
+    expect(
+      findAttributeSearchFieldConflict(
+        { code: 'text', inputType: 'enum' },
+        [],
+      ),
+    ).toEqual({ field: 'attr_text', reserved: true });
+    expect(
+      findAttributeSearchFieldConflict(
+        { code: 'text', inputType: 'multi_enum' },
+        [],
+      ),
+    ).toEqual({ field: 'attr_text', reserved: true });
+    expect(
+      findAttributeSearchFieldConflict(
+        { code: 'text', inputType: 'bool' },
+        [],
+      ),
+    ).toEqual({ field: 'attr_text', reserved: true });
+    // text 属性不生成动态字段，number 属性使用 attr_text_min/max，均不占用保留字段。
+    expect(
+      findAttributeSearchFieldConflict(
+        { code: 'text', inputType: 'text' },
+        [],
+      ),
+    ).toBeNull();
+    expect(
+      findAttributeSearchFieldConflict(
+        { code: 'text', inputType: 'number' },
+        [],
+      ),
+    ).toBeNull();
+  });
+
   it('parses and bounds numeric inputs for numeric(18,4)', () => {
     expect(parseFiniteNumericInput(' 2.5 ')).toBe(2.5);
     expect(parseFiniteNumericInput(1.234567)).toBe(1.234567);

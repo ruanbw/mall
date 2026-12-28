@@ -120,13 +120,21 @@ export interface AttributeFieldCandidate {
   inputType: string;
 }
 
-export interface AttributeFieldConflict {
-  field: string;
-  otherCode: string;
-}
+/**
+ * 搜索文档保留的基础字段，动态属性字段不得覆盖。
+ * attr_text 汇总所有属性值文本，若属性编码为 text 且为值类型，
+ * 其动态字段 attr_text 会在文档构建时覆盖基础字段。
+ */
+export const RESERVED_ATTRIBUTE_SEARCH_FIELDS: ReadonlySet<string> = new Set([
+  'attr_text',
+]);
+
+export type AttributeFieldConflict =
+  | { field: string; otherCode: string }
+  | { field: string; reserved: true };
 
 /**
- * 检查属性在搜索文档中的字段名是否与已有属性冲突。
+ * 检查属性在搜索文档中的字段名是否与已有属性或保留字段冲突。
  * 例如数值属性 capacity 使用 attr_capacity_min/attr_capacity_max，
  * 而枚举属性 capacity_min 使用 attr_capacity_min，两者会互相覆盖。
  */
@@ -140,6 +148,11 @@ export function findAttributeSearchFieldConflict(
   );
   if (candidateFields.length === 0) {
     return null;
+  }
+  for (const field of candidateFields) {
+    if (RESERVED_ATTRIBUTE_SEARCH_FIELDS.has(field)) {
+      return { field, reserved: true };
+    }
   }
   for (const other of existing) {
     if (other.code === candidate.code) {
