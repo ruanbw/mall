@@ -1023,7 +1023,7 @@ onMounted(async () => {
               <label class="text-sm">附加分类</label>
               <TreeSelect
                 allow-clear
-                mode="multiple"
+                multiple
                 placeholder="请选择附加分类（可不选）"
                 show-search
                 tree-default-expand-all
