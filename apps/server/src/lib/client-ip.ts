@@ -26,10 +26,12 @@ export function resolveClientIp(input: {
       .split(',')
       .map((item) => item.trim())
       .filter(Boolean);
-    const index = Math.max(0, chain.length - input.trustProxyHops);
-    const candidate = chain[index];
-    if (candidate && isIP(candidate)) {
-      return candidate;
+    const index = chain.length - input.trustProxyHops;
+    if (index >= 0) {
+      const candidate = chain[index];
+      if (candidate && isIP(candidate)) {
+        return candidate;
+      }
     }
   }
   return remote ?? 'anonymous';

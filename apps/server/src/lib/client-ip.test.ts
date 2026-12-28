@@ -23,6 +23,26 @@ describe('resolveClientIp', () => {
     ).toBe('198.51.100.20');
   });
 
+  it('uses the leftmost address only when the chain covers all trusted hops', () => {
+    expect(
+      resolveClientIp({
+        forwardedFor: '203.0.113.1, 198.51.100.20',
+        remoteAddress: '10.0.0.2',
+        trustProxyHops: 2,
+      }),
+    ).toBe('203.0.113.1');
+  });
+
+  it('ignores a forwarded chain shorter than the trusted hops and falls back to the socket', () => {
+    expect(
+      resolveClientIp({
+        forwardedFor: '203.0.113.1',
+        remoteAddress: '198.51.100.10',
+        trustProxyHops: 2,
+      }),
+    ).toBe('198.51.100.10');
+  });
+
   it('ignores malformed forwarded addresses and falls back to the socket', () => {
     expect(
       resolveClientIp({
