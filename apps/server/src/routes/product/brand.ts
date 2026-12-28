@@ -176,7 +176,11 @@ brandRoutes.get(
         .select()
         .from(productBrand)
         .where(where)
-        .orderBy(asc(productBrand.sort), desc(productBrand.createdAt))
+        .orderBy(
+          asc(productBrand.sort),
+          desc(productBrand.createdAt),
+          desc(productBrand.id),
+        )
         .limit(pageSize)
         .offset((page - 1) * pageSize),
       c.var.db.select({ value: count() }).from(productBrand).where(where),

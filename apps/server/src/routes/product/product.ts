@@ -1020,7 +1020,7 @@ productItemRoutes.get(
     const maxPriceSql = sql<string>`COALESCE((SELECT MAX(s.price) FROM product_sku s WHERE s.product_id = ${product.id} AND s.status = 1), 0)::numeric(12, 2)`;
     const totalStockSql = sql<string>`COALESCE((SELECT SUM(s.stock) FROM product_sku s WHERE s.product_id = ${product.id} AND s.status = 1), 0)`;
     const skuCountSql = sql<number>`(SELECT COUNT(*) FROM product_sku s WHERE s.product_id = ${product.id} AND s.status = 1)::int`;
-    const mainImageKeySql = sql<string>`COALESCE((SELECT i.object_key FROM product_image i WHERE i.product_id = ${product.id} ORDER BY i.sort ASC, i.created_at ASC LIMIT 1), '')`;
+    const mainImageKeySql = sql<string>`COALESCE((SELECT i.object_key FROM product_image i WHERE i.product_id = ${product.id} ORDER BY i.sort ASC, i.id ASC LIMIT 1), '')`;
 
     const rows = await db
       .select({
@@ -1049,7 +1049,11 @@ productItemRoutes.get(
       .innerJoin(productBrand, eq(productBrand.id, product.brandId))
       .innerJoin(productCategory, eq(productCategory.id, product.categoryId))
       .where(whereClause)
-      .orderBy(asc(product.sort), desc(product.createdAt))
+      .orderBy(
+        asc(product.sort),
+        desc(product.createdAt),
+        desc(product.id),
+      )
       .limit(pageSize)
       .offset((page - 1) * pageSize);
 

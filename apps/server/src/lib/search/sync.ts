@@ -181,7 +181,7 @@ export async function loadSpuDocInput(
     .select({ objectKey: productImage.objectKey })
     .from(productImage)
     .where(eq(productImage.productId, productId))
-    .orderBy(asc(productImage.sort), asc(productImage.createdAt))
+    .orderBy(asc(productImage.sort), asc(productImage.id))
     .limit(1);
   const mainImageKey = mainImageRow?.objectKey ?? '';
 
