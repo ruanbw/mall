@@ -161,7 +161,10 @@ const productBaseShape = {
   categoryId: z
     .string({ error: '分类 ID 格式不正确' })
     .min(1, '分类 ID 不能为空'),
-  description: z.string({ error: '商品描述格式不正确' }).optional(),
+  description: z
+    .string({ error: '商品描述格式不正确' })
+    .max(10_000, '商品描述不能超过 10000 个字符')
+    .optional(),
   detailHtml: z.string({ error: '商品详情格式不正确' }).optional(),
   images: z
     .array(imageInputSchema, { error: '图片列表格式不正确' })
