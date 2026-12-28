@@ -74,6 +74,7 @@ export async function loadSpuDocInput(
     .select({
       id: product.id,
       spuCode: product.spuCode,
+      slug: product.slug,
       name: product.name,
       subtitle: product.subtitle,
       description: product.description,
@@ -111,12 +112,20 @@ export async function loadSpuDocInput(
   }));
 
   const [defaultBrandRow] = await db
-    .select({ id: productBrand.id, name: productBrand.name })
+    .select({
+      id: productBrand.id,
+      name: productBrand.name,
+      slug: productBrand.slug,
+    })
     .from(productBrand)
     .where(eq(productBrand.id, productRow.brandId))
     .limit(1);
   const extraBrandRows = await db
-    .select({ id: productBrand.id, name: productBrand.name })
+    .select({
+      id: productBrand.id,
+      name: productBrand.name,
+      slug: productBrand.slug,
+    })
     .from(productBrandRel)
     .innerJoin(productBrand, eq(productBrand.id, productBrandRel.brandId))
     .where(eq(productBrandRel.productId, productId))
@@ -124,12 +133,14 @@ export async function loadSpuDocInput(
   const defaultBrand = defaultBrandRow ?? {
     id: productRow.brandId,
     name: '',
+    slug: '',
   };
 
   const [defaultCategoryRow] = await db
     .select({
       id: productCategory.id,
       name: productCategory.name,
+      slug: productCategory.slug,
       ancestorIds: productCategory.ancestorIds,
     })
     .from(productCategory)
@@ -139,6 +150,7 @@ export async function loadSpuDocInput(
     .select({
       id: productCategory.id,
       name: productCategory.name,
+      slug: productCategory.slug,
       ancestorIds: productCategory.ancestorIds,
     })
     .from(productCategoryRel)
@@ -151,11 +163,13 @@ export async function loadSpuDocInput(
   const defaultCategory: SpuDocCategory = defaultCategoryRow ?? {
     id: productRow.categoryId,
     name: '',
+    slug: '',
     ancestorIds: [],
   };
   const extraCategories: SpuDocCategory[] = extraCategoryRows.map((row) => ({
     id: row.id,
     name: row.name,
+    slug: row.slug,
     ancestorIds: row.ancestorIds,
   }));
 
@@ -167,18 +181,27 @@ export async function loadSpuDocInput(
     }
   }
   const categoryNameById: Record<string, string> = {};
+  const categorySlugById: Record<string, string> = {};
   if (categoryIds.size > 0) {
     const categoryRows = await db
-      .select({ id: productCategory.id, name: productCategory.name })
+      .select({
+        id: productCategory.id,
+        name: productCategory.name,
+        slug: productCategory.slug,
+      })
       .from(productCategory)
       .where(inArray(productCategory.id, [...categoryIds]));
     for (const row of categoryRows) {
       categoryNameById[row.id] = row.name;
+      categorySlugById[row.id] = row.slug;
     }
   }
   for (const category of [defaultCategory, ...extraCategories]) {
     if (categoryNameById[category.id] === undefined) {
       categoryNameById[category.id] = category.name;
+    }
+    if (categorySlugById[category.id] === undefined) {
+      categorySlugById[category.id] = category.slug;
     }
   }
 
@@ -268,6 +291,7 @@ export async function loadSpuDocInput(
     product: {
       id: productRow.id,
       spuCode: productRow.spuCode,
+      slug: productRow.slug,
       name: productRow.name,
       subtitle: productRow.subtitle,
       description: productRow.description,
@@ -283,6 +307,7 @@ export async function loadSpuDocInput(
     defaultCategory,
     extraCategories,
     categoryNameById,
+    categorySlugById,
     attributeValues: [...spuAttributeValues, ...skuAttributeValues],
     skus,
     mainImageKey,

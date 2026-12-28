@@ -52,6 +52,7 @@ interface ProductFormState {
   categoryIds: string[];
   description: string;
   name: string;
+  slug: string;
   sort: number;
   spuCode: string;
   status: ProductApi.ProductStatus;
@@ -73,6 +74,7 @@ interface CategoryTreeOption {
 type AttributeValueModel = null | number | string | string[];
 
 const MAX_PRODUCT_IMAGES = 20;
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const STATUS_OPTIONS: Array<{
   label: string;
@@ -106,6 +108,7 @@ const form = reactive<ProductFormState>({
   categoryIds: [],
   description: '',
   name: '',
+  slug: '',
   sort: 0,
   spuCode: '',
   status: 0,
@@ -285,6 +288,7 @@ function resetCreateForm() {
   detailVersion.value = 0;
   form.spuCode = '';
   form.name = '';
+  form.slug = '';
   form.subtitle = '';
   form.brandId = '';
   form.brandIds = [];
@@ -425,6 +429,7 @@ function applyDetail(detail: ProductApi.ProductDetail) {
   detailVersion.value = detail.version;
   form.spuCode = detail.spuCode;
   form.name = detail.name;
+  form.slug = detail.slug ?? '';
   form.subtitle = detail.subtitle ?? '';
   form.brandId = detail.brandId;
   form.brandIds = detail.brands
@@ -674,6 +679,13 @@ function validateForm(): boolean {
     message.warning('请填写商品名称');
     return false;
   }
+  const slug = form.slug.trim();
+  if (slug && (slug.length > 128 || !SLUG_PATTERN.test(slug))) {
+    message.warning(
+      'Slug 只能包含小写字母、数字和连字符，且不能以连字符开头或结尾，最长 128 个字符',
+    );
+    return false;
+  }
   if (form.brandId.length === 0) {
     message.warning('请选择默认品牌');
     return false;
@@ -773,6 +785,7 @@ function buildSkusPayload(): ProductApi.SkuInput[] {
 }
 
 function buildSavePayload(): ProductApi.SaveParams {
+  const slug = form.slug.trim();
   return {
     attributes: buildAttributesPayload(),
     brandId: form.brandId,
@@ -785,6 +798,7 @@ function buildSavePayload(): ProductApi.SaveParams {
       sort: index,
     })),
     name: form.name.trim(),
+    ...(slug ? { slug } : {}),
     skus: buildSkusPayload(),
     sort: form.sort,
     spuCode: form.spuCode.trim(),
@@ -934,6 +948,20 @@ onMounted(async () => {
                 :maxlength="128"
                 placeholder="请输入商品名称"
               />
+            </div>
+            <div class="flex flex-col gap-1">
+              <label class="text-sm">Slug</label>
+              <Input
+                v-model:value="form.slug"
+                :maxlength="128"
+                :placeholder="
+                  isEdit ? '留空则不修改' : '留空按商品名称自动生成'
+                "
+              />
+              <span class="text-xs text-muted-foreground">
+                小写字母、数字和连字符；留空时新增按名称或 SPU
+                编码自动生成，编辑留空保持不变
+              </span>
             </div>
             <div class="flex flex-col gap-1">
               <label class="text-sm">副标题</label>

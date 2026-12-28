@@ -114,6 +114,7 @@ export type ClientUser = typeof clientUser.$inferSelect;
 export const productBrand = pgTable('product_brand', {
   id: uuid('id').primaryKey().defaultRandom(),
   name: varchar('name', { length: 64 }).notNull().unique(),
+  slug: varchar('slug', { length: 128 }).notNull().unique(),
   logoKey: text('logo_key').notNull().default(''),
   description: text('description').notNull().default(''),
   sort: integer('sort').notNull().default(0),
@@ -135,6 +136,7 @@ export const productCategory = pgTable(
       { onDelete: 'restrict' },
     ),
     name: varchar('name', { length: 64 }).notNull(),
+    slug: varchar('slug', { length: 128 }).notNull().unique(),
     level: smallint('level').notNull().default(1),
     ancestorIds: uuid('ancestor_ids')
       .array()
@@ -226,6 +228,7 @@ export const product = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     spuCode: varchar('spu_code', { length: 64 }).notNull().unique(),
+    slug: varchar('slug', { length: 128 }).notNull().unique(),
     name: varchar('name', { length: 128 }).notNull(),
     subtitle: varchar('subtitle', { length: 255 }).notNull().default(''),
     brandId: uuid('brand_id')

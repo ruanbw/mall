@@ -7,6 +7,7 @@ import {
   collectCategorySubtree,
   compareCategorySiblings,
   getPgErrorCode,
+  getPgErrorConstraint,
   hasDuplicateAttributeValueText,
   isForeignKeyViolation,
   isUniqueViolation,
@@ -32,6 +33,7 @@ function category(
     isLeaf: true,
     level: 1,
     parentId: null,
+    slug: '',
     sort: 0,
     status: 1,
     ...overrides,
@@ -509,5 +511,15 @@ describe('shared master data utilities', () => {
     expect(isUniqueViolation({ code: '23503' })).toBe(false);
     expect(isForeignKeyViolation({ code: '23503' })).toBe(true);
     expect(isForeignKeyViolation({ code: '23505' })).toBe(false);
+  });
+
+  it('reads constraint names through wrapped cause chains', () => {
+    const cause = { code: '23505', constraint: 'product_slug_unique' };
+    const wrapped = new Error('query failed', { cause });
+    expect(getPgErrorConstraint(cause)).toBe('product_slug_unique');
+    expect(getPgErrorConstraint(wrapped)).toBe('product_slug_unique');
+    expect(getPgErrorCode(wrapped)).toBe('23505');
+    expect(isUniqueViolation(wrapped)).toBe(true);
+    expect(getPgErrorConstraint({ code: '23505' })).toBeNull();
   });
 });

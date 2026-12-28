@@ -7,6 +7,7 @@ import { buildSpuSearchDocument } from './doc-builder.js';
 const BASE_PRODUCT: SpuDocInput['product'] = {
   id: 'product-1',
   spuCode: 'SPU-1',
+  slug: 'test-phone',
   name: '测试手机',
   subtitle: '副标题',
   description: '商品描述',
@@ -21,15 +22,21 @@ const BASE_PRODUCT: SpuDocInput['product'] = {
 function makeInput(overrides: Partial<SpuDocInput> = {}): SpuDocInput {
   return {
     product: BASE_PRODUCT,
-    defaultBrand: { id: 'brand-default', name: '默认品牌' },
+    defaultBrand: {
+      id: 'brand-default',
+      name: '默认品牌',
+      slug: 'default-brand',
+    },
     extraBrands: [],
     defaultCategory: {
       id: 'cat-leaf',
       name: 'T恤',
+      slug: 'tshirt',
       ancestorIds: ['cat-parent', 'cat-root'],
     },
     extraCategories: [],
     categoryNameById: { 'cat-parent': '男装', 'cat-root': '服饰' },
+    categorySlugById: { 'cat-parent': 'menswear', 'cat-root': 'clothing' },
     attributeValues: [],
     skus: [
       {
@@ -165,19 +172,21 @@ describe('buildSpuSearchDocument', () => {
     const doc = buildDoc(
       makeInput({
         extraBrands: [
-          { id: 'brand-extra', name: '附加品牌' },
-          { id: 'brand-default', name: '重复默认' },
-          { id: 'brand-extra', name: '重复附加' },
+          { id: 'brand-extra', name: '附加品牌', slug: 'extra-brand' },
+          { id: 'brand-default', name: '重复默认', slug: 'duplicate-default' },
+          { id: 'brand-extra', name: '重复附加', slug: 'duplicate-extra' },
         ],
         defaultCategory: {
           id: 'cat-leaf',
           name: 'T恤',
+          slug: 'tshirt',
           ancestorIds: ['cat-parent', 'cat-root', 'cat-parent'],
         },
         extraCategories: [
           {
             id: 'cat-extra',
             name: '活动',
+            slug: 'promo',
             ancestorIds: ['cat-root', 'cat-missing', 'cat-extra'],
           },
         ],
@@ -216,15 +225,19 @@ describe('buildSpuSearchDocument', () => {
 
     expect(doc.id).toBe('product-1');
     expect(doc.spu_code).toBe('SPU-1');
+    expect(doc.slug).toBe('test-phone');
     expect(doc.name).toBe('测试手机');
     expect(doc.subtitle).toBe('副标题');
     expect(doc.description).toBe('商品描述');
     expect(doc.default_brand_id).toBe('brand-default');
     expect(doc.default_brand_name).toBe('默认品牌');
+    expect(doc.default_brand_slug).toBe('default-brand');
     expect(doc.brand_ids).toEqual(['brand-default', 'brand-extra']);
     expect(doc.brand_names).toEqual(['默认品牌', '附加品牌']);
+    expect(doc.brand_slugs).toEqual(['default-brand', 'extra-brand']);
     expect(doc.default_category_id).toBe('cat-leaf');
     expect(doc.default_category_name).toBe('T恤');
+    expect(doc.default_category_slug).toBe('tshirt');
     expect(doc.category_ids).toEqual([
       'cat-leaf',
       'cat-parent',
@@ -233,6 +246,13 @@ describe('buildSpuSearchDocument', () => {
       'cat-missing',
     ]);
     expect(doc.category_names).toEqual(['T恤', '男装', '服饰', '活动', '']);
+    expect(doc.category_slugs).toEqual([
+      'tshirt',
+      'menswear',
+      'clothing',
+      'promo',
+      '',
+    ]);
     expect(doc.attr_text).toBe('');
     expect(doc.spec_keys).toEqual(['color=red', 'color=blue']);
     expect(doc.min_price).toBe(10.5);

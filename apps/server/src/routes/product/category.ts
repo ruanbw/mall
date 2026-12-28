@@ -7,7 +7,7 @@ import type { AppEnv } from '../../types.js';
 
 import { randomUUID } from 'node:crypto';
 
-import { asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray, like, ne, or } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
@@ -22,12 +22,18 @@ import {
   buildCategoryTree,
   compareCategorySiblings,
   isForeignKeyViolation,
+  isUniqueViolation,
   normalizeTemplateBindings,
   planCategoryMove,
   planCategoryPlacement,
   resolveCategoryPathNames,
   validateTemplateBindingAttributes,
 } from '../../lib/product/master-data.js';
+import {
+  buildSlugBase,
+  pickAvailableSlug,
+  slugInputSchema,
+} from '../../lib/product/slug.js';
 import { loadEffectiveCategoryTemplate } from '../../lib/product/template-db.js';
 import { readJsonObject } from '../../lib/request.js';
 import { fail, ok } from '../../lib/response.js';
@@ -43,6 +49,7 @@ import { requirePermission } from '../../middleware/permission.js';
 const NOT_FOUND = '分类不存在';
 const PARENT_NOT_FOUND = '父级分类不存在';
 const CATEGORY_REFERENCED = '分类仍被商品引用，无法删除';
+const DUPLICATE_SLUG = 'Slug 已存在';
 
 const categoryRoutes = new Hono<AppEnv>();
 
@@ -58,6 +65,7 @@ const createBodySchema = z.object({
     .trim()
     .min(1, { error: '分类名称不能为空' })
     .max(64, { error: '分类名称不能超过 64 个字符' }),
+  slug: slugInputSchema,
   parentId: z.uuid('父级分类 ID 格式不合法').nullable().optional(),
   iconKey: z
     .string({ error: '图标对象 key 格式不合法' })
@@ -77,6 +85,7 @@ const updateBodySchema = z.object({
     .min(1, { error: '分类名称不能为空' })
     .max(64, { error: '分类名称不能超过 64 个字符' })
     .optional(),
+  slug: slugInputSchema,
   iconKey: z
     .string({ error: '图标对象 key 格式不合法' })
     .max(512, { error: '图标对象 key 不能超过 512 个字符' })
@@ -143,6 +152,7 @@ function toCategoryNodeFields(
     id: row.id,
     parentId: row.parentId,
     name: row.name,
+    slug: row.slug,
     level: row.level,
     isLeaf: row.isLeaf,
     iconKey: row.iconKey,
@@ -187,6 +197,7 @@ categoryRoutes.get(
       .select({
         id: productCategory.id,
         name: productCategory.name,
+        slug: productCategory.slug,
         level: productCategory.level,
         parentId: productCategory.parentId,
         ancestorIds: productCategory.ancestorIds,
@@ -202,6 +213,7 @@ categoryRoutes.get(
       .map((row) => ({
         id: row.id,
         name: row.name,
+        slug: row.slug,
         level: row.level,
         parentId: row.parentId,
         ancestorIds: row.ancestorIds,
@@ -224,7 +236,7 @@ categoryRoutes.post(
     if (!parsed.success) {
       return fail(c, 400, parsed.error.issues[0]?.message ?? '参数错误');
     }
-    const { iconKey, name, sort, status } = parsed.data;
+    const { iconKey, name, slug: inputSlug, sort, status } = parsed.data;
     const parentId = parsed.data.parentId ?? null;
 
     if (iconKey) {
@@ -261,33 +273,69 @@ categoryRoutes.post(
       return fail(c, 400, placement.error);
     }
 
-    const created = await c.var.db.transaction(async (tx) => {
-      const [row] = await tx
-        .insert(productCategory)
-        .values({
-          id,
-          parentId: placement.parentId,
-          name,
-          level: placement.level,
-          ancestorIds: placement.ancestorIds,
-          isLeaf: true,
-          iconKey,
-          sort,
-          status,
-        })
-        .returning();
-      if (!row) {
-        throw new Error('failed to create category');
+    let slug: string;
+    if (inputSlug === undefined) {
+      const base = buildSlugBase(name, 'category');
+      const rows = await c.var.db
+        .select({ slug: productCategory.slug })
+        .from(productCategory)
+        .where(
+          or(
+            eq(productCategory.slug, base),
+            like(productCategory.slug, `${base}-%`),
+          ),
+        );
+      slug = pickAvailableSlug(
+        base,
+        rows.map((row) => row.slug),
+      );
+    } else {
+      const [existingSlug] = await c.var.db
+        .select({ id: productCategory.id })
+        .from(productCategory)
+        .where(eq(productCategory.slug, inputSlug))
+        .limit(1);
+      if (existingSlug) {
+        return fail(c, 409, DUPLICATE_SLUG);
       }
-      if (placement.parentId !== null) {
-        await tx
-          .update(productCategory)
-          .set({ isLeaf: false, updatedAt: new Date() })
-          .where(eq(productCategory.id, placement.parentId));
+      slug = inputSlug;
+    }
+
+    try {
+      const created = await c.var.db.transaction(async (tx) => {
+        const [row] = await tx
+          .insert(productCategory)
+          .values({
+            id,
+            parentId: placement.parentId,
+            name,
+            slug,
+            level: placement.level,
+            ancestorIds: placement.ancestorIds,
+            isLeaf: true,
+            iconKey,
+            sort,
+            status,
+          })
+          .returning();
+        if (!row) {
+          throw new Error('failed to create category');
+        }
+        if (placement.parentId !== null) {
+          await tx
+            .update(productCategory)
+            .set({ isLeaf: false, updatedAt: new Date() })
+            .where(eq(productCategory.id, placement.parentId));
+        }
+        return row;
+      });
+      return ok(c, await mapCategoryNode(created));
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        return fail(c, 409, DUPLICATE_SLUG);
       }
-      return row;
-    });
-    return ok(c, await mapCategoryNode(created));
+      throw error;
+    }
   },
 );
 
@@ -310,10 +358,14 @@ categoryRoutes.put(
     if (!parsed.success) {
       return fail(c, 400, parsed.error.issues[0]?.message ?? '参数错误');
     }
-    const { iconKey, name, sort, status } = parsed.data;
+    const { iconKey, name, slug: inputSlug, sort, status } = parsed.data;
 
     const [existing] = await c.var.db
-      .select({ id: productCategory.id })
+      .select({
+        id: productCategory.id,
+        name: productCategory.name,
+        slug: productCategory.slug,
+      })
       .from(productCategory)
       .where(eq(productCategory.id, id))
       .limit(1);
@@ -328,14 +380,31 @@ categoryRoutes.put(
       }
     }
 
+    if (inputSlug !== undefined) {
+      const [duplicateSlug] = await c.var.db
+        .select({ id: productCategory.id })
+        .from(productCategory)
+        .where(
+          and(eq(productCategory.slug, inputSlug), ne(productCategory.id, id)),
+        )
+        .limit(1);
+      if (duplicateSlug) {
+        return fail(c, 409, DUPLICATE_SLUG);
+      }
+    }
+
     const updates: {
       iconKey?: string;
       name?: string;
+      slug?: string;
       sort?: number;
       status?: number;
     } = {};
     if (name !== undefined) {
       updates.name = name;
+    }
+    if (inputSlug !== undefined) {
+      updates.slug = inputSlug;
     }
     if (iconKey !== undefined) {
       updates.iconKey = iconKey;
@@ -347,15 +416,31 @@ categoryRoutes.put(
       updates.status = status;
     }
 
-    const [updated] = await c.var.db
-      .update(productCategory)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(productCategory.id, id))
-      .returning();
-    if (!updated) {
-      return fail(c, 404, NOT_FOUND);
+    const affectsSearch =
+      (name !== undefined && name !== existing.name) ||
+      (inputSlug !== undefined && inputSlug !== existing.slug);
+    try {
+      const updated = await c.var.db.transaction(async (tx) => {
+        const [row] = await tx
+          .update(productCategory)
+          .set({ ...updates, updatedAt: new Date() })
+          .where(eq(productCategory.id, id))
+          .returning();
+        if (row && affectsSearch) {
+          await enqueueProductsByCategory(tx, [id]);
+        }
+        return row;
+      });
+      if (!updated) {
+        return fail(c, 404, NOT_FOUND);
+      }
+      return ok(c, await mapCategoryNode(updated));
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        return fail(c, 409, DUPLICATE_SLUG);
+      }
+      throw error;
     }
-    return ok(c, await mapCategoryNode(updated));
   },
 );
 

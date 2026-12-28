@@ -11,6 +11,7 @@ export namespace ProductCategoryApi {
     level: number;
     name: string;
     parentId: null | string;
+    slug: string;
     sort: number;
     status: number;
   }
@@ -22,6 +23,7 @@ export namespace ProductCategoryApi {
     name: string;
     parentId: null | string;
     pathNames: string[];
+    slug: string;
   }
 
   export interface TemplateBinding {
@@ -55,6 +57,7 @@ export namespace ProductCategoryApi {
     iconKey?: string;
     name?: string;
     parentId?: null | string;
+    slug?: string;
     sort?: number;
     status?: number;
   }

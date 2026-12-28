@@ -192,6 +192,11 @@ const [Grid, gridApi] = useVbenVxeGrid<ProductApi.ProductListItem>({
         width: 140,
       },
       {
+        field: 'slug',
+        minWidth: 160,
+        title: 'Slug',
+      },
+      {
         field: 'name',
         minWidth: 220,
         showOverflow: false,

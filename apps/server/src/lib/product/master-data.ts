@@ -14,6 +14,7 @@ export interface CategoryTreeInput {
   level: number;
   name: string;
   parentId: null | string;
+  slug: string;
   sort: number;
   status: number;
 }
@@ -419,13 +420,41 @@ export function likeContainsPattern(keyword: string): string {
   return `%${escaped}%`;
 }
 
-/** 提取 PostgreSQL 驱动错误码（如 23505 唯一冲突、23503 外键冲突） */
-export function getPgErrorCode(error: unknown): null | string {
-  if (typeof error === 'object' && error !== null && 'code' in error) {
-    const code = error.code;
-    return typeof code === 'string' ? code : null;
+export interface PgErrorInfo {
+  code: string;
+  constraint: null | string;
+}
+
+/** 沿 cause 链找到 PostgreSQL 驱动错误（Drizzle 可能把原始错误包在 cause 中） */
+export function findPgError(error: unknown): null | PgErrorInfo {
+  let current: unknown = error;
+  const visited = new Set<unknown>();
+  while (typeof current === 'object' && current !== null) {
+    if (visited.has(current)) {
+      return null;
+    }
+    visited.add(current);
+    const record = current as Record<string, unknown>;
+    if (typeof record.code === 'string') {
+      return {
+        code: record.code,
+        constraint:
+          typeof record.constraint === 'string' ? record.constraint : null,
+      };
+    }
+    current = record.cause;
   }
   return null;
+}
+
+/** 提取 PostgreSQL 驱动错误码（如 23505 唯一冲突、23503 外键冲突） */
+export function getPgErrorCode(error: unknown): null | string {
+  return findPgError(error)?.code ?? null;
+}
+
+/** 提取 PostgreSQL 唯一冲突对应的约束名（如 product_slug_unique） */
+export function getPgErrorConstraint(error: unknown): null | string {
+  return findPgError(error)?.constraint ?? null;
 }
 
 export function isUniqueViolation(error: unknown): boolean {
