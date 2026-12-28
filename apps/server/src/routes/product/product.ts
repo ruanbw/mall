@@ -1126,42 +1126,62 @@ productItemRoutes.post(
         input.skus,
         input.detailImageKeys,
       );
-      const detail = await c.var.db.transaction(async (tx) => {
-        // 与属性定义、类目模板写入互斥；必须在本事务任何行锁之前获取共享锁
-        await lockCatalogDefinitionsForShare(tx);
-        const prepared = await prepareProductData(tx, input, null);
-        const slug = await resolveProductSlug(tx, input);
-        const [inserted] = await tx
-          .insert(product)
-          .values({
-            brandId: input.brandId,
-            categoryId: input.categoryId,
-            description: input.description,
-            detailHtml: input.detailHtml,
-            name: input.name,
-            slug,
-            sort: input.sort,
-            spuCode: input.spuCode,
-            status: input.status,
-            subtitle: input.subtitle,
-            version: 1,
-          })
-          .returning({ id: product.id });
-        if (!inserted) {
-          throw new Error('创建商品失败');
+      const autoSlug = input.slug === undefined;
+      const maxAttempts = autoSlug ? 3 : 1;
+      for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+        try {
+          const detail = await c.var.db.transaction(async (tx) => {
+            // 与属性定义、类目模板写入互斥；必须在本事务任何行锁之前获取共享锁
+            await lockCatalogDefinitionsForShare(tx);
+            const prepared = await prepareProductData(tx, input, null);
+            const slug = await resolveProductSlug(tx, input);
+            const [inserted] = await tx
+              .insert(product)
+              .values({
+                brandId: input.brandId,
+                categoryId: input.categoryId,
+                description: input.description,
+                detailHtml: input.detailHtml,
+                name: input.name,
+                slug,
+                sort: input.sort,
+                spuCode: input.spuCode,
+                status: input.status,
+                subtitle: input.subtitle,
+                version: 1,
+              })
+              .returning({ id: product.id });
+            if (!inserted) {
+              throw new Error('创建商品失败');
+            }
+            await insertRelations(tx, inserted.id, prepared, input.images);
+            for (const sku of prepared.skus) {
+              await insertSku(tx, inserted.id, sku);
+            }
+            await enqueueProductSearchEvent(tx, inserted.id, 'upsert');
+            const created = await loadProductDetail(tx, inserted.id);
+            if (!created) {
+              throw new Error('创建商品失败');
+            }
+            return created;
+          });
+          return ok(c, detail);
+        } catch (error) {
+          const pgError = findPgError(error);
+          // 自动 slug 与并发创建撞唯一索引时整体重试事务，重新挑选可用编号；
+          // 显式 slug 冲突与其它唯一约束冲突直接返回 409。
+          if (
+            autoSlug &&
+            attempt < maxAttempts - 1 &&
+            pgError?.code === '23505' &&
+            pgError.constraint === 'product_slug_unique'
+          ) {
+            continue;
+          }
+          throw error;
         }
-        await insertRelations(tx, inserted.id, prepared, input.images);
-        for (const sku of prepared.skus) {
-          await insertSku(tx, inserted.id, sku);
-        }
-        await enqueueProductSearchEvent(tx, inserted.id, 'upsert');
-        const created = await loadProductDetail(tx, inserted.id);
-        if (!created) {
-          throw new Error('创建商品失败');
-        }
-        return created;
-      });
-      return ok(c, detail);
+      }
+      return fail(c, 409, 'Slug 已存在');
     } catch (error) {
       const failure = mapRouteError(c, error);
       if (failure) {
