@@ -50,6 +50,7 @@ const listQuerySchema = z.object({
     .number({ error: '分页参数不合法' })
     .int({ error: '分页参数不合法' })
     .min(1, { error: '分页参数不合法' })
+    .max(1_000_000, { error: '分页参数超出范围' })
     .default(1),
   pageSize: z.coerce
     .number({ error: '分页参数不合法' })

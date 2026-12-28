@@ -220,6 +220,7 @@ const listQuerySchema = z.object({
     .number({ error: '页码格式不正确' })
     .int('页码必须为整数')
     .min(1, '页码不能小于 1')
+    .max(1_000_000, '分页参数超出范围')
     .default(1),
   pageSize: z.coerce
     .number({ error: '每页数量格式不正确' })
