@@ -638,7 +638,7 @@ async function loadProductDetail(db: DbExecutor, productId: string) {
 
 async function validateBrandAndCategoryRefs(
   tx: DbExecutor,
-  input: ProductWriteInput,
+  input: Pick<ProductWriteInput, 'brandId' | 'categoryId'>,
 ): Promise<void> {
   if (!isUuidLike(input.brandId)) {
     throw new HttpFail(400, '品牌不存在');
@@ -1059,11 +1059,7 @@ productItemRoutes.get(
       .innerJoin(productBrand, eq(productBrand.id, product.brandId))
       .innerJoin(productCategory, eq(productCategory.id, product.categoryId))
       .where(whereClause)
-      .orderBy(
-        asc(product.sort),
-        desc(product.createdAt),
-        desc(product.id),
-      )
+      .orderBy(asc(product.sort), desc(product.createdAt), desc(product.id))
       .limit(pageSize)
       .offset((page - 1) * pageSize);
 
@@ -1345,8 +1341,14 @@ productItemRoutes.patch(
     const { status, version } = parsed.data;
     try {
       const result = await c.var.db.transaction(async (tx) => {
+        await lockCatalogDefinitionsForShare(tx);
         const [existing] = await tx
-          .select({ id: product.id, version: product.version })
+          .select({
+            brandId: product.brandId,
+            categoryId: product.categoryId,
+            id: product.id,
+            version: product.version,
+          })
           .from(product)
           .where(eq(product.id, id))
           .for('update');
@@ -1357,6 +1359,8 @@ productItemRoutes.patch(
           throw new HttpFail(409, '商品已被修改，请刷新后重试');
         }
         if (status === 1) {
+          // 上架仍须满足商品分类/品牌约束（与新增/编辑一致），避免品牌或分类停用后绕过校验上架
+          await validateBrandAndCategoryRefs(tx, existing);
           const [countRow] = await tx
             .select({ total: sql<number>`COUNT(*)::int` })
             .from(productSku)
