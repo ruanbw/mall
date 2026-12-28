@@ -26,7 +26,8 @@ export function createMeiliClient(
 }
 
 /**
- * 等待 Meilisearch 异步任务完成；任务失败时抛出带错误信息的异常。
+ * 等待 Meilisearch 异步任务完成；任务失败或被取消时抛出异常。
+ * waitForTask 在 failed / canceled 时都会正常返回任务对象，只有 succeeded 才算成功。
  */
 export async function waitTask(
   client: Meilisearch,
@@ -37,10 +38,11 @@ export async function waitTask(
     timeout: timeoutMs,
     interval: 100,
   });
-  if (task.status === 'failed') {
-    throw new Error(
-      `Meilisearch task ${taskUid} failed: ${task.error?.message ?? 'unknown error'}`,
-    );
+  if (task.status !== 'succeeded') {
+    const reason =
+      task.error?.message ??
+      (task.status === 'canceled' ? 'task canceled' : 'unknown error');
+    throw new Error(`Meilisearch task ${taskUid} ${task.status}: ${reason}`);
   }
   return task;
 }

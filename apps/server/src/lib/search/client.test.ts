@@ -1,7 +1,13 @@
+import type { Meilisearch, Task } from 'meilisearch';
+
 import { MeilisearchApiError } from 'meilisearch';
 import { describe, expect, it } from 'vitest';
 
-import { isIndexNotFoundError, isSearchSettingsLagError } from './client.js';
+import {
+  isIndexNotFoundError,
+  isSearchSettingsLagError,
+  waitTask,
+} from './client.js';
 
 function apiError(code: string): MeilisearchApiError {
   return new MeilisearchApiError(new Response(null, { status: 400 }), {
@@ -30,6 +36,34 @@ describe('isSearchSettingsLagError', () => {
       false,
     );
     expect(isSearchSettingsLagError(undefined)).toBe(false);
+  });
+});
+
+describe('waitTask', () => {
+  function clientReturning(task: Partial<Task>): Meilisearch {
+    return {
+      tasks: {
+        waitForTask: async () => task,
+      },
+    } as unknown as Meilisearch;
+  }
+
+  it('returns succeeded tasks', async () => {
+    const task = { status: 'succeeded', uid: 1 } as Task;
+    await expect(waitTask(clientReturning(task), 1)).resolves.toBe(task);
+  });
+
+  it('throws for failed and canceled tasks', async () => {
+    const failed = {
+      error: { code: 'internal', message: 'boom' },
+      status: 'failed',
+    } as Partial<Task>;
+    await expect(waitTask(clientReturning(failed), 2)).rejects.toThrow(
+      'Meilisearch task 2 failed: boom',
+    );
+    await expect(
+      waitTask(clientReturning({ status: 'canceled' }), 3),
+    ).rejects.toThrow('Meilisearch task 3 canceled: task canceled');
   });
 });
 
