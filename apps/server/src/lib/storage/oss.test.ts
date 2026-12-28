@@ -126,6 +126,57 @@ describe('ossStorage batch delete', () => {
   });
 });
 
+describe('ossStorage list pagination', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('falls back to the last key as marker when truncated without NextMarker', async () => {
+    const storage = new OssStorage(
+      ossConfig({ STORAGE_OSS_REGION: 'oss-cn-hangzhou' }),
+    );
+    const object = (name: string) => ({
+      etag: 'etag',
+      lastModified: '2026-01-01T00:00:00.000Z',
+      name,
+      size: 1,
+      storageClass: 'Standard',
+      type: 'Normal',
+      url: `https://mall-assets.oss-cn-hangzhou.aliyuncs.com/${name}`,
+    });
+    const list = vi
+      .spyOn(OSS.prototype, 'list')
+      .mockResolvedValueOnce({
+        isTruncated: true,
+        nextMarker: null as unknown as string,
+        objects: [object('public/a.jpg'), object('public/b.jpg')],
+        prefixes: [],
+        res: undefined as never,
+      })
+      .mockResolvedValueOnce({
+        isTruncated: false,
+        nextMarker: '',
+        objects: [object('public/c.jpg')],
+        prefixes: [],
+        res: undefined as never,
+      });
+
+    const result = await storage.listObjects('public/');
+    expect(result.map((item) => item.key)).toEqual([
+      'public/a.jpg',
+      'public/b.jpg',
+      'public/c.jpg',
+    ]);
+    expect(list).toHaveBeenCalledTimes(2);
+    expect(list.mock.calls[0]?.[0]).toMatchObject({
+      'max-keys': 1000,
+      prefix: 'public/',
+    });
+    expect(list.mock.calls[0]?.[0]?.marker).toBeUndefined();
+    expect(list.mock.calls[1]?.[0]?.marker).toBe('public/b.jpg');
+  });
+});
+
 describe('ossStorage readiness', () => {
   afterEach(() => {
     vi.restoreAllMocks();

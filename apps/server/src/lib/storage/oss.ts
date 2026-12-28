@@ -200,7 +200,11 @@ export class OssStorage implements ObjectStorage {
             : undefined,
         });
       }
-      marker = response.isTruncated ? response.nextMarker : undefined;
+      // OSS ListObjects V1 仅在指定 delimiter 时返回 NextMarker；
+      // 未指定时需用本页最后一个 key 作为下一页 marker，否则会停在第一页。
+      marker = response.isTruncated
+        ? response.nextMarker || response.objects.at(-1)?.name || undefined
+        : undefined;
     } while (marker);
     return result;
   }
