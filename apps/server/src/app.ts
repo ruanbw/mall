@@ -36,6 +36,10 @@ app.onError((error, c) => {
   return c.json({ code: 500, data: null, message: '服务器内部错误' }, 500);
 });
 
+app.notFound((c) => {
+  return fail(c, 404, '接口不存在');
+});
+
 app.get('/', (c) => c.text('Hello Hono!'));
 
 const api = new Hono<AppEnv>();
