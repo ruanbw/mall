@@ -10,7 +10,6 @@ import { Plus } from '@vben/icons';
 import { $t } from '@vben/locales';
 
 import { Button, message, Modal, Popconfirm, Space, Tag } from 'ant-design-vue';
-import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getBrandOptionsApi } from '#/api/product/brand';
@@ -88,12 +87,6 @@ onMounted(() => {
   void loadBrandOptions();
   void loadCategoryTree();
 });
-
-function formatDateTime(value: unknown): string {
-  return typeof value === 'string' && value
-    ? dayjs(value).format('YYYY-MM-DD HH:mm')
-    : '-';
-}
 
 function formatPriceRange(row: ProductApi.ProductListItem): string {
   return row.minPrice === row.maxPrice
@@ -184,50 +177,36 @@ const [Grid, gridApi] = useVbenVxeGrid<ProductApi.ProductListItem>({
         cellRender: { name: 'CellImage', props: { height: 48, width: 48 } },
         field: 'mainImageUrl',
         title: '主图',
-        width: 80,
+        width: 72,
       },
       {
-        field: 'spuCode',
-        title: 'SPU 编码',
-        width: 140,
-      },
-      {
-        field: 'slug',
-        minWidth: 160,
-        title: 'Slug',
-      },
-      {
+        align: 'left',
         field: 'name',
-        minWidth: 220,
+        minWidth: 280,
         showOverflow: false,
         slots: { default: 'name' },
         title: '商品名称',
       },
       {
         field: 'brandName',
-        minWidth: 120,
+        minWidth: 100,
         title: '品牌',
       },
       {
         field: 'categoryName',
-        minWidth: 120,
+        minWidth: 100,
         title: '分类',
       },
       {
         field: 'minPrice',
         slots: { default: 'price' },
         title: '价格区间',
-        width: 150,
+        width: 140,
       },
       {
         field: 'totalStock',
         title: '库存',
-        width: 90,
-      },
-      {
-        field: 'skuCount',
-        title: 'SKU 数',
-        width: 90,
+        width: 80,
       },
       {
         field: 'status',
@@ -236,29 +215,12 @@ const [Grid, gridApi] = useVbenVxeGrid<ProductApi.ProductListItem>({
         width: 90,
       },
       {
-        field: 'salesCount',
-        title: '销量',
-        width: 90,
-      },
-      {
-        field: 'sort',
-        title: $t('page.product.common.sort'),
-        width: 80,
-      },
-      {
-        field: 'updatedAt',
-        formatter: ({ cellValue }: { cellValue: unknown }) =>
-          formatDateTime(cellValue),
-        title: '更新时间',
-        width: 160,
-      },
-      {
         align: 'center',
         field: 'action',
         fixed: 'right',
         slots: { default: 'action' },
         title: $t('page.product.common.actions'),
-        width: 200,
+        width: 160,
       },
     ],
     height: 'auto',
@@ -357,11 +319,11 @@ function handleReindex() {
       </template>
 
       <template #name="{ row }">
-        <div class="flex flex-col items-center">
-          <span>{{ row.name }}</span>
-          <span v-if="row.subtitle" class="text-xs text-muted-foreground">
-            {{ row.subtitle }}
+        <div class="flex flex-col items-start gap-0.5">
+          <span class="max-w-full truncate" :title="row.name">
+            {{ row.name }}
           </span>
+          <span class="text-xs text-muted-foreground">{{ row.spuCode }}</span>
         </div>
       </template>
 
