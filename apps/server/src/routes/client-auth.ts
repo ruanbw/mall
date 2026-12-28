@@ -144,7 +144,7 @@ clientAuthRoutes.post('/login', async (c) => {
     .limit(1);
 
   if (!user) {
-    // 失败计数已由预占完成
+    // 对齐「用户不存在」时的耗时，降低用户名枚举风险；失败计数已由预占完成
     await hashPassword(password);
     return fail(c, 403, BAD_CREDENTIALS);
   }

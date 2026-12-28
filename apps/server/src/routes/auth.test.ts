@@ -24,6 +24,19 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('../lib/token-store.js', () => mocks);
 
+const passwordMocks = vi.hoisted(() => ({
+  hashPassword: vi.fn<(password: string) => Promise<string>>(),
+}));
+
+vi.mock('../lib/password.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../lib/password.js')>();
+  passwordMocks.hashPassword.mockImplementation(actual.hashPassword);
+  return {
+    ...actual,
+    hashPassword: passwordMocks.hashPassword,
+  };
+});
+
 const ORIGINAL_ENV = { ...process.env };
 const ADMIN_SECRET = 'admin-unit-test-secret-0123456789abcdef';
 const CLIENT_SECRET = 'client-unit-test-secret-0123456789abcdef';
@@ -688,6 +701,21 @@ describe('client register IP limiting', () => {
 });
 
 describe('client login hardening', () => {
+  it('hashes the supplied password when the user does not exist', async () => {
+    const calls: string[] = [];
+    const app = createApp(resultDb(calls, []));
+    const password = 'missing-user-password';
+
+    const response = await postJson(app, '/api/client/auth/login', {
+      password,
+      username: 'missing-user',
+    });
+
+    expect(response.status).toBe(403);
+    expect(passwordMocks.hashPassword).toHaveBeenCalledWith(password);
+    expect(calls).toEqual(['db.select']);
+  });
+
   it('rejects the 6th reserved attempt before DB', async () => {
     mocks.reserveLoginAttempt.mockImplementation(async () => {
       order.push('reserve');
