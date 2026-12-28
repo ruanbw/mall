@@ -30,6 +30,12 @@ import {
   productSkuSpecValue,
 } from '../../db/schema.js';
 import {
+  DetailHtmlValidationError,
+  extractDetailImageKeys,
+  renderDetailHtml,
+  sanitizeDetailHtml,
+} from '../../lib/product/detail-html.js';
+import {
   buildTemporarySkuCode,
   INT32_MAX,
   INT32_MIN,
@@ -156,6 +162,7 @@ const productBaseShape = {
     .string({ error: '分类 ID 格式不正确' })
     .min(1, '分类 ID 不能为空'),
   description: z.string({ error: '商品描述格式不正确' }).optional(),
+  detailHtml: z.string({ error: '商品详情格式不正确' }).optional(),
   images: z
     .array(imageInputSchema, { error: '图片列表格式不正确' })
     .max(20, '图片最多 20 张')
@@ -249,6 +256,8 @@ interface ProductWriteInput {
   brandId: string;
   categoryId: string;
   description: string;
+  detailHtml: string;
+  detailImageKeys: string[];
   images: NormalizedImageInput[];
   name: string;
   slug?: string;
@@ -279,6 +288,9 @@ function zodErrorMessage(error: z.ZodError): string {
 function mapRouteError(c: Context, error: unknown): null | Response {
   if (error instanceof HttpFail) {
     return fail(c, error.status, error.message);
+  }
+  if (error instanceof DetailHtmlValidationError) {
+    return fail(c, 400, error.message);
   }
   const pgError = findPgError(error);
   if (pgError?.code === '23505') {
@@ -342,6 +354,7 @@ function buildWriteInput(params: {
   brandId: string;
   categoryId: string;
   description?: string;
+  detailHtml?: string;
   images?: Array<{ objectKey: string; sort?: number }>;
   name: string;
   slug?: string;
@@ -351,11 +364,14 @@ function buildWriteInput(params: {
   status?: number;
   subtitle?: string;
 }): ProductWriteInput {
+  const detail = sanitizeDetailHtml(params.detailHtml ?? '');
   return {
     attributes: params.attributes ?? [],
     brandId: params.brandId,
     categoryId: params.categoryId,
     description: params.description ?? '',
+    detailHtml: detail.html,
+    detailImageKeys: detail.imageKeys,
     images: normalizeImageInputs(params.images ?? []),
     name: params.name,
     slug: params.slug,
@@ -387,9 +403,25 @@ async function resolveImageUrl(key: string): Promise<string> {
   }
 }
 
+/** 读取商品详情时按当前存储配置回填图片地址（数据库只保存 data-key） */
+async function resolveDetailHtml(html: string): Promise<string> {
+  if (html.length === 0) {
+    return '';
+  }
+  const keys = extractDetailImageKeys(html);
+  const urlByKey = new Map<string, string>();
+  await Promise.all(
+    keys.map(async (key) => {
+      urlByKey.set(key, await resolveImageUrl(key));
+    }),
+  );
+  return renderDetailHtml(html, (key) => urlByKey.get(key) ?? '');
+}
+
 async function verifyProductStorage(
   images: NormalizedImageInput[],
   skus: SkuInput[],
+  detailImageKeys: string[],
 ): Promise<void> {
   const imageKeys = images.map((image) => image.objectKey);
   const skuImageKeys = [
@@ -397,7 +429,11 @@ async function verifyProductStorage(
       skus.map((sku) => sku.imageKey ?? '').filter((key) => key.length > 0),
     ),
   ];
-  if (imageKeys.length === 0 && skuImageKeys.length === 0) {
+  if (
+    imageKeys.length === 0 &&
+    skuImageKeys.length === 0 &&
+    detailImageKeys.length === 0
+  ) {
     return;
   }
   try {
@@ -407,6 +443,9 @@ async function verifyProductStorage(
     }
     for (const key of skuImageKeys) {
       await verifyUploadedObject(storage, key, ['sku']);
+    }
+    for (const key of detailImageKeys) {
+      await verifyUploadedObject(storage, key, ['product_detail']);
     }
   } catch (error) {
     if (error instanceof StorageValidationError) {
@@ -425,6 +464,7 @@ async function loadProductDetail(db: DbExecutor, productId: string) {
       categoryName: productCategory.name,
       createdAt: product.createdAt,
       description: product.description,
+      detailHtml: product.detailHtml,
       id: product.id,
       name: product.name,
       salesCount: product.salesCount,
@@ -571,6 +611,7 @@ async function loadProductDetail(db: DbExecutor, productId: string) {
     categoryName: row.categoryName,
     createdAt: row.createdAt,
     description: row.description,
+    detailHtml: await resolveDetailHtml(row.detailHtml),
     id: row.id,
     images,
     name: row.name,
@@ -1067,9 +1108,13 @@ productItemRoutes.post(
     if (!parsed.success) {
       return fail(c, 400, zodErrorMessage(parsed.error));
     }
-    const input = buildWriteInput(parsed.data);
     try {
-      await verifyProductStorage(input.images, input.skus);
+      const input = buildWriteInput(parsed.data);
+      await verifyProductStorage(
+        input.images,
+        input.skus,
+        input.detailImageKeys,
+      );
       const detail = await c.var.db.transaction(async (tx) => {
         const prepared = await prepareProductData(tx, input, null);
         const slug = await resolveProductSlug(tx, input);
@@ -1079,6 +1124,7 @@ productItemRoutes.post(
             brandId: input.brandId,
             categoryId: input.categoryId,
             description: input.description,
+            detailHtml: input.detailHtml,
             name: input.name,
             slug,
             sort: input.sort,
@@ -1130,10 +1176,14 @@ productItemRoutes.put(
     if (!parsed.success) {
       return fail(c, 400, zodErrorMessage(parsed.error));
     }
-    const input = buildWriteInput(parsed.data);
     const { version } = parsed.data;
     try {
-      await verifyProductStorage(input.images, input.skus);
+      const input = buildWriteInput(parsed.data);
+      await verifyProductStorage(
+        input.images,
+        input.skus,
+        input.detailImageKeys,
+      );
       const detail = await c.var.db.transaction(async (tx) => {
         const [existing] = await tx
           .select({
@@ -1174,6 +1224,7 @@ productItemRoutes.put(
             brandId: input.brandId,
             categoryId: input.categoryId,
             description: input.description,
+            detailHtml: input.detailHtml,
             name: input.name,
             slug: input.slug ?? existing.slug,
             sort: input.sort,

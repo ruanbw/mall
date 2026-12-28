@@ -90,6 +90,7 @@ catalog:
   '@types/pg': ^8.23.1
   '@types/qrcode': ^1.5.6
   '@types/qs': ^6.15.1
+  '@types/sanitize-html': ^2.16.2
   '@types/sortablejs': ^1.15.9
   '@typescript-eslint/parser': ^8.77.0
   '@vite-pwa/vitepress': ^1.1.0
@@ -178,6 +179,7 @@ catalog:
   rollup-plugin-visualizer: ^7.3.0
   sass: ^1.109.0
   sass-embedded: ^1.109.0
+  sanitize-html: ^2.19.0
   secure-ls: ^2.0.0
   sortablejs: ^1.15.7
   stylelint: ^17.16.0

@@ -29,6 +29,13 @@
       "when": 1798418607287,
       "tag": "0003_drop_extra_brand_category_relations",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798419675383,
+      "tag": "0004_add_product_detail_html",
+      "breakpoints": true
     }
   ]
 }

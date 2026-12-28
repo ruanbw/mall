@@ -5,6 +5,7 @@ export type UploadScene =
   | 'brand'
   | 'category'
   | 'product'
+  | 'product_detail'
   | 'sku';
 
 export interface UploadTicket {
@@ -27,6 +28,7 @@ export const UPLOAD_SCENE_MAX_SIZE: Record<UploadScene, number> = {
   brand: 2 * 1024 * 1024,
   category: 2 * 1024 * 1024,
   product: 10 * 1024 * 1024,
+  product_detail: 10 * 1024 * 1024,
   sku: 10 * 1024 * 1024,
 };
 

@@ -1,6 +1,14 @@
-# 商品模块（品牌 / 分类 / 属性 / SKU / 对象存储 / 搜索）
+# 商品模块（品牌 / 分类 / 属性 / SKU / 富文本详情 / 对象存储 / 搜索）
 
-通用商品模块：品牌、分类（树 + 属性模板）、属性字典（预设值 / 自由值）、SPU 与 SKU（多规格笛卡尔积）、对象存储抽象层（RustFS S3 / 本地 FS / 阿里云 OSS）以及基于 Meilisearch 的商品搜索，包含管理后台页面与公开搜索接口。
+通用商品模块：品牌、分类（树 + 属性模板）、属性字典（预设值 / 自由值）、SPU 与 SKU（多规格笛卡尔积）、商品富文本详情、对象存储抽象层（RustFS S3 / 本地 FS / 阿里云 OSS）以及基于 Meilisearch 的商品搜索，包含管理后台页面与公开搜索接口。
+
+## 多品牌与类目参数模型
+
+- **品牌与参数无关**：品牌（`product_brand`）只是商品的一个单选维度（列表/搜索筛选项），不参与参数模板的归属；参数属于**分类**。同一个品牌可以卖手机、电脑、摄像机，这些叶子分类各自维护自己的参数列表；不同品牌的手机共用同一套手机参数。
+- **参数字典 + 类目模板**：`product_attribute` 是可复用的全局参数字典（编码、名称、输入类型、值来源、单位）；`product_category_attribute` 把属性绑定到分类，并配置必填、可筛选、可搜索、是否 SKU 规格维度与排序。`product_category` 是分类树，模板沿祖先链合并（nearest wins）：父分类（如「手机」）可定义所有手机通用参数，叶子分类（如「5G 手机」）再补充/覆盖自己的参数，无需为每个品牌复制一份模板。
+- **商品只挂一个品牌 + 一个叶子分类**：`product.brand_id`、`product.category_id`；新增/编辑商品时按叶子分类的生效模板渲染参数表单并校验（模板外属性拒绝、必填校验、预设值/自由值规则、SKU 规格维度必须覆盖）。跨分类陈列用标签/专题，不改参数模板与分类绑定。
+- **配置入口**：属性管理先建字段（可选预设值）；分类管理的「模板配置」把属性绑定到分类并设置必填/筛选/搜索/SKU 维度；商品编辑页选择叶子分类后自动带出「商品属性」表单。
+- 若未来确有「某品牌专属参数」，优先在该分类下用可选属性 + 自由值/预设值表达；不引入「品牌 × 分类」模板矩阵，避免模板数量爆炸。
 
 ## 目录结构
 
@@ -10,6 +18,7 @@
 | `apps/server/src/db/seed.ts` | 管理员权限码（`product:*`、`product:search:reindex`） |
 | `apps/server/src/lib/product/spec.ts` | 属性搜索字段名（`attr_<code>` / `attr_<code>_min | _max`）、模板合并等纯函数 |
 | `apps/server/src/lib/product/template.ts`、`template-db.ts` | 类目属性模板 nearest-wins 合并与读取 |
+| `apps/server/src/lib/product/detail-html.ts`、`detail-html.test.ts` | 商品详情富文本白名单清洗、图片 `data-key` 校验/提取与读取回填 |
 | `apps/server/src/lib/product/master-data.ts` | 分类树构建、路径名、移动校验等纯函数 |
 | `apps/server/src/lib/product/product-validation.ts` | SKU / 属性 / 价格 / 规格校验纯函数 |
 | `apps/server/src/lib/search/` | Meilisearch 客户端、索引设置、文档构建、查询解析、outbox 同步、重建、worker |
@@ -32,7 +41,8 @@
 - **属性 `product_attribute`**：全局唯一不可变 `code`（`^[a-z][a-z0-9_]{0,39}$`），`input_type ∈ enum | multi_enum | number | text | bool`，`value_source ∈ preset | free`，可选单位 `unit`。被模板/商品/SKU 引用的属性禁止禁用或修改 `input_type`/`value_source`（409）。
 - **属性预设值 `product_attribute_value`**：`(attribute_id, value_text)` 唯一，`numeric_value` 用于数值归一化，含排序与启停。数值限制在 `numeric(18,4)` 的安全范围 ±99,999,999,999,999；被商品/SKU 引用的预设值禁止禁用（409）。
 - **类目属性模板 `product_category_attribute`**：主键 `(category_id, attribute_id)`，配置 `is_required / is_filterable / is_searchable / is_variant_spec / sort`。生效模板沿类目祖先链合并，同一属性以**离叶子最近的类目**配置为准（nearest-wins）。SKU 规格维度仅允许 `enum + preset` 的属性。
-- **商品 SPU `product`**：`brand_id`（商品所属品牌，单选）、`category_id`（商品所属叶子类目，单选，决定属性模板）、`status`（0 草稿 / 1 在售 / 2 下架）、`version` 乐观锁、`spu_code` 唯一、`slug` 全局唯一（对外 URL 标识）。
+- **商品 SPU `product`**：`brand_id`（商品所属品牌，单选）、`category_id`（商品所属叶子类目，单选，决定属性模板）、`description`（纯文本简述，用于列表与搜索摘要；上限 10000 字）、`detail_html`（商品详情富文本，存放白名单清洗后的 HTML；见下文「商品详情富文本」）、`status`（0 草稿 / 1 在售 / 2 下架）、`version` 乐观锁、`spu_code` 唯一、`slug` 全局唯一（对外 URL 标识）。
+  - 迁移 `0004_add_product_detail_html.sql` 新增 `product.detail_html text not null default ''`，上线前执行 `db:migrate`；历史商品详情为空串。
 - **slug 约定**：`product_brand` / `product_category` / `product` 的 `slug` 为 `varchar(128)`，各自全局唯一，格式 `^[a-z0-9]+(?:-[a-z0-9]+)*$`。属性 `product_attribute` 已有不可变 `code`，不再重复设 slug；SKU 用 `sku_code`，均不设 slug。
   - 新增时未传 `slug`（或传空串）：按名称转拼音/英文小写生成；商品在名称为空时用 `spu_code` 兜底；同前缀冲突自动追加 `-2`、`-3`……。
   - 显式传入 `slug` 冲突返回 409；更新时省略 `slug` 保持原值（避免已发布链接失效），显式传入非法格式或重复值返回 400/409。
@@ -47,6 +57,15 @@
 - **搜索任务 `search_job`**：如 `type = 'reindex'`，状态 0 pending / 1 running / 2 done / 3 failed。
 - **搜索状态 `search_state`**：键值对，如 `settings_hash:<indexName>`。
 
+### 商品详情富文本
+
+- **存储**：`product.detail_html` 保存服务端清洗后的 HTML。图片不保存 `src`，只保存 `<img data-key="public/product-details/...">`（详情图库的 object key），`alt` 可保留。读取商品详情时服务端按当前存储配置为每个 `data-key` 回填 `src`（即接口返回的 `detailHtml` 字段）；后台编辑器拿到的是可直接显示的 HTML，落库时再次剥离 `src`。
+- **允许的 HTML**：`p/br/h1-h4/strong/b/em/i/u/s/del/code/pre/blockquote/ul/ol/li/hr/a/img/span/mark`。链接仅允许 `http/https/mailto/tel`（可相对地址，禁止协议相对 URL），统一补 `rel="noopener noreferrer nofollow" target="_blank"`；文本颜色、高亮与 `text-align` 仅接受受限 CSS（十六进制 / rgb(a) / hsl(a) 数值，不使用后台主题变量 `var(--*)`）；脚本、事件属性、`script/style/iframe`、类名、未知标签/属性全部剔除；嵌套深度上限 50。
+- **图片约束**：只能通过 `product_detail` 上传场景直传（`public/product-details/<uuid>.<ext>`，10MB 上限，JPG/PNG/WebP/AVIF）；保存时逐张 `headObject` 校验对象存在、类型与体积；单条详情最多 100 张图，提交 HTML 原文最长 500,000 字符。缺少 `data-key`、前缀不符或对象不存在的图片返回 400；没有文字/图片/分割线的空内容归一化为空串。
+- **存储回收**：`storage:gc` 统计引用时除图集 / SKU 图 / 品牌 Logo / 分类图标外，还会从所有 `product.detail_html` 的 `<img data-key>` 中收集详情图 key；未被任何商品详情引用的详情图在宽限期后才会被清理。
+- **搜索**：详情富文本不写入 Meilisearch 搜索文档（避免大字段膨胀索引），列表与搜索仍使用 `name/subtitle/description` 等摘要字段。
+- **管理后台**：商品新增/编辑页新增「商品详情」卡片，使用 `@vben/plugins/tiptap` 的 `VbenTiptap` 编辑器（段落 / 标题 / 加粗 / 斜体 / 下划线 / 删除线 / 行内代码 / 列表 / 引用 / 代码块 / 分割线 / 链接 / 文字颜色 / 高亮 / 对齐 / 预览），支持工具栏上传、拖拽与粘贴图片（上传返回 `{ key, url }`，编辑器把 `key` 写入图片节点 `data-key`）；`allowRemoteUrl=false` 关闭外链图片，使用固定色板（不依赖后台主题变量）。上传进行中会禁用保存并在保存前校验。`description` 保留为纯文本「商品描述」，页面提示其用于摘要，与图文详情分开。
+
 ## 类目模板与商品写入
 
 - `GET/PUT /api/product/categories/:id/template` 读写本类目自身的绑定；响应同时返回 `own` 与合并后的 `effective`（带 `sourceCategoryId`）。
@@ -56,6 +75,7 @@
   - 预设类型（enum/multi_enum）只能使用该属性下启用的预设值；`free` 允许自由填写；
   - SKU 规格必须覆盖全部生效的规格维度（`isVariantSpec`），且值合法、组合不重复；
   - 在售（status=1）商品至少需要一个 SKU / 一个启用 SKU。
+- 商品详情 `detailHtml` 在写入前走 `sanitizeDetailHtml` 白名单清洗并提取图片 key，图片经 `verifyUploadedObject(..., ['product_detail'])` 校验；清洗/校验失败返回 400 且不写库。`detailHtml` 省略或为空等价于清空详情（与 `description` 等全量更新字段一致），不影响 `description`。
 - 图片、品牌 Logo 的 object key 通过 `verifyUploadedObject` 做 `headObject` 校验（场景前缀 + 对象存在），防止提交未上传或跨场景的 key。
 - 商品更新使用 `version` 乐观锁：版本不一致返回 409；成功后 `version + 1`，详情/更新响应返回最新完整数据。
 - 商品状态切换 `PATCH /api/product/products/:id/status` 同样必须携带当前 `version`，不一致返回 409。
@@ -78,7 +98,7 @@
 ### 浏览器直传流程
 
 1. 前端调用 `POST /api/storage/presign`（管理员登录且具备 `storage:upload` 权限），提交 `{ scene, contentType, size }`。
-2. 服务端校验场景（`brand/category/attribute/product/sku`）、图片 MIME 白名单（jpeg/png/webp/avif，拒绝 SVG）与大小上限（品牌/分类/属性 2MB，商品/SKU 10MB），按场景生成 `public/<scene>s/<uuid>.<ext>` 的 key，签发上传凭证（S3/OSS 预签名 URL；fs 为签名上传端点，含 `key/exp/ct/len/sig`）。
+2. 服务端校验场景（`brand/category/attribute/product/product_detail/sku`）、图片 MIME 白名单（jpeg/png/webp/avif，拒绝 SVG）与大小上限（品牌/分类/属性 2MB，商品/详情图/SKU 10MB），按场景生成 `public/<scene>s/<uuid>.<ext>` 的 key（详情图为 `public/product-details/<uuid>.<ext>`），签发上传凭证（S3/OSS 预签名 URL；fs 为签名上传端点，含 `key/exp/ct/len/sig`）。
 3. 浏览器按返回的 `method/headers/uploadUrl` 直接 PUT 上传（不经过 API 鉴权）。
 4. 表单提交时把 `key` 交给业务接口，服务端 `headObject` 校验存在与大小/类型后入库。
 
@@ -88,7 +108,7 @@
 - S3（RustFS）浏览器直传需要桶 CORS 配置，由 `storage:init` 写入允许来源（`RUSTFS_CORS_ALLOWED_ORIGINS`，默认 `http://localhost:5666`）。
 - fs 读取路由直接以流式响应返回文件并设置长度/类型/缓存头，不再泄漏文件描述符；fs 上传在读取请求体前校验 `Content-Length` 与签名一致并拒绝 chunked 请求；全局 API 另有 11MB 请求体上限。
 - `storage:init`：初始化桶/公开读策略/CORS（S3 驱动）或本地目录；CORS 设置失败现在会抛错并以非零退出，不再静默成功。
-- `storage:gc [--dry-run] [--grace-hours=N]`：列出 `public/` 下对象，挑出未被商品图/SKU 图/品牌 Logo/分类图标引用且超过宽限期（默认 24h，`STORAGE_GC_GRACE_HOURS` 可配）的孤儿对象并删除（`--dry-run` 仅打印）。`--grace-hours` 必须是 > 0 的有限数，非法值报错退出；S3 批量删除会检查逐键 `Errors`。
+- `storage:gc [--dry-run] [--grace-hours=N]`：列出 `public/` 下对象，挑出未被商品图/SKU 图/品牌 Logo/分类图标/商品详情 HTML（`<img data-key>`）引用且超过宽限期（默认 24h，`STORAGE_GC_GRACE_HOURS` 可配）的孤儿对象并删除（`--dry-run` 仅打印）。`--grace-hours` 必须是 > 0 的有限数，非法值报错退出；S3 批量删除会检查逐键 `Errors`。
 - fs 密钥：`STORAGE_FS_SECRET` 必须显式 ≥32 位；仓库内已知开发密钥仅非生产且 `ALLOW_INSECURE_DEV_SECRETS=true` 可用，生产始终拒绝。OSS V1 预签名 PUT 不绑定 `Content-Length`，超大对象仍由业务保存前 `verifyUploadedObject` 校验拒绝，属于已知限制。
 - 就绪探测：`/api/health/ready` 的 storage 检查调用驱动 `checkReady()`：fs 校验根目录可访问且为目录、S3 执行 `HeadBucket`、OSS 查询桶信息，桶/目录缺失返回 503。
 
@@ -145,7 +165,7 @@
 
 - 路由 `/product`（菜单名「商品」），子页面：商品列表（`/product/product`）、新增（`/product/product/create`）、编辑（`/product/product/edit/:id`）、品牌管理（`/product/brand`）、分类管理（`/product/category`）、属性管理（`/product/attribute`），按对应权限码显示 / 操作（`v-access:code`）。
 - **商品列表**：关键词、状态、品牌、分类（树）筛选；展示主图、SPU 编码、Slug、品牌、分类、价格区间、库存、SKU 数、状态、销量、排序、更新时间；操作含编辑、上架/下架、删除；工具栏含新增商品与「重建搜索索引」。
-- **商品新增/编辑**：品牌、分类各单选（分类只能选启用状态的叶子类目并决定属性模板）；动态类目属性表单（按生效模板渲染预设/自由输入控件、multi_enum 多值、数值单位、必填校验）；Slug 输入（新增留空按名称/SPU 编码自动生成，编辑留空保持不变）；商品图集（上传、预览、设为主图、删除）；规格维度勾选 + 笛卡尔积生成 SKU 表格（编码、名称、价格、库存、SKU 图、保留已有 SKU 并支持新增/组合变化）；保存带乐观锁 `version`，创建后跳转编辑页。
+- **商品新增/编辑**：品牌、分类各单选（分类只能选启用状态的叶子类目并决定属性模板）；动态类目属性表单（按生效模板渲染预设/自由输入控件、multi_enum 多值、数值单位、必填校验）；商品描述（纯文本摘要）；**商品详情富文本编辑器**（见上文「商品详情富文本」，支持标题/格式/列表/链接/颜色/对齐/图片上传与预览，保存后回显）；Slug 输入（新增留空按名称/SPU 编码自动生成，编辑留空保持不变）；商品图集（上传、预览、设为主图、删除）；规格维度勾选 + 笛卡尔积生成 SKU 表格（编码、名称、价格、库存、SKU 图、保留已有 SKU 并支持新增/组合变化）；保存带乐观锁 `version`，创建后跳转编辑页。
 - **分类管理**：vxe 树表格（展示 Slug）；新增顶级/子分类、编辑（Slug、图标、排序、状态）、移动（选择新父级，禁用自身及子树）、删除、模板配置抽屉（本类目绑定编辑 + 生效模板只读表）。
 - **品牌管理**：列表/搜索/分页（展示 Slug，关键词匹配名称或 Slug）、Slug 编辑、Logo 上传、排序/状态、增删改。
 - **属性管理**：属性列表（编码、类型、值来源、值数量）、新增/编辑（类型与值来源创建后约束提示）、预设值维护（增删改）。
@@ -156,7 +176,7 @@
 - 品牌 `/product/brands`：`GET /`（分页/关键词/状态，返回 `slug`，关键词匹配名称或 `slug`）、`GET /options`、`POST /`、`PUT /:id`、`DELETE /:id`；创建/更新支持可选 `slug`。
 - 分类 `/product/categories`：`GET /tree`、`GET /options`（均返回 `slug`）、`POST /`（被默认商品引用的父分类返回 409，支持可选 `slug`）、`PUT /:id`（支持可选 `slug`）、`PUT /:id/move`（目标被默认商品引用返回 409）、`GET/PUT /:id/template`（均返回 `{ effective, own }`）、`DELETE /:id`（最后子分类删除后恢复父 `isLeaf`）。
 - 属性 `/product/attributes`：`GET /`、`GET /options`、`GET /:id`、`POST /`、`PUT /:id`、`DELETE /:id`、`POST /:id/values`、`PUT /:id/values/:valueId`、`DELETE /:id/values/:valueId`。
-- 商品 `/product/products`：`GET /`（keyword/status/brandId/categoryId/分页，返回 `slug` 及聚合价格/库存/主图；keyword 匹配名称/SPU 编码/slug）、`GET /:id`（返回 `slug`）、`POST /`、`PUT /:id`（乐观锁，支持可选 `slug`）、`PATCH /:id/status`（请求体 `{ status, version }`，版本不一致 409）、`DELETE /:id`。
+- 商品 `/product/products`：`GET /`（keyword/status/brandId/categoryId/分页，返回 `slug` 及聚合价格/库存/主图；keyword 匹配名称/SPU 编码/slug）、`GET /:id`（返回 `slug` 与 `detailHtml`，其中详情图 `src` 已按当前存储配置回填）、`POST /`、`PUT /:id`（乐观锁，支持可选 `slug`；`POST`/`PUT` 接受可选 `detailHtml`，服务端清洗、校验详情图后落库并返回完整商品详情）、`PATCH /:id/status`（请求体 `{ status, version }`，版本不一致 409）、`DELETE /:id`。
 - 搜索运维 `/product/search`：`POST /reindex`、`GET /status`。
 - 公开搜索：`GET /search/products`。
 - 健康检查：`GET /health/ready` 并行检查 database、redis、storage（驱动 `checkReady()`：fs 根目录 / S3 HeadBucket / OSS 桶信息）、search（Meilisearch health，无需 master key），全部通过才返回 ready。
@@ -198,6 +218,6 @@ pnpm_config_pm_on_fail=ignore pnpm -F @vben/server storage:gc --dry-run    # 预
 
 ## 测试与验证
 
-- 服务端单测：`pnpm_config_pm_on_fail=ignore pnpm -F @vben/server exec vitest run`，覆盖存储（fs/s3/oss、配置、GC 参数、路由、就绪探测）、商品纯函数（分类树/模板/校验/规格、数值与排序边界、预设值更新计划）、搜索（配置、settings 语义比较与实际校对、文档构建、筛选与转义、分页边界、outbox/reindex 锁、状态接口）、认证（Lua 轮换结果、限流、env/seed 安全、路由流程）等。真实 Redis 的 Lua 集成测试默认跳过，可用 `AUTH_TEST_REDIS_URL=redis://127.0.0.1:6379/15` 显式运行。
+- 服务端单测：`pnpm_config_pm_on_fail=ignore pnpm -F @vben/server exec vitest run`，覆盖存储（fs/s3/oss、配置、GC 参数、路由、就绪探测）、商品纯函数（分类树/模板/校验/规格/详情富文本清洗与图片回填、数值与排序边界、预设值更新计划）、搜索（配置、settings 语义比较与实际校对、文档构建、筛选与转义、分页边界、outbox/reindex 锁、状态接口）、认证（Lua 轮换结果、限流、env/seed 安全、路由流程）等。真实 Redis 的 Lua 集成测试默认跳过，可用 `AUTH_TEST_REDIS_URL=redis://127.0.0.1:6379/15` 显式运行。
 - 类型检查 / lint：`pnpm_config_pm_on_fail=ignore pnpm -F @vben/server typecheck`、`pnpm_config_pm_on_fail=ignore pnpm -F @vben/admin typecheck`，以及仓库根目录 eslint / oxlint / oxfmt / stylelint 检查。
-- 端到端验证（本地服务 + RustFS + Meilisearch + worker）：登录 → presign 上传（校验 400）→ 品牌/分类/属性/模板 → 创建 SPU/SKU（含多值属性、自由数值、图集）→ 列表筛选与聚合 → 乐观锁 409/更新新增 SKU → 搜索索引与各类筛选/facets/排序/分页/非法参数 400 → 上架下架同步 → reindex 任务完成与文档数校验 → 删除商品后搜索移除。
+- 端到端验证（本地服务 + RustFS + Meilisearch + worker）：登录 → presign 上传（校验 400）→ 品牌/分类/属性/模板 → 创建 SPU/SKU（含多值属性、自由数值、图集、富文本详情与详情图）→ 列表筛选与聚合 → 乐观锁 409/更新新增 SKU → 搜索索引与各类筛选/facets/排序/分页/非法参数 400 → 上架下架同步 → reindex 任务完成与文档数校验 → 删除商品后搜索移除。详情富文本还验证了：外链/未上传图片、脚本与事件属性被拒绝或清洗，读取回填图片地址、数据库只存 data-key；后台编辑器实际走通「输入文字/加粗 → 上传图片 → 保存 → 刷新回显」。

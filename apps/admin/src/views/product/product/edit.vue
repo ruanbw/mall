@@ -1,4 +1,9 @@
 <script lang="ts" setup>
+import type {
+  ImageUploadOptions,
+  VbenTiptapChangeEvent,
+} from '@vben/plugins/tiptap';
+
 import type { SkuRow, VariantDim } from './components/sku';
 
 import type { ProductAttributeApi } from '#/api/product/attribute';
@@ -11,6 +16,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { ArrowLeft } from '@vben/icons';
 import { $t } from '@vben/locales';
+import { VbenTiptap } from '@vben/plugins/tiptap';
 
 import {
   Button,
@@ -36,6 +42,11 @@ import {
   getProductDetailApi,
   updateProductApi,
 } from '#/api/product/product';
+import {
+  IMAGE_ACCEPT,
+  UPLOAD_SCENE_MAX_SIZE,
+  uploadImageApi,
+} from '#/api/storage';
 import ObjectUpload from '#/components/object-upload/ObjectUpload.vue';
 
 import {
@@ -49,6 +60,7 @@ interface ProductFormState {
   brandId: string;
   categoryId: string;
   description: string;
+  detailHtml: string;
   name: string;
   slug: string;
   sort: number;
@@ -73,6 +85,32 @@ type AttributeValueModel = null | number | string | string[];
 
 const MAX_PRODUCT_IMAGES = 20;
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const DETAIL_COLORS = [
+  '#111827',
+  '#dc2626',
+  '#ea580c',
+  '#ca8a04',
+  '#16a34a',
+  '#2563eb',
+  '#7c3aed',
+];
+const DETAIL_HIGHLIGHT_COLORS = [
+  '#fef08a',
+  '#bbf7d0',
+  '#bfdbfe',
+  '#fecaca',
+  '#e9d5ff',
+];
+
+const detailImageUpload: ImageUploadOptions = {
+  accept: IMAGE_ACCEPT,
+  allowRemoteUrl: false,
+  maxSize: UPLOAD_SCENE_MAX_SIZE.product_detail,
+  upload: async (file) => {
+    const result = await uploadImageApi(file, 'product_detail');
+    return { key: result.key, url: result.url };
+  },
+};
 
 const STATUS_OPTIONS: Array<{
   label: string;
@@ -93,6 +131,7 @@ const router = useRouter();
 
 const loading = ref(true);
 const saving = ref(false);
+const detailUploading = ref(false);
 const categoryLoading = ref(false);
 const detailVersion = ref(0);
 let appliedId = '';
@@ -103,6 +142,7 @@ const form = reactive<ProductFormState>({
   brandId: '',
   categoryId: '',
   description: '',
+  detailHtml: '',
   name: '',
   slug: '',
   sort: 0,
@@ -286,6 +326,8 @@ function resetCreateForm() {
   form.categoryId = '';
   appliedCategoryId = '';
   form.description = '';
+  form.detailHtml = '';
+  detailUploading.value = false;
   form.sort = 0;
   form.status = 0;
   images.value = [];
@@ -425,6 +467,8 @@ function applyDetail(detail: ProductApi.ProductDetail) {
   form.categoryId = detail.categoryId;
   appliedCategoryId = detail.categoryId;
   form.description = detail.description ?? '';
+  form.detailHtml = detail.detailHtml ?? '';
+  detailUploading.value = false;
   form.sort = detail.sort ?? 0;
   form.status = detail.status;
   images.value = detail.images.map((image) => ({
@@ -495,6 +539,29 @@ function handleStatusChange(value: unknown) {
   if (value === 0 || value === 1 || value === 2) {
     form.status = value;
   }
+}
+
+function hasUploadingImage(node: unknown): boolean {
+  if (!node || typeof node !== 'object') {
+    return false;
+  }
+  const record = node as { attrs?: Record<string, unknown>; content?: unknown };
+  const attrs = record.attrs;
+  if (
+    attrs &&
+    (attrs['data-uploading'] === 'true' ||
+      (typeof attrs.src === 'string' && attrs.src.startsWith('blob:')))
+  ) {
+    return true;
+  }
+  return (
+    Array.isArray(record.content) &&
+    record.content.some((child) => hasUploadingImage(child))
+  );
+}
+
+function handleDetailChange(event: VbenTiptapChangeEvent) {
+  detailUploading.value = hasUploadingImage(event.json);
 }
 
 function handleSortChange(value: unknown) {
@@ -669,6 +736,10 @@ function validateForm(): boolean {
     message.warning(`商品图片最多 ${MAX_PRODUCT_IMAGES} 张`);
     return false;
   }
+  if (detailUploading.value) {
+    message.warning('商品详情图片上传中，请稍候');
+    return false;
+  }
   const missingAttribute = findMissingRequiredAttribute();
   if (missingAttribute) {
     message.warning(`请填写必填属性：${missingAttribute}`);
@@ -762,6 +833,7 @@ function buildSavePayload(): ProductApi.SaveParams {
     brandId: form.brandId,
     categoryId: form.categoryId,
     description: form.description,
+    detailHtml: form.detailHtml,
     images: images.value.map((image, index) => ({
       objectKey: image.objectKey,
       sort: index,
@@ -886,7 +958,7 @@ onMounted(async () => {
             <Button
               :key="isEdit ? 'edit-save' : 'create-save'"
               v-access:code="savePermission"
-              :disabled="loading || categoryLoading"
+              :disabled="loading || categoryLoading || detailUploading"
               :loading="saving"
               type="primary"
               @click="handleSave"
@@ -996,6 +1068,9 @@ onMounted(async () => {
                 placeholder="请输入商品描述"
                 show-count
               />
+              <span class="text-xs text-muted-foreground">
+                用于列表与搜索摘要的简短描述；图文详情请在下方「商品详情」中编辑。
+              </span>
             </div>
           </div>
         </Card>
@@ -1058,6 +1133,28 @@ onMounted(async () => {
                 @change="handleProductImageAdded"
               />
             </div>
+          </div>
+        </Card>
+
+        <Card title="商品详情">
+          <div class="flex flex-col gap-2">
+            <div class="text-xs text-muted-foreground">
+              支持文字排版、标题、列表、链接、文字颜色与图片；图片仅支持通过编辑器上传（JPG/PNG/WebP/AVIF，单张不超过
+              10MB），保存时由服务端统一清洗，仅保留安全内容。
+            </div>
+            <VbenTiptap
+              v-model="form.detailHtml"
+              :colors="DETAIL_COLORS"
+              :highlight-colors="DETAIL_HIGHLIGHT_COLORS"
+              :image-upload="detailImageUpload"
+              :max-height="720"
+              :min-height="320"
+              placeholder="请输入商品图文详情，可插入图片、文字与列表"
+              @change="handleDetailChange"
+            />
+            <span v-if="detailUploading" class="text-xs text-amber-600">
+              详情图片上传中，上传完成前无法保存。
+            </span>
           </div>
         </Card>
 

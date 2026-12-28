@@ -3,7 +3,11 @@ import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import type { EditorView } from '@tiptap/pm/view';
 import type { Extensions } from '@tiptap/vue-3';
 
-import type { ImageUploadOptions, VbenTiptapExtensionOptions } from './types';
+import type {
+  ImageUploadOptions,
+  ImageUploadResult,
+  VbenTiptapExtensionOptions,
+} from './types';
 
 import { $t } from '@vben/locales';
 
@@ -20,6 +24,16 @@ import { Plugin, PluginKey } from '@tiptap/pm/state';
 import StarterKit from '@tiptap/starter-kit';
 
 const DEFAULT_ACCEPT = 'image/*';
+
+function normalizeUploadResult(result: ImageUploadResult | string): {
+  key: null | string;
+  url: string;
+} {
+  if (typeof result === 'string') {
+    return { key: null, url: result };
+  }
+  return { key: result.key ?? null, url: result.url };
+}
 
 function validateFile(
   file: File,
@@ -122,7 +136,8 @@ function createUploadProcess(
       });
       editor.view.dispatch(transaction);
     })
-    .then((url: string) => {
+    .then((result: ImageUploadResult | string) => {
+      const { key, url } = normalizeUploadResult(result);
       if (editor.isDestroyed) {
         URL.revokeObjectURL(blobUrl);
         return;
@@ -145,6 +160,7 @@ function createUploadProcess(
 
       const transaction = editor.state.tr.setNodeMarkup(currentPos, undefined, {
         ...node.attrs,
+        'data-key': key,
         'data-upload-progress': null,
         'data-uploading': null,
         src: url,
@@ -185,6 +201,14 @@ function createCustomImage(
     addAttributes() {
       return {
         ...this.parent?.(),
+        'data-key': {
+          default: null,
+          parseHTML: (element) => element.dataset.key,
+          renderHTML: (attributes) =>
+            attributes['data-key']
+              ? { 'data-key': attributes['data-key'] }
+              : {},
+        },
         'data-upload-progress': {
           default: null,
           parseHTML: (element) => element.dataset.uploadProgress,

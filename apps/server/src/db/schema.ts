@@ -238,6 +238,11 @@ export const product = pgTable(
       .notNull()
       .references(() => productCategory.id, { onDelete: 'restrict' }),
     description: text('description').notNull().default(''),
+    /**
+     * 商品详情富文本：只保存服务端白名单清洗后的 HTML，图片为
+     * <img data-key="public/product-details/...">（不含 src，读取时按当前存储地址回填）。
+     */
+    detailHtml: text('detail_html').notNull().default(''),
     salesCount: integer('sales_count').notNull().default(0),
     sort: integer('sort').notNull().default(0),
     status: smallint('status').notNull().default(0),

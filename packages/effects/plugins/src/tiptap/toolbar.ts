@@ -161,6 +161,8 @@ async function handleImageAction(editor: Editor) {
 
 export function createToolbarGroups(
   imageUpload?: ImageUploadOptions,
+  colorPresets: string[] = editorColorPresets,
+  highlightPresets: string[] = editorHighlightPresets,
 ): ToolbarAction[][] {
   const headingMenuItems = createHeadingMenuItems();
 
@@ -281,10 +283,18 @@ export function createToolbarGroups(
         label: $t('ui.tiptap.toolbar.unlink'),
       },
       {
-        action: (editor) => handleImageAction(editor),
+        action: (editor) => {
+          if (imageUpload && imageUpload.allowRemoteUrl === false) {
+            if (typeof editor.commands.uploadImage === 'function') {
+              editor.commands.uploadImage();
+            }
+            return;
+          }
+          void handleImageAction(editor);
+        },
         icon: ImagePlus,
         label: $t('ui.tiptap.toolbar.image'),
-        ...(imageUpload
+        ...(imageUpload && imageUpload.allowRemoteUrl !== false
           ? {
               action: () => {},
               menu: {
@@ -321,7 +331,7 @@ export function createToolbarGroups(
           apply: (editor, color) =>
             editor.chain().focus().setColor(color).run(),
           clear: (editor) => editor.chain().focus().unsetColor().run(),
-          colors: editorColorPresets,
+          colors: colorPresets,
           currentColor: (editor) =>
             editor.getAttributes('textStyle').color as string | undefined,
         },
@@ -338,7 +348,7 @@ export function createToolbarGroups(
           apply: (editor, color) =>
             editor.chain().focus().setHighlight({ color }).run(),
           clear: (editor) => editor.chain().focus().unsetHighlight().run(),
-          colors: editorHighlightPresets,
+          colors: highlightPresets,
           currentColor: (editor) =>
             editor.getAttributes('highlight').color as string | undefined,
         },

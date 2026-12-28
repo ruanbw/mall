@@ -29,7 +29,14 @@ import { requirePermission } from '../middleware/permission.js';
 const CACHE_IMMUTABLE = 'public, max-age=31536000, immutable';
 
 const presignSchema = z.object({
-  scene: z.enum(['attribute', 'brand', 'category', 'product', 'sku']),
+  scene: z.enum([
+    'attribute',
+    'brand',
+    'category',
+    'product',
+    'product_detail',
+    'sku',
+  ]),
   contentType: z.string().min(1).max(64),
   size: z.number().int().positive(),
 });

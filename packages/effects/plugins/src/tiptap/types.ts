@@ -14,6 +14,11 @@ declare module '@tiptap/core' {
 export interface ImageUploadOptions {
   /** 允许的文件类型，默认 'image/*' */
   accept?: string;
+  /**
+   * 是否允许通过「图片链接」插入外链图片，默认 true。
+   * 设为 false 时工具栏只提供上传入口，适合图片必须入库的业务场景。
+   */
+  allowRemoteUrl?: boolean;
   /** 最大文件大小(字节)，默认 5MB */
   maxSize?: number;
   /** 上传失败回调，未提供时使用 alert 弹窗提示 */
@@ -22,12 +27,23 @@ export interface ImageUploadOptions {
   upload: (
     file: File,
     onProgress?: (percent: number) => void,
-  ) => Promise<string>;
+  ) => Promise<ImageUploadResult | string>;
+}
+
+export interface ImageUploadResult {
+  /** 业务侧对象存储 key；返回值会写入图片节点的 data-key 属性 */
+  key?: string;
+  /** 图片可访问地址，写入图片节点的 src 属性 */
+  url: string;
 }
 
 export interface TipTapProps {
+  /** 文本颜色预设，默认使用后台主题色 */
+  colors?: string[];
   editable?: boolean;
   extensions?: Extensions;
+  /** 高亮颜色预设，默认使用后台主题色 */
+  highlightColors?: string[];
   imageUpload?: ImageUploadOptions;
   minHeight?: number | string;
   maxHeight?: number | string;

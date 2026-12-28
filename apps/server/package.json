@@ -38,11 +38,13 @@
     "meilisearch": "catalog:",
     "pg": "catalog:",
     "pinyin-pro": "catalog:",
+    "sanitize-html": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@types/ali-oss": "catalog:",
     "@types/pg": "catalog:",
+    "@types/sanitize-html": "catalog:",
     "drizzle-kit": "catalog:",
     "tsx": "catalog:"
   }

@@ -2,11 +2,13 @@ import process from 'node:process';
 
 import { closeDb, db } from '../db/client.js';
 import {
+  product,
   productBrand,
   productCategory,
   productImage,
   productSku,
 } from '../db/schema.js';
+import { extractDetailImageKeys } from '../lib/product/detail-html.js';
 import { readStorageConfig } from '../lib/storage/config.js';
 import {
   parseGcGraceHoursArgs,
@@ -16,16 +18,24 @@ import { getStorage } from '../lib/storage/index.js';
 import { isPublicObjectKey } from '../lib/storage/policy.js';
 
 async function collectReferencedKeys(): Promise<Set<string>> {
-  const [images, skuImages, brands, categories] = await Promise.all([
-    db.select({ key: productImage.objectKey }).from(productImage),
-    db.select({ key: productSku.imageKey }).from(productSku),
-    db.select({ key: productBrand.logoKey }).from(productBrand),
-    db.select({ key: productCategory.iconKey }).from(productCategory),
-  ]);
+  const [images, skuImages, brands, categories, detailRows] = await Promise.all(
+    [
+      db.select({ key: productImage.objectKey }).from(productImage),
+      db.select({ key: productSku.imageKey }).from(productSku),
+      db.select({ key: productBrand.logoKey }).from(productBrand),
+      db.select({ key: productCategory.iconKey }).from(productCategory),
+      db.select({ detailHtml: product.detailHtml }).from(product),
+    ],
+  );
   const referenced = new Set<string>();
   for (const row of [...images, ...skuImages, ...brands, ...categories]) {
     if (row.key) {
       referenced.add(row.key);
+    }
+  }
+  for (const row of detailRows) {
+    for (const key of extractDetailImageKeys(row.detailHtml)) {
+      referenced.add(key);
     }
   }
   return referenced;

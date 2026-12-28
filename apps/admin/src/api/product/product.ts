@@ -75,6 +75,8 @@ export namespace ProductApi {
   export interface ProductDetail extends ProductListItem {
     attributes: ProductAttributeItem[];
     description: string;
+    /** 商品详情富文本 HTML（图片地址已按当前存储配置回填） */
+    detailHtml: string;
     images: ProductImage[];
     skus: ProductSkuItem[];
     template: import('./category').ProductCategoryApi.EffectiveTemplateBinding[];
@@ -120,6 +122,8 @@ export namespace ProductApi {
     brandId: string;
     categoryId: string;
     description?: string;
+    /** 商品详情富文本 HTML；图片需带 data-key */
+    detailHtml?: string;
     images?: Array<{ objectKey: string; sort?: number }>;
     name: string;
     skus?: SkuInput[];

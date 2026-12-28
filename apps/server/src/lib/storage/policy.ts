@@ -33,6 +33,7 @@ export type UploadScene =
   | 'brand'
   | 'category'
   | 'product'
+  | 'product_detail'
   | 'sku';
 
 export interface UploadSceneRule {
@@ -47,6 +48,7 @@ export const UPLOAD_SCENES: Record<UploadScene, UploadSceneRule> = {
   brand: { maxSize: 2 * MB, prefix: 'public/brands' },
   category: { maxSize: 2 * MB, prefix: 'public/categories' },
   product: { maxSize: 10 * MB, prefix: 'public/products' },
+  product_detail: { maxSize: 10 * MB, prefix: 'public/product-details' },
   sku: { maxSize: 10 * MB, prefix: 'public/skus' },
 };
 

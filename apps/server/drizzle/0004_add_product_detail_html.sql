@@ -1,0 +1,1 @@
+ALTER TABLE "product" ADD COLUMN "detail_html" text DEFAULT '' NOT NULL;
