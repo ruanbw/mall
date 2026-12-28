@@ -14,6 +14,12 @@ export const ATTRIBUTE_VALUE_SOURCES = ['preset', 'free'] as const;
 
 export type AttributeValueSource = (typeof ATTRIBUTE_VALUE_SOURCES)[number];
 
+export const VALUE_ATTRIBUTE_INPUT_TYPES = [
+  'bool',
+  'enum',
+  'multi_enum',
+] as const;
+
 export const INT32_MAX = 2_147_483_647;
 export const INT32_MIN = -2_147_483_648;
 
@@ -82,6 +88,67 @@ export function attrRangeFieldNames(code: string): {
   min: string;
 } {
   return { min: `attr_${code}_min`, max: `attr_${code}_max` };
+}
+
+export function isValueAttributeInputType(inputType: string): boolean {
+  return (VALUE_ATTRIBUTE_INPUT_TYPES as readonly string[]).includes(inputType);
+}
+
+/** 属性在搜索文档中占用的字段名（text 属性不生成动态字段） */
+export function attrSearchFieldNames(
+  code: string,
+  inputType: string,
+): string[] {
+  if (isValueAttributeInputType(inputType)) {
+    return [attrFieldName(code)];
+  }
+  if (inputType === 'number') {
+    const rangeFields = attrRangeFieldNames(code);
+    return [rangeFields.min, rangeFields.max];
+  }
+  return [];
+}
+
+export interface AttributeFieldCandidate {
+  code: string;
+  inputType: string;
+}
+
+export interface AttributeFieldConflict {
+  field: string;
+  otherCode: string;
+}
+
+/**
+ * 检查属性在搜索文档中的字段名是否与已有属性冲突。
+ * 例如数值属性 capacity 使用 attr_capacity_min/attr_capacity_max，
+ * 而枚举属性 capacity_min 使用 attr_capacity_min，两者会互相覆盖。
+ */
+export function findAttributeSearchFieldConflict(
+  candidate: AttributeFieldCandidate,
+  existing: readonly AttributeFieldCandidate[],
+): AttributeFieldConflict | null {
+  const candidateFields = attrSearchFieldNames(
+    candidate.code,
+    candidate.inputType,
+  );
+  if (candidateFields.length === 0) {
+    return null;
+  }
+  for (const other of existing) {
+    if (other.code === candidate.code) {
+      continue;
+    }
+    const otherFields = new Set(
+      attrSearchFieldNames(other.code, other.inputType),
+    );
+    for (const field of candidateFields) {
+      if (otherFields.has(field)) {
+        return { field, otherCode: other.code };
+      }
+    }
+  }
+  return null;
 }
 
 /** 页面/索引中数值属性统一保留 4 位小数（与 numeric(18,4) 对齐） */

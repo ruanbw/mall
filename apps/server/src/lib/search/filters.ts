@@ -144,13 +144,12 @@ function resolveAttributeFilter(
     return null;
   }
 
-  // 先按完整 code 精确匹配（如属性 code 本身以 _min/_max 结尾），再解析区间后缀
+  // 值类型属性 code 优先按完整匹配（如属性 code 本身以 _min/_max 结尾）；
+  // number/text 属性没有 attr_<code> 筛选参数，继续尝试解析区间后缀，
+  // 避免 code 以 _min/_max 结尾的不可筛选属性遮挡数值属性的区间筛选。
   const exactType = attributeTypes.get(rest);
-  if (exactType !== undefined) {
-    if (VALUE_ATTRIBUTE_TYPES.has(exactType)) {
-      return { code: rest, inputType: exactType, kind: 'values' };
-    }
-    return null;
+  if (exactType !== undefined && VALUE_ATTRIBUTE_TYPES.has(exactType)) {
+    return { code: rest, inputType: exactType, kind: 'values' };
   }
 
   if (rest.endsWith(RANGE_MIN_SUFFIX)) {

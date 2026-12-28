@@ -1,7 +1,7 @@
 import type { AppDatabase } from '../../db/client.js';
 import type { AppEnv } from '../../types.js';
 
-import { and, asc, count, eq, ilike, inArray, ne, or } from 'drizzle-orm';
+import { and, asc, count, eq, ilike, inArray, ne, or, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
@@ -24,6 +24,7 @@ import {
   ATTRIBUTE_CODE_RE,
   ATTRIBUTE_INPUT_TYPES,
   ATTRIBUTE_VALUE_SOURCES,
+  findAttributeSearchFieldConflict,
   INT32_MAX,
   INT32_MIN,
 } from '../../lib/product/spec.js';
@@ -46,6 +47,13 @@ const ATTRIBUTE_CHANGE_REFERENCED =
 const ATTRIBUTE_DISABLE_REFERENCED =
   '属性仍被类目模板、商品或 SKU 引用，无法禁用';
 const VALUE_DISABLE_REFERENCED = '属性值已被商品或 SKU 使用，无法禁用';
+
+/**
+ * 属性字典定义写操作（新建/修改输入类型）的全局串行化锁，
+ * 防止并发创建出搜索字段互相覆盖的属性组合（如 number capacity 与 enum capacity_min）。
+ */
+const ATTRIBUTE_FIELD_LOCK_NAMESPACE = 742_003;
+const ATTRIBUTE_FIELD_LOCK_ID = 1;
 
 type DbExecutor =
   | AppDatabase
@@ -181,6 +189,31 @@ interface AttributeReferenceSummary {
   attributeRel: boolean;
   skuSpec: boolean;
   template: boolean;
+}
+
+async function lockAttributeFieldNames(tx: DbExecutor): Promise<void> {
+  await tx.execute(
+    sql`SELECT pg_advisory_xact_lock(${ATTRIBUTE_FIELD_LOCK_NAMESPACE}, ${ATTRIBUTE_FIELD_LOCK_ID})`,
+  );
+}
+
+async function assertNoAttributeFieldConflict(
+  tx: DbExecutor,
+  candidate: { code: string; inputType: string },
+): Promise<void> {
+  const attributes = await tx
+    .select({
+      code: productAttribute.code,
+      inputType: productAttribute.inputType,
+    })
+    .from(productAttribute);
+  const conflict = findAttributeSearchFieldConflict(candidate, attributes);
+  if (conflict) {
+    throw new HttpFail(
+      409,
+      `属性「${candidate.code}」与属性「${conflict.otherCode}」的搜索筛选字段冲突，请调整属性编码或输入类型`,
+    );
+  }
 }
 
 async function loadAttributeReferences(
@@ -468,6 +501,8 @@ attributeRoutes.post(
 
     try {
       const createdId = await c.var.db.transaction(async (tx) => {
+        await lockAttributeFieldNames(tx);
+        await assertNoAttributeFieldConflict(tx, { code, inputType });
         const [attribute] = await tx
           .insert(productAttribute)
           .values({ code, name, inputType, unit, valueSource, status })
@@ -491,6 +526,9 @@ attributeRoutes.post(
       }
       return ok(c, detail);
     } catch (error) {
+      if (error instanceof HttpFail) {
+        return fail(c, error.status, error.message);
+      }
       if (isUniqueViolation(error)) {
         return fail(c, 409, DUPLICATE_CODE);
       }
@@ -525,10 +563,12 @@ attributeRoutes.put(
 
     try {
       await c.var.db.transaction(async (tx) => {
+        await lockAttributeFieldNames(tx);
         // 锁定属性行，串行化禁用/改类型与模板绑定、预设值、商品值的并发写入
         const [existing] = await tx
           .select({
             id: productAttribute.id,
+            code: productAttribute.code,
             inputType: productAttribute.inputType,
             status: productAttribute.status,
             valueSource: productAttribute.valueSource,
@@ -556,6 +596,12 @@ attributeRoutes.put(
           if ((valueCountRow?.value ?? 0) > 0) {
             throw new HttpFail(400, '已有预设值，不能修改输入类型或值来源');
           }
+        }
+        if (changesInputType) {
+          await assertNoAttributeFieldConflict(tx, {
+            code: existing.code,
+            inputType: inputType ?? existing.inputType,
+          });
         }
 
         // 仅在从启用变为禁用时检查引用；创建即 status=0 或重复提交 0 不在此拦截

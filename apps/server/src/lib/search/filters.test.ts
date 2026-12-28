@@ -195,6 +195,32 @@ describe('parseSearchQuery', () => {
     );
     expect(value.extraFilters).toEqual({ capacity_min: ['low'] });
   });
+
+  it('parses numeric range filters when suffix-like codes are not filterable values', () => {
+    const value = parseValue(
+      [
+        ['attr_capacity_min', '128'],
+        ['attr_capacity_min_max', '512'],
+      ],
+      [
+        { code: 'capacity', inputType: 'number' },
+        { code: 'capacity_min', inputType: 'number' },
+      ],
+    );
+    expect(value.extraFilters).toEqual({
+      capacity: ['min:128'],
+      capacity_min: ['max:512'],
+    });
+
+    const withTextSuffix = parseValue(
+      [['attr_capacity_min', '64']],
+      [
+        { code: 'capacity', inputType: 'number' },
+        { code: 'capacity_min', inputType: 'text' },
+      ],
+    );
+    expect(withTextSuffix.extraFilters).toEqual({ capacity: ['min:64'] });
+  });
 });
 
 describe('buildMeiliSearchParams', () => {

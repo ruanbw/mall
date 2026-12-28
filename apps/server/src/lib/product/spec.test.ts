@@ -4,8 +4,10 @@ import {
   attrFieldName,
   ATTRIBUTE_CODE_RE,
   attrRangeFieldNames,
+  attrSearchFieldNames,
   buildSpecKey,
   buildSpecKeyFromSnapshot,
+  findAttributeSearchFieldConflict,
   isAttributeInputType,
   isAttributeValueSource,
   MAX_NUMERIC_VALUE,
@@ -54,7 +56,52 @@ describe('spec key', () => {
       min: 'attr_capacity_gb_min',
       max: 'attr_capacity_gb_max',
     });
+    expect(attrSearchFieldNames('color', 'enum')).toEqual(['attr_color']);
+    expect(attrSearchFieldNames('capacity', 'number')).toEqual([
+      'attr_capacity_min',
+      'attr_capacity_max',
+    ]);
+    expect(attrSearchFieldNames('note', 'text')).toEqual([]);
     expect(normalizeNumericValue(1.234567)).toBe(1.2346);
+  });
+
+  it('detects conflicting search fields between attributes', () => {
+    const existing = [
+      { code: 'capacity', inputType: 'number' },
+      { code: 'capacity_min', inputType: 'enum' },
+      { code: 'capacity_min_min', inputType: 'number' },
+    ];
+    expect(
+      findAttributeSearchFieldConflict(
+        { code: 'capacity_min', inputType: 'enum' },
+        [{ code: 'capacity', inputType: 'number' }],
+      ),
+    ).toEqual({ field: 'attr_capacity_min', otherCode: 'capacity' });
+    expect(
+      findAttributeSearchFieldConflict(
+        { code: 'capacity', inputType: 'number' },
+        [{ code: 'capacity_min', inputType: 'enum' }],
+      ),
+    ).toEqual({ field: 'attr_capacity_min', otherCode: 'capacity_min' });
+    // 数值属性之间字段名不同（attr_capacity_min vs attr_capacity_min_min），不冲突。
+    expect(
+      findAttributeSearchFieldConflict(
+        { code: 'capacity_min', inputType: 'number' },
+        [{ code: 'capacity', inputType: 'number' }],
+      ),
+    ).toBeNull();
+    expect(
+      findAttributeSearchFieldConflict(
+        { code: 'capacity_min', inputType: 'enum' },
+        [{ code: 'capacity_min', inputType: 'enum' }],
+      ),
+    ).toBeNull();
+    expect(
+      findAttributeSearchFieldConflict(
+        { code: 'note', inputType: 'text' },
+        existing,
+      ),
+    ).toBeNull();
   });
 
   it('parses and bounds numeric inputs for numeric(18,4)', () => {
