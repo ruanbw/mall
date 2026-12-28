@@ -503,6 +503,21 @@ describe('attribute preset values', () => {
       error: '数值属性预设值必须填写数字值',
     });
     expect(
+      normalizeAttributePresetValues('bool', [
+        { valueText: 'true' },
+        { valueText: 'false', sort: 1 },
+      ]),
+    ).toEqual({
+      ok: true,
+      values: [
+        { valueText: 'true', numericValue: null, sort: 0 },
+        { valueText: 'false', numericValue: null, sort: 1 },
+      ],
+    });
+    expect(
+      normalizeAttributePresetValues('bool', [{ valueText: '是' }]),
+    ).toEqual({ ok: false, error: '布尔属性预设值只能为 true 或 false' });
+    expect(
       normalizeAttributePresetValues('text', [
         { valueText: 'A' },
         { valueText: 'A' },
@@ -665,6 +680,30 @@ describe('attribute preset values', () => {
         { sort: 1.5 },
       ),
     ).toEqual({ ok: false, error: '排序值必须为整数' });
+    expect(
+      planAttributePresetValueUpdate(
+        'bool',
+        { numericValue: null, valueText: 'true' },
+        { valueText: 'false' },
+      ),
+    ).toEqual({
+      ok: true,
+      updates: { valueText: 'false', numericValue: null },
+    });
+    expect(
+      planAttributePresetValueUpdate(
+        'bool',
+        { numericValue: null, valueText: 'true' },
+        { valueText: '是' },
+      ),
+    ).toEqual({ ok: false, error: '布尔属性预设值只能为 true 或 false' });
+    expect(
+      planAttributePresetValueUpdate(
+        'bool',
+        { numericValue: null, valueText: '是' },
+        { sort: 2 },
+      ),
+    ).toEqual({ ok: false, error: '布尔属性预设值只能为 true 或 false' });
   });
 });
 

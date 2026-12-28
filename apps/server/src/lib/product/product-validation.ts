@@ -1,3 +1,4 @@
+import { isBoolPresetValueText } from './master-data.js';
 import {
   buildSpecKey,
   INT32_MAX,
@@ -219,11 +220,7 @@ function normalizeSpuAttribute(
       return errorResult(`${name}的预设值不存在或已停用`);
     }
     const valueText = preset.valueText;
-    if (
-      meta.inputType === 'bool' &&
-      valueText !== 'true' &&
-      valueText !== 'false'
-    ) {
+    if (meta.inputType === 'bool' && !isBoolPresetValueText(valueText)) {
       return errorResult(`${name}的值必须为 true 或 false`);
     }
     let numericValue: null | string = null;
@@ -270,11 +267,7 @@ function normalizeSpuAttribute(
       return errorResult(`${name}必须为数字`);
     }
     numericValue = String(parsed);
-  } else if (
-    meta.inputType === 'bool' &&
-    valueText !== 'true' &&
-    valueText !== 'false'
-  ) {
+  } else if (meta.inputType === 'bool' && !isBoolPresetValueText(valueText)) {
     return errorResult(`${name}的值必须为 true 或 false`);
   }
   return successResult({

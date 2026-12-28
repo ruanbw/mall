@@ -370,6 +370,12 @@ export function parseAttributeNumericInput(
   return parseNormalizedNumericInput(value);
 }
 
+export const BOOL_PRESET_VALUE_ERROR = '布尔属性预设值只能为 true 或 false';
+
+export function isBoolPresetValueText(valueText: string): boolean {
+  return valueText === 'true' || valueText === 'false';
+}
+
 export interface AttributePresetValueExisting {
   numericValue: null | string;
   valueText: string;
@@ -421,6 +427,12 @@ export function planAttributePresetValueUpdate(
   if (patch.status !== undefined) {
     updates.status = patch.status;
   }
+  if (
+    inputType === 'bool' &&
+    !isBoolPresetValueText(patch.valueText ?? existing.valueText)
+  ) {
+    return { ok: false, error: BOOL_PRESET_VALUE_ERROR };
+  }
   if (inputType === 'number') {
     if (patch.numericValue !== undefined) {
       const parsed = parseAttributeNumericInput(patch.numericValue);
@@ -462,6 +474,9 @@ export function normalizeAttributePresetValues(
     }
     if (sort < INT32_MIN || sort > INT32_MAX) {
       return { ok: false, error: '排序值超出范围' };
+    }
+    if (inputType === 'bool' && !isBoolPresetValueText(value.valueText)) {
+      return { ok: false, error: BOOL_PRESET_VALUE_ERROR };
     }
     let numericValue: null | string = null;
     if (inputType === 'number') {

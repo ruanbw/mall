@@ -13,6 +13,8 @@ import {
   productSkuSpecValue,
 } from '../../db/schema.js';
 import {
+  BOOL_PRESET_VALUE_ERROR,
+  isBoolPresetValueText,
   isForeignKeyViolation,
   isUniqueViolation,
   likeContainsPattern,
@@ -755,6 +757,12 @@ attributeRoutes.post(
         }
         if (attribute.valueSource !== 'preset') {
           throw new HttpFail(400, '只有预设值来源的属性可以新增属性值');
+        }
+        if (
+          attribute.inputType === 'bool' &&
+          !isBoolPresetValueText(valueText)
+        ) {
+          throw new HttpFail(400, BOOL_PRESET_VALUE_ERROR);
         }
 
         const [duplicate] = await tx
