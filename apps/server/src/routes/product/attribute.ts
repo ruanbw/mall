@@ -284,6 +284,7 @@ attributeRoutes.get(
               valueText: productAttributeValue.valueText,
               numericValue: productAttributeValue.numericValue,
               sort: productAttributeValue.sort,
+              status: productAttributeValue.status,
             })
             .from(productAttributeValue)
             .where(
@@ -299,19 +300,23 @@ attributeRoutes.get(
     const valuesByAttribute = new Map<
       string,
       Array<{
+        attributeId: string;
         id: string;
         numericValue: null | string;
         sort: number;
+        status: number;
         valueText: string;
       }>
     >();
     for (const value of values) {
       const list = valuesByAttribute.get(value.attributeId) ?? [];
       list.push({
+        attributeId: value.attributeId,
         id: value.id,
         valueText: value.valueText,
         numericValue: value.numericValue,
         sort: value.sort,
+        status: value.status,
       });
       valuesByAttribute.set(value.attributeId, list);
     }
