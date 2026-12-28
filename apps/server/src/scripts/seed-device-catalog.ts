@@ -14,6 +14,10 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 import {
+  DEVICE_CATALOG_USAGE,
+  parseDeviceSeedMode,
+} from './device-catalog/cli.js';
+import {
   assertCatalogValid,
   ATTRIBUTE_DEFS,
   BRAND_DEFS,
@@ -25,8 +29,6 @@ import {
   generateCatalog,
   getAttributeDef,
 } from './device-catalog/generator.js';
-
-type Mode = 'export' | 'import' | 'validate';
 
 interface ExportAttribute {
   code: string;
@@ -300,23 +302,6 @@ class SeedApiClient {
     }
     return payload.data as T;
   }
-}
-
-function parseMode(args: readonly string[]): Mode {
-  const flags = args.filter((arg) => arg !== '--');
-  if (flags.includes('--export-only')) {
-    return 'export';
-  }
-  if (flags.includes('--dry-run')) {
-    return 'validate';
-  }
-  const unknown = flags.filter((arg) => arg !== '--help' && arg !== '-h');
-  if (unknown.length > 0) {
-    throw new Error(
-      `未知参数：${unknown.join(' ')}（支持 --export-only、--dry-run）`,
-    );
-  }
-  return 'import';
 }
 
 function escapeCsv(value: number | string | undefined): string {
@@ -1172,7 +1157,11 @@ async function importCatalog(
 }
 
 async function main(): Promise<void> {
-  const mode = parseMode(process.argv.slice(2));
+  const mode = parseDeviceSeedMode(process.argv.slice(2));
+  if (mode === 'help') {
+    console.log(DEVICE_CATALOG_USAGE);
+    return;
+  }
   const dataset = generateCatalog();
   assertCatalogValid(dataset);
   const { summary } = dataset;
