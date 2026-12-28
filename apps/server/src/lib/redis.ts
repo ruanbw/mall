@@ -19,10 +19,29 @@ redis.on('error', (error) => {
   console.error('[redis]', error);
 });
 
-export async function closeRedis(): Promise<void> {
-  if (redis.status === 'wait' || redis.status === 'end') {
-    redis.disconnect();
+export interface ClosableRedis {
+  disconnect(): void;
+  quit(): Promise<unknown>;
+  status: string;
+}
+
+/**
+ * 关闭 Redis 客户端：未连接或已结束时直接断开；其余状态优先 QUIT。
+ * 断线重连期间若有待发命令，QUIT 会随命令队列一起失败并保持 reconnecting 状态，
+ * 必须再主动 disconnect 清理重连定时器，否则进程无法退出。
+ */
+export async function closeRedisClient(client: ClosableRedis): Promise<void> {
+  if (client.status === 'wait' || client.status === 'end') {
+    client.disconnect();
     return;
   }
-  await redis.quit();
+  try {
+    await client.quit();
+  } catch {
+    client.disconnect();
+  }
+}
+
+export async function closeRedis(): Promise<void> {
+  await closeRedisClient(redis);
 }
