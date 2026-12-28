@@ -302,4 +302,38 @@ describe('ensureCategories', () => {
     );
     expect(calls.some((call) => call.method === 'POST')).toBe(false);
   });
+
+  it('rejects an existing same-name category whose slug differs', async () => {
+    const { api, calls } = createFakeApi(({ method, path }) => {
+      if (method === 'GET' && path === '/product/categories/tree') {
+        return [
+          {
+            children: [
+              {
+                children: [],
+                id: 'phone-id',
+                isLeaf: true,
+                name: '手机',
+                parentId: 'digital-id',
+                slug: 'legacy-phones',
+                status: 1,
+              },
+            ],
+            id: 'digital-id',
+            isLeaf: false,
+            name: '数码',
+            parentId: null,
+            slug: 'digital',
+            status: 1,
+          },
+        ];
+      }
+      throw new Error(`unexpected request ${method} ${path}`);
+    });
+
+    await expect(ensureCategories(api)).rejects.toThrow(
+      '分类名称 手机 已存在但 slug 不同（legacy-phones），请先核对已有分类',
+    );
+    expect(calls.some((call) => call.method === 'POST')).toBe(false);
+  });
 });

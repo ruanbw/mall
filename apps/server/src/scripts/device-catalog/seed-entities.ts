@@ -332,6 +332,11 @@ export async function ensureCategories(
       if (existing.status !== 1) {
         throw new Error(`分类「${category.name}」已禁用，请先启用后再导入`);
       }
+      if (existing.slug !== category.slug) {
+        throw new Error(
+          `分类名称 ${category.name} 已存在但 slug 不同（${existing.slug}），请先核对已有分类`,
+        );
+      }
       categoryIds.set(category.key, existing.id);
       continue;
     }
