@@ -624,6 +624,37 @@ describe('client register IP limiting', () => {
     expect(response.status).toBe(400);
     expect(mocks.consumeAuthIpRateLimit).not.toHaveBeenCalled();
   });
+
+  it('returns 409 when concurrent register hits a wrapped unique violation', async () => {
+    const db = {
+      insert: () => ({
+        values: () => ({
+          returning: async () => {
+            const error = new Error('Failed query');
+            (error as Error & { cause?: unknown }).cause = {
+              code: '23505',
+              constraint: 'client_user_username_unique',
+            };
+            throw error;
+          },
+        }),
+      }),
+      select: () => resultDb([], []).select(),
+    };
+    const app = createApp(db);
+
+    const response = await postJson(
+      app,
+      '/api/client/auth/register',
+      validBody,
+    );
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({
+      code: 409,
+      message: '用户名已被注册',
+    });
+  });
 });
 
 describe('client login hardening', () => {

@@ -12,6 +12,7 @@ import {
 } from '../lib/cookies.js';
 import { signAccessToken } from '../lib/jwt.js';
 import { hashPassword, verifyPassword } from '../lib/password.js';
+import { isUniqueViolation } from '../lib/pg-error.js';
 import { readJsonObject, readString } from '../lib/request.js';
 import { fail, ok } from '../lib/response.js';
 import {
@@ -95,8 +96,8 @@ clientAuthRoutes.post('/register', async (c) => {
     }
     return ok(c, created);
   } catch (error) {
-    // 并发注册同一用户名时依赖唯一约束兜底
-    if ((error as { code?: string }).code === '23505') {
+    // 并发注册同一用户名时依赖唯一约束兜底；Drizzle 会把 PG 错误包在 cause 中
+    if (isUniqueViolation(error)) {
       return fail(c, 409, '用户名已被注册');
     }
     throw error;
