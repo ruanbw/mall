@@ -134,7 +134,7 @@
 ### outbox 同步与重试
 
 - 所有商品写操作（创建、更新、状态变更、删除、分类移动影响子树商品）在事务内 `enqueueProductSearchEvent(tx, productId)` 写入/聚合 outbox；品牌/分类的名称或 slug 变更、属性结构变更、预设值更新在各自事务内调用 `enqueueProductsByBrand` / `enqueueProductsByCategory` / `enqueueProductsByAttribute` fan-out helper。冲突更新始终将 `op` 设为 `upsert`。
-- worker（`worker:search`，默认每 `SEARCH_WORKER_INTERVAL_MS=1000` 毫秒 tick，`SEARCH_OUTBOX_BATCH_SIZE=100`）通过 PostgreSQL 会话级 advisory lock 单飞领取 outbox（`FOR UPDATE SKIP LOCKED`）；处理超过 5 分钟的 processing 记录回收为 `status=3`（待重试，立即重排），不会改回 `pending` 从而与同商品新的 pending 行撞部分唯一索引。
+- worker（`worker:search`，默认每 `SEARCH_WORKER_INTERVAL_MS=1000` 毫秒 tick，`SEARCH_OUTBOX_BATCH_SIZE=100`）通过 PostgreSQL 会话级 advisory lock 单飞领取 outbox（`FOR UPDATE SKIP LOCKED`）；处理超过 5 分钟的 processing 记录回收为 `status=3` 并按失败计入 `retry_count`、按 `2^retryCount` 秒指数退避（达到 `maxRetries` 后标记 `status=4` dead），不会改回 `pending` 从而与同商品新的 pending 行撞部分唯一索引。
 - 处理时重建该商品的搜索文档并写入/删除 Meilisearch 文档；失败按 `2^retryCount` 秒指数退避（上限 300s），`maxRetries = 10` 后标记 dead（status=4），错误记录在 `last_error`。
 
 ### 全量重建（reindex）

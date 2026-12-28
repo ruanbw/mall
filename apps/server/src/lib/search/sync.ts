@@ -329,14 +329,24 @@ export async function processOutboxBatch(
       return 0;
     }
 
-    // 回收处理超时的 processing 行。必须改为 status=3（待重试）而不是 0（pending）：
+    // 回收处理超时的 processing 行。必须改为 status=3/4 而不是 0（pending）：
     // search_outbox_pending_uq 只允许每个商品一条 status=0 行，若 API 在处理期间
     // 已插入新的 pending 行，直接改回 0 会触发 23505 唯一索引冲突。
+    // 超时同样算一次失败尝试，按指数退避重试，达到 maxRetries 后进入 dead，
+    // 避免毒事件反复挂死 worker 却永远不计入重试上限。
+    const timeoutMessage = `processing timed out after ${deps.config.lockTimeoutMinutes} minutes`;
     await pgClient.query(
       `UPDATE search_outbox
-       SET status = 3, locked_at = NULL, next_retry_at = now()
+       SET status = CASE WHEN retry_count + 1 >= $2 THEN 4 ELSE 3 END,
+           retry_count = retry_count + 1,
+           locked_at = NULL,
+           last_error = $3,
+           next_retry_at = now() + (
+             LEAST(POWER(2, retry_count + 1), 300)::double precision
+             * interval '1 second'
+           )
        WHERE status = 1 AND locked_at < now() - ($1 * interval '1 minute')`,
-      [deps.config.lockTimeoutMinutes],
+      [deps.config.lockTimeoutMinutes, deps.config.maxRetries, timeoutMessage],
     );
 
     const claimResult = await pgClient.query<OutboxClaimRow>(

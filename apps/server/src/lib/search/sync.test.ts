@@ -89,7 +89,7 @@ function reindexDeps(pool: Pool, overrides: Record<string, unknown> = {}) {
 }
 
 describe('processOutboxBatch reclaim', () => {
-  it('requeues timed-out processing rows as status=3 (never pending status=0)', async () => {
+  it('counts timed-out processing rows as a failed attempt with backoff and dead status', async () => {
     const fake = createFakePool((text) => {
       if (text.includes('pg_try_advisory_lock')) {
         return { rows: [{ locked: true }] };
@@ -107,11 +107,23 @@ describe('processOutboxBatch reclaim', () => {
     expect(lock?.text).toContain('pg_try_advisory_lock');
     expect(lock?.params).toEqual([SEARCH_LOCK_NAMESPACE, OUTBOX_LOCK_ID]);
 
-    expect(reclaim?.text).toMatch(/SET status = 3, locked_at = NULL/);
-    expect(reclaim?.text).toContain('next_retry_at = now()');
-    expect(reclaim?.text).toContain('WHERE status = 1');
-    expect(reclaim?.text).not.toMatch(/SET status = 0/);
-    expect(reclaim?.params).toEqual([CONFIG.lockTimeoutMinutes]);
+    const reclaimSql = reclaim?.text.replace(/\s+/g, ' ') ?? '';
+    expect(reclaimSql).toContain(
+      'SET status = CASE WHEN retry_count + 1 >= $2 THEN 4 ELSE 3 END',
+    );
+    expect(reclaimSql).toContain('retry_count = retry_count + 1');
+    expect(reclaimSql).toContain('locked_at = NULL');
+    expect(reclaimSql).toContain('last_error = $3');
+    expect(reclaimSql).toContain('next_retry_at = now() +');
+    expect(reclaimSql).toMatch(/LEAST\(POWER\(2, retry_count \+ 1\), 300\)/);
+    expect(reclaimSql).toContain("interval '1 second'");
+    expect(reclaimSql).toContain('WHERE status = 1');
+    expect(reclaimSql).not.toMatch(/SET status = 0/);
+    expect(reclaim?.params).toEqual([
+      CONFIG.lockTimeoutMinutes,
+      CONFIG.maxRetries,
+      `processing timed out after ${CONFIG.lockTimeoutMinutes} minutes`,
+    ]);
 
     expect(claim?.text).toContain('status IN (0, 3)');
     expect(unlock?.text).toContain('pg_advisory_unlock');
