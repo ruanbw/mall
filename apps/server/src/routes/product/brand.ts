@@ -459,33 +459,41 @@ brandRoutes.delete(
     }
     const id = idParsed.data;
 
-    const [existing] = await c.var.db
-      .select({ id: productBrand.id })
-      .from(productBrand)
-      .where(eq(productBrand.id, id))
-      .limit(1);
-    if (!existing) {
-      return fail(c, 404, NOT_FOUND);
-    }
-
-    const [productRef] = await c.var.db
-      .select({ id: product.id })
-      .from(product)
-      .where(eq(product.brandId, id))
-      .limit(1);
-    if (productRef) {
-      return fail(c, 409, '品牌仍被商品引用，无法删除');
-    }
-
     try {
-      await c.var.db.delete(productBrand).where(eq(productBrand.id, id));
+      const result = await c.var.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select({ id: productBrand.id })
+          .from(productBrand)
+          .where(eq(productBrand.id, id))
+          // 锁定品牌行，与商品写入时品牌行的 FOR SHARE 互斥
+          .for('update');
+        if (!existing) {
+          return 'not-found' as const;
+        }
+        const [productRef] = await tx
+          .select({ id: product.id })
+          .from(product)
+          .where(eq(product.brandId, id))
+          .limit(1);
+        if (productRef) {
+          return 'referenced' as const;
+        }
+        await tx.delete(productBrand).where(eq(productBrand.id, id));
+        return 'deleted' as const;
+      });
+      if (result === 'not-found') {
+        return fail(c, 404, NOT_FOUND);
+      }
+      if (result === 'referenced') {
+        return fail(c, 409, '品牌仍被商品引用，无法删除');
+      }
+      return ok(c, { id });
     } catch (error) {
       if (isForeignKeyViolation(error)) {
         return fail(c, 409, '品牌仍被商品引用，无法删除');
       }
       throw error;
     }
-    return ok(c, { id });
   },
 );
 

@@ -312,6 +312,9 @@ function mapRouteError(c: Context, error: unknown): null | Response {
     }
     return fail(c, 409, '数据冲突，请重试');
   }
+  if (pgError?.code === '23503') {
+    return fail(c, 400, '关联的品牌、分类或属性值不存在');
+  }
   return null;
 }
 
@@ -643,7 +646,8 @@ async function validateBrandAndCategoryRefs(
     .select({ id: productBrand.id })
     .from(productBrand)
     .where(eq(productBrand.id, input.brandId))
-    .limit(1);
+    // 共享锁阻止并发的品牌删除在商品写入前提交（与品牌删除的 FOR UPDATE 配合）
+    .for('share');
   if (!brand) {
     throw new HttpFail(400, '品牌不存在');
   }
@@ -685,7 +689,9 @@ async function loadPresetValues(
       valueText: productAttributeValue.valueText,
     })
     .from(productAttributeValue)
-    .where(inArray(productAttributeValue.id, lookupIds));
+    .where(inArray(productAttributeValue.id, lookupIds))
+    // 共享锁阻止预设值在商品写入事务提交前被并发删除/禁用
+    .for('share');
   for (const row of rows) {
     presetValues.set(row.id, row);
   }
