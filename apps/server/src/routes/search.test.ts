@@ -65,7 +65,7 @@ describe('gET /api/search/products', () => {
       estimatedTotalHits: 1,
       processingTimeMs: 2,
       facetDistribution: {
-        brand_ids: { b1: 1 },
+        brand_id: { b1: 1 },
         category_ids: { c1: 1 },
         attr_color: { 红色: 1 },
       },

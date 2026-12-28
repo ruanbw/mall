@@ -16,15 +16,14 @@ const SEARCHABLE_ATTRIBUTES = [
   'name',
   'subtitle',
   'spu_code',
-  'brand_names',
+  'brand_name',
   'category_names',
   'attr_text',
 ];
 
 const BASE_FILTERABLE_ATTRIBUTES = [
-  'default_brand_id',
-  'brand_ids',
-  'default_category_id',
+  'brand_id',
+  'category_id',
   'category_ids',
   'min_price',
   'max_price',

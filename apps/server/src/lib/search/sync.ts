@@ -19,9 +19,7 @@ import {
   productAttributeValue,
   productAttributeValueRel,
   productBrand,
-  productBrandRel,
   productCategory,
-  productCategoryRel,
   productImage,
   productSku,
   productSkuSpecValue,
@@ -119,7 +117,7 @@ export async function loadSpuDocInput(
     specKey: row.specKey,
   }));
 
-  const [defaultBrandRow] = await db
+  const [brandRow] = await db
     .select({
       id: productBrand.id,
       name: productBrand.name,
@@ -128,23 +126,13 @@ export async function loadSpuDocInput(
     .from(productBrand)
     .where(eq(productBrand.id, productRow.brandId))
     .limit(1);
-  const extraBrandRows = await db
-    .select({
-      id: productBrand.id,
-      name: productBrand.name,
-      slug: productBrand.slug,
-    })
-    .from(productBrandRel)
-    .innerJoin(productBrand, eq(productBrand.id, productBrandRel.brandId))
-    .where(eq(productBrandRel.productId, productId))
-    .orderBy(asc(productBrand.sort), asc(productBrand.id));
-  const defaultBrand = defaultBrandRow ?? {
+  const brand = brandRow ?? {
     id: productRow.brandId,
     name: '',
     slug: '',
   };
 
-  const [defaultCategoryRow] = await db
+  const [categoryRow] = await db
     .select({
       id: productCategory.id,
       name: productCategory.name,
@@ -154,39 +142,17 @@ export async function loadSpuDocInput(
     .from(productCategory)
     .where(eq(productCategory.id, productRow.categoryId))
     .limit(1);
-  const extraCategoryRows = await db
-    .select({
-      id: productCategory.id,
-      name: productCategory.name,
-      slug: productCategory.slug,
-      ancestorIds: productCategory.ancestorIds,
-    })
-    .from(productCategoryRel)
-    .innerJoin(
-      productCategory,
-      eq(productCategory.id, productCategoryRel.categoryId),
-    )
-    .where(eq(productCategoryRel.productId, productId))
-    .orderBy(asc(productCategory.sort), asc(productCategory.id));
-  const defaultCategory: SpuDocCategory = defaultCategoryRow ?? {
+  const category: SpuDocCategory = categoryRow ?? {
     id: productRow.categoryId,
     name: '',
     slug: '',
     ancestorIds: [],
   };
-  const extraCategories: SpuDocCategory[] = extraCategoryRows.map((row) => ({
-    id: row.id,
-    name: row.name,
-    slug: row.slug,
-    ancestorIds: row.ancestorIds,
-  }));
 
   const categoryIds = new Set<string>();
-  for (const category of [defaultCategory, ...extraCategories]) {
-    categoryIds.add(category.id);
-    for (const ancestorId of category.ancestorIds) {
-      categoryIds.add(ancestorId);
-    }
+  categoryIds.add(category.id);
+  for (const ancestorId of category.ancestorIds) {
+    categoryIds.add(ancestorId);
   }
   const categoryNameById: Record<string, string> = {};
   const categorySlugById: Record<string, string> = {};
@@ -204,13 +170,11 @@ export async function loadSpuDocInput(
       categorySlugById[row.id] = row.slug;
     }
   }
-  for (const category of [defaultCategory, ...extraCategories]) {
-    if (categoryNameById[category.id] === undefined) {
-      categoryNameById[category.id] = category.name;
-    }
-    if (categorySlugById[category.id] === undefined) {
-      categorySlugById[category.id] = category.slug;
-    }
+  if (categoryNameById[category.id] === undefined) {
+    categoryNameById[category.id] = category.name;
+  }
+  if (categorySlugById[category.id] === undefined) {
+    categorySlugById[category.id] = category.slug;
   }
 
   const [mainImageRow] = await db
@@ -310,10 +274,8 @@ export async function loadSpuDocInput(
       createdAt: productRow.createdAt,
       updatedAt: productRow.updatedAt,
     },
-    defaultBrand,
-    extraBrands: extraBrandRows,
-    defaultCategory,
-    extraCategories,
+    brand,
+    category,
     categoryNameById,
     categorySlugById,
     attributeValues: [...spuAttributeValues, ...skuAttributeValues],

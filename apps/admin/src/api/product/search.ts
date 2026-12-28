@@ -3,15 +3,16 @@ import { requestClient } from '#/api/request';
 
 export namespace ProductSearchApi {
   export interface SearchHit {
-    brand_ids: string[];
-    brand_names: string[];
+    brand_id: string;
+    brand_name: string;
+    brand_slug: string;
+    category_id: string;
+    category_name: string;
+    category_slug: string;
     category_ids: string[];
     category_names: string[];
+    category_slugs: string[];
     created_at: number;
-    default_brand_id: string;
-    default_brand_name: string;
-    default_category_id: string;
-    default_category_name: string;
     description?: string;
     id: string;
     main_image_key: string;

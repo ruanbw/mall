@@ -5,7 +5,7 @@ import { and, asc, count, desc, eq, ilike, ne, or } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
-import { product, productBrand, productBrandRel } from '../../db/schema.js';
+import { product, productBrand } from '../../db/schema.js';
 import {
   getPgErrorConstraint,
   isForeignKeyViolation,
@@ -467,19 +467,12 @@ brandRoutes.delete(
       return fail(c, 404, NOT_FOUND);
     }
 
-    const [[productRef], [relRef]] = await Promise.all([
-      c.var.db
-        .select({ id: product.id })
-        .from(product)
-        .where(eq(product.brandId, id))
-        .limit(1),
-      c.var.db
-        .select({ productId: productBrandRel.productId })
-        .from(productBrandRel)
-        .where(eq(productBrandRel.brandId, id))
-        .limit(1),
-    ]);
-    if (productRef || relRef) {
+    const [productRef] = await c.var.db
+      .select({ id: product.id })
+      .from(product)
+      .where(eq(product.brandId, id))
+      .limit(1);
+    if (productRef) {
       return fail(c, 409, '品牌仍被商品引用，无法删除');
     }
 

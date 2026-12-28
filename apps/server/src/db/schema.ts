@@ -219,8 +219,8 @@ export const productCategoryAttribute = pgTable(
 
 /**
  * 商品 SPU。
- * brand_id / category_id 为默认（主）品牌与默认（主）类目（叶子），SKU 继承不单独存；
- * 附加品牌/分类见 product_brand_rel / product_category_rel。
+ * brand_id 为所属品牌（单选），category_id 为所属叶子类目（单选，决定属性模板），
+ * SKU 继承不单独存。
  * status: 0 草稿 / 1 在售 / 2 下架；version 乐观锁。
  */
 export const product = pgTable(
@@ -248,40 +248,6 @@ export const product = pgTable(
     index('product_brand_id_idx').on(table.brandId),
     index('product_category_id_idx').on(table.categoryId),
     index('product_status_idx').on(table.status),
-  ],
-);
-
-/** 商品附加品牌 */
-export const productBrandRel = pgTable(
-  'product_brand_rel',
-  {
-    productId: uuid('product_id')
-      .notNull()
-      .references(() => product.id, { onDelete: 'cascade' }),
-    brandId: uuid('brand_id')
-      .notNull()
-      .references(() => productBrand.id, { onDelete: 'restrict' }),
-  },
-  (table) => [
-    primaryKey({ columns: [table.productId, table.brandId] }),
-    index('product_brand_rel_brand_id_idx').on(table.brandId),
-  ],
-);
-
-/** 商品附加分类（展示/搜索用，不决定属性模板） */
-export const productCategoryRel = pgTable(
-  'product_category_rel',
-  {
-    productId: uuid('product_id')
-      .notNull()
-      .references(() => product.id, { onDelete: 'cascade' }),
-    categoryId: uuid('category_id')
-      .notNull()
-      .references(() => productCategory.id, { onDelete: 'restrict' }),
-  },
-  (table) => [
-    primaryKey({ columns: [table.productId, table.categoryId] }),
-    index('product_category_rel_category_id_idx').on(table.categoryId),
   ],
 );
 

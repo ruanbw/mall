@@ -28,16 +28,17 @@
 ## 数据模型
 
 - **品牌 `product_brand`**：名称唯一、`slug` 全局唯一（对外 URL 标识）、Logo object key、描述、排序、启停状态。
-- **分类 `product_category`**：树形（`parent_id`），`slug` 全局唯一（对外 URL 标识），冗余 `level`、`ancestor_ids`（含自身与全部祖先，GIN 索引）、`is_leaf`，最大层级 4。叶子类目才能作为商品默认分类；新增子分类/移入子分类前会检查目标是否被商品默认分类引用（409）；删除最后一个子分类时恢复父分类 `is_leaf=true`。新增/移动/删除/模板写入在事务内用分类树 advisory xact lock 串行化，移动时在锁内重算子树层级与祖先链、校验防环，并为受影响商品入队搜索更新。
+- **分类 `product_category`**：树形（`parent_id`），`slug` 全局唯一（对外 URL 标识），冗余 `level`、`ancestor_ids`（含自身与全部祖先，GIN 索引）、`is_leaf`，最大层级 4。叶子类目才能作为商品分类；新增子分类/移入子分类前会检查目标是否被商品分类引用（409）；删除最后一个子分类时恢复父分类 `is_leaf=true`。新增/移动/删除/模板写入在事务内用分类树 advisory xact lock 串行化，移动时在锁内重算子树层级与祖先链、校验防环，并为受影响商品入队搜索更新。
 - **属性 `product_attribute`**：全局唯一不可变 `code`（`^[a-z][a-z0-9_]{0,39}$`），`input_type ∈ enum | multi_enum | number | text | bool`，`value_source ∈ preset | free`，可选单位 `unit`。被模板/商品/SKU 引用的属性禁止禁用或修改 `input_type`/`value_source`（409）。
 - **属性预设值 `product_attribute_value`**：`(attribute_id, value_text)` 唯一，`numeric_value` 用于数值归一化，含排序与启停。数值限制在 `numeric(18,4)` 的安全范围 ±99,999,999,999,999；被商品/SKU 引用的预设值禁止禁用（409）。
 - **类目属性模板 `product_category_attribute`**：主键 `(category_id, attribute_id)`，配置 `is_required / is_filterable / is_searchable / is_variant_spec / sort`。生效模板沿类目祖先链合并，同一属性以**离叶子最近的类目**配置为准（nearest-wins）。SKU 规格维度仅允许 `enum + preset` 的属性。
-- **商品 SPU `product`**：`brand_id`（默认品牌）、`category_id`（默认叶子类目）、`status`（0 草稿 / 1 在售 / 2 下架）、`version` 乐观锁、`spu_code` 唯一、`slug` 全局唯一（对外 URL 标识）。
+- **商品 SPU `product`**：`brand_id`（商品所属品牌，单选）、`category_id`（商品所属叶子类目，单选，决定属性模板）、`status`（0 草稿 / 1 在售 / 2 下架）、`version` 乐观锁、`spu_code` 唯一、`slug` 全局唯一（对外 URL 标识）。
 - **slug 约定**：`product_brand` / `product_category` / `product` 的 `slug` 为 `varchar(128)`，各自全局唯一，格式 `^[a-z0-9]+(?:-[a-z0-9]+)*$`。属性 `product_attribute` 已有不可变 `code`，不再重复设 slug；SKU 用 `sku_code`，均不设 slug。
   - 新增时未传 `slug`（或传空串）：按名称转拼音/英文小写生成；商品在名称为空时用 `spu_code` 兜底；同前缀冲突自动追加 `-2`、`-3`……。
   - 显式传入 `slug` 冲突返回 409；更新时省略 `slug` 保持原值（避免已发布链接失效），显式传入非法格式或重复值返回 400/409。
   - 迁移 `0002` 会先把历史数据回填为 `brand-<uuid>` / `category-<uuid>` / `product-<uuid>` 再建唯一约束，可在后台再改为可读 slug；上线前执行 `db:migrate`，并重建搜索索引以补齐搜索文档的 slug 字段。
-- **附加关系 `product_brand_rel` / `product_category_rel`**：商品可关联多个附加品牌、附加分类（默认就唯一的那一项不能重复出现）。附加分类仅用于展示/搜索，不影响属性模板。
+- **品牌与分类归属**：站点可维护多个品牌（也可以只有单品牌），但每个商品只归属一个品牌、一个叶子类目，品牌与分类都不存在附加关系。品牌、分类变更时分别通过 `enqueueProductsByBrand` / `enqueueProductsByCategory` 重建所属商品索引；跨分类陈列使用标签/专题扩展，不改分类与属性模板的绑定。
+- 迁移 `0003` 会删除 `product_brand_rel` / `product_category_rel`（历史附加关系随之丢弃），只保留商品自身的 `brand_id` / `category_id`；该版本上线需先执行 `db:migrate`，再执行 `search:reindex` 重建搜索文档（搜索字段已收敛为单值 `brand_id/name/slug`、`category_id/name/slug`）。
 - **图集 `product_image`**：只存 object key，`sort` 最小的为主图；SKU 图存 `product_sku.image_key`。
 - **普通属性值 `product_attribute_value_rel`**：SPU 级属性值（`value_id` 预设值或 `value_text`/`numeric_value` 自由值）；`multi_enum` 允许同一属性多条不同值。
 - **SKU `product_sku`**：`sku_code` 唯一，价格字段 `numeric(12,2)`、`stock >= 0` 检查约束，`status` 1 启用 / 0 停用；`spec_key` 为规范化规格串（`code=valueId|...` 按 code 升序），部分唯一索引保证同一商品启用 SKU 的规格组合不重复。`specs` JSONB 是快照，真相源为 `product_sku_spec_value`（`(sku_id, attribute_id)` 唯一）。
@@ -49,7 +50,7 @@
 ## 类目模板与商品写入
 
 - `GET/PUT /api/product/categories/:id/template` 读写本类目自身的绑定；响应同时返回 `own` 与合并后的 `effective`（带 `sourceCategoryId`）。
-- 商品新增/编辑时以默认类目（叶子）的生效模板校验属性：
+- 商品新增/编辑时以商品所属类目（叶子）的生效模板校验属性：
   - 必填属性必须提交值；
   - 只有模板内且启用的属性允许提交；
   - 预设类型（enum/multi_enum）只能使用该属性下启用的预设值；`free` 允许自由填写；
@@ -93,11 +94,11 @@
 
 ## 搜索（Meilisearch）
 
-单索引 `spu_search`，一个 SPU 一篇文档；仅索引**在售且存在启用 SKU** 的商品。
+单索引 `spu_search`，一个 SPU 一篇文档；仅索引**在售且存在启用 SKU** 的商品。搜索文档字段或 settings 变化（如字段改名/类型变化）后需执行一次全量 reindex，Meilisearch 不会自动迁移旧文档字段。
 
 ### 文档字段
 
-- 基础：`id`、`spu_code`、`slug`、`name`、`subtitle`、`description`、`default_brand_id/name/slug`、`brand_ids/names/slugs`（默认 + 附加）、`default_category_id/name/slug`、`category_ids/names/slugs`（默认 + 附加 + 全部祖先，便于按父类目筛选）、`min_price`、`max_price`、`total_stock`、`sku_count`、`sales_count`、`created_at`、`updated_at`（毫秒时间戳）、`main_image_key`。
+- 基础：`id`、`spu_code`、`slug`、`name`、`subtitle`、`description`、`brand_id/name/slug`（商品所属品牌，单值）、`category_id/name/slug`（商品所属类目，单值）、`category_ids/names/slugs`（自身 + 全部祖先，便于按父类目筛选）、`min_price`、`max_price`、`total_stock`、`sku_count`、`sales_count`、`created_at`、`updated_at`（毫秒时间戳）、`main_image_key`。
 - 通用文本：`attr_text`（属性值、规格键等拼接，参与关键词搜索）；`spec_keys`。
 - 动态属性（由属性字典决定）：
   - enum / multi_enum / bool → `attr_<code>`（字符串数组，可筛选/出分面）；
@@ -105,7 +106,7 @@
 
 ### 索引设置自动同步
 
-- `buildIndexSettings(attributes, maxTotalHits)` 生成确定性 settings：searchable（`name/subtitle/spu_code/brand_names/category_names/attr_text`）、filterable（基础字段 + 所有属性的动态字段，含停用属性，避免启停触发重建）、sortable（`min_price/max_price/sales_count/total_stock/created_at/updated_at`）、typoTolerance、`maxTotalHits`（`SEARCH_MAX_TOTAL_HITS`，默认 `10000`）等。
+- `buildIndexSettings(attributes, maxTotalHits)` 生成确定性 settings：searchable（`name/subtitle/spu_code/brand_name/category_names/attr_text`）、filterable（`brand_id`、`category_id`、`category_ids` 等基础字段 + 所有属性的动态字段，含停用属性，避免启停触发重建）、sortable（`min_price/max_price/sales_count/total_stock/created_at/updated_at`）、typoTolerance、`maxTotalHits`（`SEARCH_MAX_TOTAL_HITS`，默认 `10000`）等。
 - 哈希存入 `search_state.settings_hash:spu_search`。`ensureIndexSettings` 仍比对数据库属性字典生成的哈希，但每个 tick 也会读取 Meilisearch 实际 settings 做语义比较（忽略默认字段与集合顺序差异），不一致时重新写入，修复外部重置/切换实例导致的漂移。`ensureIndex` 只把 404 / `index_not_found` 当作未创建，鉴权/网络/5xx 原样抛出。
 - 搜索 worker 每个 tick 都会检查一次 settings；属性新增/修改后下一次 tick 自动生效。
 - 搜索接口在 Meilisearch 返回 `invalid_search_facets` / `invalid_search_filter`（设置尚未同步的短暂窗口）时按退避重试（200/400/600ms），避免刚加属性即 503。
@@ -130,7 +131,7 @@
 | 参数 | 说明 |
 | --- | --- |
 | `q` | 关键词（≤100 字） |
-| `brandId` / `categoryId` | UUID；品牌匹配默认+附加品牌，分类匹配默认+附加分类及祖先链包含该分类的商品 |
+| `brandId` / `categoryId` | UUID；品牌按商品所属品牌匹配；分类按商品所属类目匹配，选择父分类时会命中所属类目在其祖先链内的商品 |
 | `priceMin` / `priceMax` | 价格区间（≥0，按 `min_price`/`max_price` 过滤） |
 | `inStock` | `true/false`；false 匹配 `total_stock = 0` |
 | `attr_<code>` | enum/multi_enum/bool 属性筛选；多值用逗号分隔或重复参数；值内逗号写成 `\,`、反斜杠写成 `\\`；单个值长度上限 255（覆盖预设值与自由值） |
@@ -144,7 +145,7 @@
 
 - 路由 `/product`（菜单名「商品」），子页面：商品列表（`/product/product`）、新增（`/product/product/create`）、编辑（`/product/product/edit/:id`）、品牌管理（`/product/brand`）、分类管理（`/product/category`）、属性管理（`/product/attribute`），按对应权限码显示 / 操作（`v-access:code`）。
 - **商品列表**：关键词、状态、品牌、分类（树）筛选；展示主图、SPU 编码、Slug、品牌、分类、价格区间、库存、SKU 数、状态、销量、排序、更新时间；操作含编辑、上架/下架、删除；工具栏含新增商品与「重建搜索索引」。
-- **商品新增/编辑**：动态类目属性表单（按生效模板渲染预设/自由输入控件、multi_enum 多值、数值单位、必填校验）；Slug 输入（新增留空按名称/SPU 编码自动生成，编辑留空保持不变）；商品图集（上传、预览、设为主图、删除）；规格维度勾选 + 笛卡尔积生成 SKU 表格（编码、名称、价格、库存、SKU 图、保留已有 SKU 并支持新增/组合变化）；保存带乐观锁 `version`，创建后跳转编辑页。
+- **商品新增/编辑**：品牌、分类各单选（分类只能选启用状态的叶子类目并决定属性模板）；动态类目属性表单（按生效模板渲染预设/自由输入控件、multi_enum 多值、数值单位、必填校验）；Slug 输入（新增留空按名称/SPU 编码自动生成，编辑留空保持不变）；商品图集（上传、预览、设为主图、删除）；规格维度勾选 + 笛卡尔积生成 SKU 表格（编码、名称、价格、库存、SKU 图、保留已有 SKU 并支持新增/组合变化）；保存带乐观锁 `version`，创建后跳转编辑页。
 - **分类管理**：vxe 树表格（展示 Slug）；新增顶级/子分类、编辑（Slug、图标、排序、状态）、移动（选择新父级，禁用自身及子树）、删除、模板配置抽屉（本类目绑定编辑 + 生效模板只读表）。
 - **品牌管理**：列表/搜索/分页（展示 Slug，关键词匹配名称或 Slug）、Slug 编辑、Logo 上传、排序/状态、增删改。
 - **属性管理**：属性列表（编码、类型、值来源、值数量）、新增/编辑（类型与值来源创建后约束提示）、预设值维护（增删改）。
@@ -199,4 +200,4 @@ pnpm_config_pm_on_fail=ignore pnpm -F @vben/server storage:gc --dry-run    # 预
 
 - 服务端单测：`pnpm_config_pm_on_fail=ignore pnpm -F @vben/server exec vitest run`，覆盖存储（fs/s3/oss、配置、GC 参数、路由、就绪探测）、商品纯函数（分类树/模板/校验/规格、数值与排序边界、预设值更新计划）、搜索（配置、settings 语义比较与实际校对、文档构建、筛选与转义、分页边界、outbox/reindex 锁、状态接口）、认证（Lua 轮换结果、限流、env/seed 安全、路由流程）等。真实 Redis 的 Lua 集成测试默认跳过，可用 `AUTH_TEST_REDIS_URL=redis://127.0.0.1:6379/15` 显式运行。
 - 类型检查 / lint：`pnpm_config_pm_on_fail=ignore pnpm -F @vben/server typecheck`、`pnpm_config_pm_on_fail=ignore pnpm -F @vben/admin typecheck`，以及仓库根目录 eslint / oxlint / oxfmt / stylelint 检查。
-- 端到端验证（本地服务 + RustFS + Meilisearch + worker）：登录 → presign 上传（校验 400）→ 品牌/分类/属性/模板 → 创建 SPU/SKU（含多值属性、自由数值、附加品牌/分类、图集）→ 列表筛选与聚合 → 乐观锁 409/更新新增 SKU → 搜索索引与各类筛选/facets/排序/分页/非法参数 400 → 上架下架同步 → reindex 任务完成与文档数校验 → 删除商品后搜索移除。
+- 端到端验证（本地服务 + RustFS + Meilisearch + worker）：登录 → presign 上传（校验 400）→ 品牌/分类/属性/模板 → 创建 SPU/SKU（含多值属性、自由数值、图集）→ 列表筛选与聚合 → 乐观锁 409/更新新增 SKU → 搜索索引与各类筛选/facets/排序/分页/非法参数 400 → 上架下架同步 → reindex 任务完成与文档数校验 → 删除商品后搜索移除。

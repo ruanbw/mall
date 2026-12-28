@@ -18,7 +18,6 @@ import {
   productAttribute,
   productCategory,
   productCategoryAttribute,
-  productCategoryRel,
 } from '../../db/schema.js';
 import {
   buildCategoryTree,
@@ -53,8 +52,7 @@ const NOT_FOUND = '分类不存在';
 const PARENT_NOT_FOUND = '父级分类不存在';
 const CATEGORY_REFERENCED = '分类仍被商品引用，无法删除';
 const DUPLICATE_SLUG = 'Slug 已存在';
-const CATEGORY_HAS_DEFAULT_PRODUCTS =
-  '分类已被商品设为默认分类，不能新增或移入子分类';
+const CATEGORY_HAS_PRODUCTS = '分类已被商品引用，不能新增或移入子分类';
 const CATEGORY_DELETE_HAS_CHILDREN = '请先删除子分类';
 
 /**
@@ -154,8 +152,8 @@ async function lockCategoryTree(tx: DbExecutor): Promise<void> {
   );
 }
 
-/** 分类是否被商品默认分类（product.category_id）引用；附加分类不影响叶子不变量 */
-async function hasDefaultProducts(
+/** 分类是否被商品（product.category_id）引用 */
+async function hasProducts(
   db: DbExecutor,
   categoryId: string,
 ): Promise<boolean> {
@@ -332,8 +330,8 @@ categoryRoutes.post(
           if (!row) {
             throw new HttpFail(404, PARENT_NOT_FOUND);
           }
-          if (await hasDefaultProducts(tx, parentId)) {
-            throw new HttpFail(409, CATEGORY_HAS_DEFAULT_PRODUCTS);
+          if (await hasProducts(tx, parentId)) {
+            throw new HttpFail(409, CATEGORY_HAS_PRODUCTS);
           }
           parent = row;
         }
@@ -580,9 +578,9 @@ categoryRoutes.put(
           if (!row) {
             throw new HttpFail(404, PARENT_NOT_FOUND);
           }
-          // 目标父分类若被商品作为默认分类引用，移入子分类会破坏“默认分类必须为叶子”的不变量
-          if (await hasDefaultProducts(tx, newParentId)) {
-            throw new HttpFail(409, CATEGORY_HAS_DEFAULT_PRODUCTS);
+          // 目标父分类若被商品引用，移入子分类会破坏“商品分类必须为叶子”的不变量
+          if (await hasProducts(tx, newParentId)) {
+            throw new HttpFail(409, CATEGORY_HAS_PRODUCTS);
           }
           newParent = row;
         }
@@ -821,12 +819,7 @@ categoryRoutes.delete(
           .from(product)
           .where(eq(product.categoryId, id))
           .limit(1);
-        const [relRef] = await tx
-          .select({ productId: productCategoryRel.productId })
-          .from(productCategoryRel)
-          .where(eq(productCategoryRel.categoryId, id))
-          .limit(1);
-        if (productRef || relRef) {
+        if (productRef) {
           throw new HttpFail(409, CATEGORY_REFERENCED);
         }
 
