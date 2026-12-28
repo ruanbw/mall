@@ -309,17 +309,17 @@ defineExpose({
     </div>
 
     <div class="overflow-x-auto">
-      <table class="w-full min-w-[1220px] table-fixed border-collapse text-sm">
+      <table class="w-full min-w-[1020px] table-fixed border-collapse text-sm">
         <colgroup>
+          <col class="w-[130px]" />
           <col class="w-[150px]" />
-          <col class="w-[190px]" />
-          <col class="w-[190px]" />
-          <col class="w-[130px]" />
-          <col class="w-[130px]" />
-          <col class="w-[130px]" />
+          <col class="w-[150px]" />
+          <col class="w-[110px]" />
           <col class="w-[110px]" />
           <col class="w-[110px]" />
           <col class="w-[80px]" />
+          <col class="w-[110px]" />
+          <col class="w-[64px]" />
         </colgroup>
         <thead>
           <tr

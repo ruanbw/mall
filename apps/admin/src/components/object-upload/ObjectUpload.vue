@@ -145,6 +145,7 @@ function handleClear() {
               : 'cursor-pointer hover:border-primary'
           "
           :style="boxStyle"
+          :title="displayUrl ? undefined : '上传图片'"
         >
           <img
             v-if="displayUrl"
@@ -157,7 +158,7 @@ function handleClear() {
             class="flex flex-col items-center gap-1 text-xs text-muted-foreground"
           >
             <Plus class="size-5" />
-            <span>上传图片</span>
+            <span v-if="size >= 72">上传图片</span>
           </div>
           <div
             v-if="uploading"
