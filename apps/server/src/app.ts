@@ -1,10 +1,12 @@
 import type { AppEnv } from './types.js';
 
 import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
 
 import { db } from './db/client.js';
 import { redis } from './lib/redis.js';
+import { fail } from './lib/response.js';
 import { authRoutes } from './routes/auth.js';
 import { clientAuthRoutes } from './routes/client-auth.js';
 import { clientUserRoutes } from './routes/client-user.js';
@@ -12,6 +14,7 @@ import { healthRoutes } from './routes/health.js';
 import { productRoutes } from './routes/product/index.js';
 import { searchRoutes } from './routes/search.js';
 import { storageRoutes } from './routes/storage.js';
+import { systemRoutes } from './routes/system/index.js';
 import { userRoutes } from './routes/user.js';
 
 const app = new Hono<AppEnv>();
@@ -37,6 +40,13 @@ app.get('/', (c) => c.text('Hello Hono!'));
 
 const api = new Hono<AppEnv>();
 
+api.use(
+  bodyLimit({
+    maxSize: 11 * 1024 * 1024,
+    onError: (c) => fail(c, 413, '请求体过大'),
+  }),
+);
+
 api.route('/health', healthRoutes);
 api.route('/auth', authRoutes);
 api.route('/user', userRoutes);
@@ -45,6 +55,7 @@ api.route('/client/user', clientUserRoutes);
 api.route('/storage', storageRoutes);
 api.route('/product', productRoutes);
 api.route('/search', searchRoutes);
+api.route('/system', systemRoutes);
 
 app.route('/api', api);
 

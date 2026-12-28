@@ -129,3 +129,162 @@ describe('generateRoutesByFrontend', () => {
     ]);
   });
 });
+
+describe('generateRoutesByFrontend - roles 与 accessCodes 合并判断', () => {
+  // 角色类 authority（如 super）与权限码类 authority（如 product:product:list）共存
+  const permissionRoutes = [
+    {
+      name: 'Dashboard',
+      path: '/dashboard',
+      meta: { title: 'dashboard' },
+      children: [
+        {
+          name: 'Analytics',
+          path: 'analytics',
+          meta: { authority: ['super'], title: 'analytics' },
+        },
+      ],
+    },
+    {
+      name: 'Product',
+      path: '/product',
+      meta: { title: 'product' },
+      children: [
+        {
+          name: 'ProductList',
+          path: 'product',
+          meta: {
+            authority: ['product:product:list'],
+            title: 'product-list',
+          },
+        },
+        {
+          name: 'ProductCreate',
+          path: 'product/create',
+          meta: {
+            authority: ['product:product:create'],
+            title: 'product-create',
+          },
+        },
+      ],
+    },
+    {
+      name: 'Mixed',
+      path: '/mixed',
+      children: [
+        {
+          name: 'MixedByRole',
+          path: 'by-role',
+          meta: { authority: ['admin'], title: 'by-role' },
+        },
+        {
+          name: 'MixedByCode',
+          path: 'by-code',
+          meta: { authority: ['system:user:list'], title: 'by-code' },
+        },
+      ],
+    },
+  ] as unknown as RouteRecordRaw[];
+
+  function findByName(
+    routes: RouteRecordRaw[],
+    name: string,
+  ): RouteRecordRaw | undefined {
+    for (const route of routes) {
+      if (route.name === name) {
+        return route;
+      }
+      if (route.children) {
+        const found = findByName(route.children, name);
+        if (found) {
+          return found;
+        }
+      }
+    }
+    return undefined;
+  }
+
+  it('仅传角色时按角色匹配 authority（向后兼容）', async () => {
+    const result = await generateRoutesByFrontend(permissionRoutes, ['super']);
+
+    expect(findByName(result, 'Analytics')?.name).toBe('Analytics');
+    expect(findByName(result, 'ProductList')).toBeUndefined();
+    expect(findByName(result, 'ProductCreate')).toBeUndefined();
+    expect(findByName(result, 'Mixed')?.children).toEqual([]);
+  });
+
+  it('仅传权限码时按权限码匹配 authority', async () => {
+    const result = await generateRoutesByFrontend(
+      permissionRoutes,
+      [],
+      undefined,
+      ['product:product:list', 'system:user:list'],
+    );
+
+    // 权限码命中：保留对应子路由
+    expect(findByName(result, 'ProductList')?.name).toBe('ProductList');
+    expect(findByName(result, 'MixedByCode')?.name).toBe('MixedByCode');
+    // 未授予的权限码与仅角色可见的路由被过滤
+    expect(findByName(result, 'ProductCreate')).toBeUndefined();
+    expect(findByName(result, 'MixedByRole')).toBeUndefined();
+    expect(findByName(result, 'Analytics')).toBeUndefined();
+  });
+
+  it('角色与权限码混合时两者取并集匹配', async () => {
+    const result = await generateRoutesByFrontend(
+      permissionRoutes,
+      ['admin'],
+      undefined,
+      ['product:product:list', 'system:user:list'],
+    );
+
+    // 角色命中
+    expect(findByName(result, 'MixedByRole')?.name).toBe('MixedByRole');
+    // 权限码命中
+    expect(findByName(result, 'MixedByCode')?.name).toBe('MixedByCode');
+    expect(findByName(result, 'ProductList')?.name).toBe('ProductList');
+    // 都未命中
+    expect(findByName(result, 'Analytics')).toBeUndefined();
+    expect(findByName(result, 'ProductCreate')).toBeUndefined();
+  });
+
+  it('无 authority 的父路由保留，且其子路由仍按权限码过滤', async () => {
+    const result = await generateRoutesByFrontend(
+      permissionRoutes,
+      [],
+      undefined,
+      ['product:product:list'],
+    );
+
+    // 父路由没有 authority，始终保留
+    const product = findByName(result, 'Product');
+    expect(product).toBeDefined();
+    // 子路由中仅权限码命中的 product:product:list 被保留
+    expect(product?.children?.map((child) => child.name)).toEqual([
+      'ProductList',
+    ]);
+
+    // 完全没有任何权限码时，无 authority 的父路由依旧保留但子路由全部被过滤
+    const emptyResult = await generateRoutesByFrontend(permissionRoutes, []);
+    const emptyProduct = findByName(emptyResult, 'Product');
+    expect(emptyProduct).toBeDefined();
+    expect(emptyProduct?.children).toEqual([]);
+    expect(findByName(emptyResult, 'Dashboard')).toBeDefined();
+    expect(findByName(emptyResult, 'Mixed')).toBeDefined();
+    expect(findByName(emptyResult, 'Analytics')).toBeUndefined();
+    expect(findByName(emptyResult, 'ProductList')).toBeUndefined();
+  });
+
+  it('hasAuthority 直接调用时支持可选的 accessCodes 参数', () => {
+    const codeRoute = {
+      meta: { authority: ['product:product:list'] },
+      path: '/product/product',
+    } as RouteRecordRaw;
+
+    expect(hasAuthority(codeRoute, ['super'])).toBe(false);
+    expect(hasAuthority(codeRoute, [], ['product:product:list'])).toBe(true);
+    expect(hasAuthority(codeRoute, ['super'], ['product:product:list'])).toBe(
+      true,
+    );
+  });
+});

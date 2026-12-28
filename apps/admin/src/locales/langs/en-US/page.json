@@ -12,6 +12,15 @@
     "analytics": "Analytics",
     "workspace": "Workspace"
   },
+  "system": {
+    "title": "System",
+    "user": {
+      "title": "System Users"
+    },
+    "clientUser": {
+      "title": "Client Users"
+    }
+  },
   "product": {
     "title": "Products",
     "brand": {

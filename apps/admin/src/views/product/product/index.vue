@@ -295,7 +295,7 @@ function handleEdit(row: ProductApi.ProductListItem) {
 async function handleToggleStatus(row: ProductApi.ProductListItem) {
   const nextStatus: ProductApi.ProductStatus = row.status === 1 ? 2 : 1;
   try {
-    await updateProductStatusApi(row.id, nextStatus);
+    await updateProductStatusApi(row.id, nextStatus, row.version);
     message.success(nextStatus === 1 ? '上架成功' : '下架成功');
     await gridApi.reload();
   } catch {

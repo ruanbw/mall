@@ -45,7 +45,10 @@ export async function enqueueProductsByBrand(
          WHERE r.product_id = p.id AND r.brand_id = ${brandId}::uuid
        )
     ON CONFLICT (product_id) WHERE status = 0
-    DO UPDATE SET created_at = now(), next_retry_at = now()
+    DO UPDATE SET
+      op = EXCLUDED.op,
+      created_at = now(),
+      next_retry_at = now()
   `);
 }
 
@@ -81,7 +84,10 @@ export async function enqueueProductsByCategory(
            AND (c.id IN (${idList}) OR c.ancestor_ids && ARRAY[${idList}])
        )
     ON CONFLICT (product_id) WHERE status = 0
-    DO UPDATE SET created_at = now(), next_retry_at = now()
+    DO UPDATE SET
+      op = EXCLUDED.op,
+      created_at = now(),
+      next_retry_at = now()
   `);
 }
 
@@ -108,7 +114,10 @@ export async function enqueueProductsByAttribute(
          WHERE s.product_id = p.id AND sv.attribute_id = ${attributeId}::uuid
        )
     ON CONFLICT (product_id) WHERE status = 0
-    DO UPDATE SET created_at = now(), next_retry_at = now()
+    DO UPDATE SET
+      op = EXCLUDED.op,
+      created_at = now(),
+      next_retry_at = now()
   `);
 }
 
@@ -118,6 +127,9 @@ export async function enqueueAllProducts(db: DbExecutor): Promise<void> {
     INSERT INTO search_outbox (product_id, op)
     SELECT id, 'upsert' FROM product
     ON CONFLICT (product_id) WHERE status = 0
-    DO UPDATE SET created_at = now(), next_retry_at = now()
+    DO UPDATE SET
+      op = EXCLUDED.op,
+      created_at = now(),
+      next_retry_at = now()
   `);
 }

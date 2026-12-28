@@ -16,11 +16,13 @@ import {
   normalizeAttributePresetValues,
   normalizeTemplateBindings,
   parseAttributeNumericInput,
+  planAttributePresetValueUpdate,
   planCategoryMove,
   planCategoryPlacement,
   resolveCategoryPathNames,
   validateTemplateBindingAttributes,
 } from './master-data.js';
+import { INT32_MAX, INT32_MIN, MAX_NUMERIC_VALUE } from './spec.js';
 import { MAX_CATEGORY_LEVEL } from './template.js';
 
 function category(
@@ -369,6 +371,18 @@ describe('category template bindings', () => {
       normalizeTemplateBindings([binding('attr-a', { sort: 1.5 })]),
     ).toEqual({ ok: false, error: '排序值必须为整数' });
     expect(
+      normalizeTemplateBindings([binding('attr-a', { sort: INT32_MAX + 1 })]),
+    ).toEqual({ ok: false, error: '排序值超出范围' });
+    expect(
+      normalizeTemplateBindings([binding('attr-a', { sort: INT32_MIN - 1 })]),
+    ).toEqual({ ok: false, error: '排序值超出范围' });
+    expect(
+      normalizeTemplateBindings([binding('attr-a', { sort: INT32_MAX })]).ok,
+    ).toBe(true);
+    expect(
+      normalizeTemplateBindings([binding('attr-a', { sort: INT32_MIN })]).ok,
+    ).toBe(true);
+    expect(
       normalizeTemplateBindings([binding('attr-a'), binding('attr-b')], 1),
     ).toEqual({ ok: false, error: '绑定属性数量不能超过 1 个' });
     expect(normalizeTemplateBindings([])).toEqual({ ok: true, bindings: [] });
@@ -437,6 +451,16 @@ describe('attribute preset values', () => {
     expect(parseAttributeNumericInput('1e308')).toBeNull();
     expect(parseAttributeNumericInput(null)).toBeNull();
     expect(parseAttributeNumericInput(undefined)).toBeNull();
+    expect(parseAttributeNumericInput(MAX_NUMERIC_VALUE)).toBe(
+      MAX_NUMERIC_VALUE,
+    );
+    expect(parseAttributeNumericInput(-MAX_NUMERIC_VALUE)).toBe(
+      -MAX_NUMERIC_VALUE,
+    );
+    expect(parseAttributeNumericInput(MAX_NUMERIC_VALUE + 1)).toBeNull();
+    expect(parseAttributeNumericInput(-MAX_NUMERIC_VALUE - 1)).toBeNull();
+    expect(parseAttributeNumericInput('100000000000000')).toBeNull();
+    expect(parseAttributeNumericInput('-100000000000000')).toBeNull();
   });
 
   it('normalizes preset values per input type', () => {
@@ -493,6 +517,155 @@ describe('attribute preset values', () => {
       hasDuplicateAttributeValueText([{ valueText: 'A' }, { valueText: 'A' }]),
     ).toBe(true);
   });
+
+  it('bounds numeric preset values and sort fields', () => {
+    expect(
+      normalizeAttributePresetValues('number', [
+        { numericValue: MAX_NUMERIC_VALUE + 1, valueText: '超大' },
+      ]),
+    ).toEqual({
+      ok: false,
+      error: '数值属性预设值必须填写数字值',
+    });
+    expect(
+      normalizeAttributePresetValues('number', [
+        { numericValue: Number.POSITIVE_INFINITY, valueText: '无穷' },
+      ]),
+    ).toEqual({
+      ok: false,
+      error: '数值属性预设值必须填写数字值',
+    });
+    expect(
+      normalizeAttributePresetValues('number', [
+        { numericValue: MAX_NUMERIC_VALUE, valueText: '上限' },
+      ]),
+    ).toEqual({
+      ok: true,
+      values: [
+        {
+          valueText: '上限',
+          numericValue: String(MAX_NUMERIC_VALUE),
+          sort: 0,
+        },
+      ],
+    });
+    expect(
+      normalizeAttributePresetValues('enum', [{ sort: 1.5, valueText: 'A' }]),
+    ).toEqual({ ok: false, error: '排序值必须为整数' });
+    expect(
+      normalizeAttributePresetValues('enum', [
+        { sort: INT32_MAX + 1, valueText: 'A' },
+      ]),
+    ).toEqual({ ok: false, error: '排序值超出范围' });
+    expect(
+      normalizeAttributePresetValues('enum', [
+        { sort: INT32_MIN - 1, valueText: 'A' },
+      ]),
+    ).toEqual({ ok: false, error: '排序值超出范围' });
+    expect(
+      normalizeAttributePresetValues('enum', [
+        { sort: INT32_MAX, valueText: 'A' },
+        { sort: INT32_MIN, valueText: 'B' },
+      ]),
+    ).toEqual({
+      ok: true,
+      values: [
+        { valueText: 'A', numericValue: null, sort: INT32_MAX },
+        { valueText: 'B', numericValue: null, sort: INT32_MIN },
+      ],
+    });
+  });
+
+  it('plans attribute preset value updates with numeric/text consistency', () => {
+    expect(
+      planAttributePresetValueUpdate(
+        'number',
+        { numericValue: '1', valueText: '128G' },
+        { valueText: '256G' },
+      ),
+    ).toEqual({
+      ok: false,
+      error: '数值属性修改属性值文本时必须同时提供数字值',
+    });
+    expect(
+      planAttributePresetValueUpdate(
+        'number',
+        { numericValue: '1', valueText: '128G' },
+        { numericValue: '256', valueText: '256G' },
+      ),
+    ).toEqual({
+      ok: true,
+      updates: { valueText: '256G', numericValue: '256' },
+    });
+    expect(
+      planAttributePresetValueUpdate(
+        'number',
+        { numericValue: '1', valueText: '128G' },
+        { numericValue: '1.23456', sort: 2, valueText: '128G' },
+      ),
+    ).toEqual({
+      ok: true,
+      updates: { valueText: '128G', numericValue: '1.2346', sort: 2 },
+    });
+    expect(
+      planAttributePresetValueUpdate(
+        'number',
+        { numericValue: '1', valueText: '128G' },
+        { sort: 3, status: 0 },
+      ),
+    ).toEqual({ ok: true, updates: { sort: 3, status: 0 } });
+    expect(
+      planAttributePresetValueUpdate(
+        'number',
+        { numericValue: '1', valueText: '128G' },
+        { numericValue: MAX_NUMERIC_VALUE + 1 },
+      ),
+    ).toEqual({
+      ok: false,
+      error: '数值属性预设值必须填写数字值',
+    });
+    expect(
+      planAttributePresetValueUpdate(
+        'number',
+        { numericValue: '1', valueText: '128G' },
+        { numericValue: Number.NaN, valueText: '256G' },
+      ),
+    ).toEqual({
+      ok: false,
+      error: '数值属性预设值必须填写数字值',
+    });
+    expect(
+      planAttributePresetValueUpdate(
+        'enum',
+        { numericValue: '5', valueText: '红色' },
+        { numericValue: 5, valueText: '蓝色' },
+      ),
+    ).toEqual({
+      ok: true,
+      updates: { valueText: '蓝色', numericValue: null },
+    });
+    expect(
+      planAttributePresetValueUpdate(
+        'text',
+        { numericValue: null, valueText: 'A' },
+        { numericValue: '123' },
+      ),
+    ).toEqual({ ok: true, updates: { numericValue: null } });
+    expect(
+      planAttributePresetValueUpdate(
+        'enum',
+        { numericValue: null, valueText: 'A' },
+        { sort: INT32_MAX + 1 },
+      ),
+    ).toEqual({ ok: false, error: '排序值超出范围' });
+    expect(
+      planAttributePresetValueUpdate(
+        'enum',
+        { numericValue: null, valueText: 'A' },
+        { sort: 1.5 },
+      ),
+    ).toEqual({ ok: false, error: '排序值必须为整数' });
+  });
 });
 
 describe('shared master data utilities', () => {
@@ -521,5 +694,45 @@ describe('shared master data utilities', () => {
     expect(getPgErrorCode(wrapped)).toBe('23505');
     expect(isUniqueViolation(wrapped)).toBe(true);
     expect(getPgErrorConstraint({ code: '23505' })).toBeNull();
+  });
+
+  it('walks nested cause chains and stops on cycles', () => {
+    const pgUnique = Object.assign(new Error('duplicate key'), {
+      code: '23505',
+      constraint: 'product_sku_sku_code_unique',
+    });
+    const wrapped = new Error('Failed query', { cause: pgUnique });
+    const doubleWrapped = { cause: wrapped, message: 'outer' };
+    expect(getPgErrorCode(pgUnique)).toBe('23505');
+    expect(getPgErrorCode(wrapped)).toBe('23505');
+    expect(getPgErrorCode(doubleWrapped)).toBe('23505');
+    expect(isUniqueViolation(doubleWrapped)).toBe(true);
+
+    const pgForeignKey = Object.assign(new Error('fk violation'), {
+      code: '23503',
+    });
+    const wrappedFk = new Error('Failed query', { cause: pgForeignKey });
+    expect(getPgErrorCode(wrappedFk)).toBe('23503');
+    expect(isForeignKeyViolation(wrappedFk)).toBe(true);
+    expect(isUniqueViolation(wrappedFk)).toBe(false);
+
+    const nonPgCodeThenCause = {
+      cause: { code: '23505' },
+      code: 'ERR_SOMETHING',
+    };
+    expect(getPgErrorCode(nonPgCodeThenCause)).toBe('ERR_SOMETHING');
+    expect(getPgErrorCode({ cause: { code: '23505' }, code: 123 })).toBe(
+      '23505',
+    );
+
+    const cyclicError = new Error('cycle') as Error & { cause?: unknown };
+    cyclicError.cause = cyclicError;
+    expect(getPgErrorCode(cyclicError)).toBeNull();
+    expect(isUniqueViolation(cyclicError)).toBe(false);
+    const cycleA: { cause?: unknown } = {};
+    const cycleB: { cause?: unknown } = { cause: cycleA };
+    cycleA.cause = cycleB;
+    expect(getPgErrorCode(cycleA)).toBeNull();
+    expect(getPgErrorCode(cycleB)).toBeNull();
   });
 });

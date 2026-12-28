@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 
 import { clientUser } from '../db/schema.js';
+import { getClientIp } from '../lib/client-ip.js';
 import {
   clearRefreshCookie,
   getRefreshCookie,
@@ -15,9 +16,10 @@ import { readJsonObject, readString } from '../lib/request.js';
 import { fail, ok } from '../lib/response.js';
 import {
   clearLoginFailures,
-  isLoginLocked,
+  consumeAuthIpRateLimit,
   issueRefreshToken,
-  recordLoginFailure,
+  MAX_LOGIN_FAILURES,
+  reserveLoginAttempt,
   revokeRefreshToken,
   rotateRefreshToken,
 } from '../lib/token-store.js';
@@ -28,6 +30,8 @@ const PASSWORD_MAX_LENGTH = 64;
 const NICKNAME_MAX_LENGTH = 32;
 const BAD_CREDENTIALS = '用户名或password错误';
 const UNAUTHORIZED_MESSAGE = '未登录或登录已过期';
+const LOGIN_LOCKED_MESSAGE = '登录失败次数过多，请稍后再试';
+const RATE_LIMITED_MESSAGE = '请求过于频繁，请稍后再试';
 
 /** 客户端用户认证接口，挂载在 /api/client/auth */
 const clientAuthRoutes = new Hono<AppEnv>();
@@ -54,7 +58,19 @@ clientAuthRoutes.post('/register', async (c) => {
     return fail(c, 400, '昵称不能超过 32 个字符');
   }
 
-  const { db } = c.var;
+  const { db, redis } = c.var;
+
+  // 按 IP 限流：在 DB 查询与 scrypt 之前消耗一次配额；Redis 异常直接失败
+  const ipLimit = await consumeAuthIpRateLimit(
+    redis,
+    'client',
+    'register',
+    getClientIp(c),
+  );
+  if (!ipLimit.allowed) {
+    return fail(c, 429, RATE_LIMITED_MESSAGE);
+  }
+
   const [existing] = await db
     .select({ id: clientUser.id })
     .from(clientUser)
@@ -102,8 +118,22 @@ clientAuthRoutes.post('/login', async (c) => {
   }
 
   const { db, redis } = c.var;
-  if (await isLoginLocked(redis, 'client', username)) {
-    return fail(c, 429, '登录失败次数过多，请稍后再试');
+
+  // 按 IP 限流：在 DB 查询与 scrypt 之前消耗一次配额
+  const ipLimit = await consumeAuthIpRateLimit(
+    redis,
+    'client',
+    'login',
+    getClientIp(c),
+  );
+  if (!ipLimit.allowed) {
+    return fail(c, 429, RATE_LIMITED_MESSAGE);
+  }
+
+  // 在任何 DB 查询/scrypt 之前原子预占一次尝试（INCR+EXPIRE），第 6 次起返回 429
+  const attempt = await reserveLoginAttempt(redis, 'client', username);
+  if (attempt > MAX_LOGIN_FAILURES) {
+    return fail(c, 429, LOGIN_LOCKED_MESSAGE);
   }
 
   const [user] = await db
@@ -113,14 +143,13 @@ clientAuthRoutes.post('/login', async (c) => {
     .limit(1);
 
   if (!user) {
+    // 失败计数已由预占完成
     await hashPassword(password);
-    await recordLoginFailure(redis, 'client', username);
     return fail(c, 403, BAD_CREDENTIALS);
   }
 
   const passwordOk = await verifyPassword(password, user.passwordHash);
   if (!passwordOk) {
-    await recordLoginFailure(redis, 'client', username);
     return fail(c, 403, BAD_CREDENTIALS);
   }
   if (user.status !== 1) {
@@ -128,7 +157,12 @@ clientAuthRoutes.post('/login', async (c) => {
   }
 
   await clearLoginFailures(redis, 'client', username);
-  const refresh = await issueRefreshToken(redis, 'client', user.id);
+  const refresh = await issueRefreshToken(
+    redis,
+    'client',
+    user.id,
+    user.tokenVersion,
+  );
   setRefreshCookie(c, 'client', refresh.token);
   const accessToken = await signAccessToken(
     'client',
@@ -151,7 +185,11 @@ clientAuthRoutes.post('/refresh', async (c) => {
     return fail(c, 401, UNAUTHORIZED_MESSAGE);
   }
   const rotated = await rotateRefreshToken(c.var.redis, 'client', token);
-  if (!rotated) {
+  if (rotated.status === 'reused-grace') {
+    // 并发刷新宽限期：不清 Cookie，避免覆盖另一并发请求刚下发的新 Cookie
+    return fail(c, 401, UNAUTHORIZED_MESSAGE);
+  }
+  if (rotated.status !== 'ok') {
     clearRefreshCookie(c, 'client');
     return fail(c, 401, UNAUTHORIZED_MESSAGE);
   }
@@ -160,9 +198,16 @@ clientAuthRoutes.post('/refresh', async (c) => {
     .from(clientUser)
     .where(eq(clientUser.id, rotated.userId))
     .limit(1);
-  if (!user || user.status !== 1) {
-    await revokeRefreshToken(c.var.redis, 'client', rotated.token);
-    clearRefreshCookie(c, 'client');
+  if (
+    !user ||
+    user.status !== 1 ||
+    user.tokenVersion !== rotated.tokenVersion
+  ) {
+    try {
+      await revokeRefreshToken(c.var.redis, 'client', rotated.token);
+    } finally {
+      clearRefreshCookie(c, 'client');
+    }
     return fail(c, 401, UNAUTHORIZED_MESSAGE);
   }
   setRefreshCookie(c, 'client', rotated.token);
@@ -176,10 +221,15 @@ clientAuthRoutes.post('/refresh', async (c) => {
 
 clientAuthRoutes.post('/logout', async (c) => {
   const token = getRefreshCookie(c, 'client');
-  if (token) {
-    await revokeRefreshToken(c.var.redis, 'client', token);
+  try {
+    if (token) {
+      // 当前 token 与已轮换的旧 token 都能定位并吊销同一会话族
+      await revokeRefreshToken(c.var.redis, 'client', token);
+    }
+  } finally {
+    // Redis 异常时也清 Cookie，然后让错误继续抛出（由全局 onError 返回 500）
+    clearRefreshCookie(c, 'client');
   }
-  clearRefreshCookie(c, 'client');
   return ok(c, '');
 });
 

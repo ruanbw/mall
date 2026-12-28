@@ -17,6 +17,7 @@ import {
   pickAvailableSlug,
   slugInputSchema,
 } from '../../lib/product/slug.js';
+import { INT32_MAX, INT32_MIN } from '../../lib/product/spec.js';
 import { readJsonObject } from '../../lib/request.js';
 import { fail, ok } from '../../lib/response.js';
 import { enqueueProductsByBrand } from '../../lib/search/outbox.js';
@@ -77,6 +78,8 @@ const createBodySchema = z.object({
   sort: z
     .number({ error: '排序值必须为整数' })
     .int({ error: '排序值必须为整数' })
+    .min(INT32_MIN, { error: '排序值超出范围' })
+    .max(INT32_MAX, { error: '排序值超出范围' })
     .default(0),
   status: statusSchema.default(1),
 });
@@ -100,6 +103,8 @@ const updateBodySchema = z.object({
   sort: z
     .number({ error: '排序值必须为整数' })
     .int({ error: '排序值必须为整数' })
+    .min(INT32_MIN, { error: '排序值超出范围' })
+    .max(INT32_MAX, { error: '排序值超出范围' })
     .optional(),
   status: statusSchema.optional(),
 });
@@ -414,7 +419,11 @@ brandRoutes.put(
           .set({ ...updates, updatedAt: new Date() })
           .where(eq(productBrand.id, id))
           .returning();
-        if (row && affectsSearch) {
+        if (!row) {
+          return null;
+        }
+        // 品牌名称或 Slug 变更会影响商品搜索文档，需重建受影响商品索引
+        if (affectsSearch) {
           await enqueueProductsByBrand(tx, id);
         }
         return row;

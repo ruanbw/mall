@@ -12,6 +12,15 @@
     "analytics": "分析页",
     "workspace": "工作台"
   },
+  "system": {
+    "title": "系统管理",
+    "user": {
+      "title": "系统用户"
+    },
+    "clientUser": {
+      "title": "客户端用户"
+    }
+  },
   "product": {
     "title": "商品管理",
     "brand": {

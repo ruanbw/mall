@@ -8,16 +8,12 @@ import {
   productSku,
 } from '../db/schema.js';
 import { readStorageConfig } from '../lib/storage/config.js';
+import {
+  parseGcGraceHoursArgs,
+  readGcGraceHours,
+} from '../lib/storage/gc-config.js';
 import { getStorage } from '../lib/storage/index.js';
 import { isPublicObjectKey } from '../lib/storage/policy.js';
-
-function readGcGraceHours(): number {
-  const fromEnv = Number(process.env.STORAGE_GC_GRACE_HOURS);
-  if (Number.isFinite(fromEnv) && fromEnv > 0) {
-    return fromEnv;
-  }
-  return 24;
-}
 
 async function collectReferencedKeys(): Promise<Set<string>> {
   const [images, skuImages, brands, categories] = await Promise.all([
@@ -38,10 +34,13 @@ async function collectReferencedKeys(): Promise<Set<string>> {
 async function main() {
   const args = process.argv.slice(2);
   const dryRun = args.includes('--dry-run');
-  const graceHoursArg = args.find((arg) => arg.startsWith('--grace-hours='));
-  const graceHours = graceHoursArg
-    ? Number(graceHoursArg.slice('--grace-hours='.length))
-    : readGcGraceHours();
+  const parsedGraceHours = parseGcGraceHoursArgs(args);
+  if (parsedGraceHours.error !== undefined) {
+    console.error(`[storage:gc] ${parsedGraceHours.error}`);
+    process.exitCode = 1;
+    return;
+  }
+  const graceHours = parsedGraceHours.graceHours ?? readGcGraceHours();
 
   const config = readStorageConfig();
   const storage = getStorage();

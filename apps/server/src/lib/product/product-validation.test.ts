@@ -8,6 +8,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
   activeVariantSpecDims,
+  buildTemporarySkuCode,
+  INT32_MAX,
+  INT32_MIN,
   parseOptionalPrice,
   parsePrice,
   validateOnSaleSkuRequirement,
@@ -452,6 +455,141 @@ describe('validateSpuAttributes', () => {
         presets,
       ),
     ).toEqual({ error: '防水的值必须为 true 或 false', ok: false });
+  });
+
+  it('bounds numeric attribute values and SPU attribute sort', () => {
+    expect(
+      validateSpuAttributes(
+        [
+          ...requiredBase,
+          {
+            attributeId: 'weight',
+            numericValue: 100_000_000_000_000,
+            valueText: '12',
+          },
+        ],
+        template,
+        presets,
+      ),
+    ).toEqual({ error: '重量必须为数字', ok: false });
+    expect(
+      validateSpuAttributes(
+        [
+          ...requiredBase,
+          {
+            attributeId: 'weight',
+            numericValue: Number.POSITIVE_INFINITY,
+            valueText: '12',
+          },
+        ],
+        template,
+        presets,
+      ),
+    ).toEqual({ error: '重量必须为数字', ok: false });
+    expect(
+      validateSpuAttributes(
+        [...requiredBase, { attributeId: 'weight', valueText: '12e3' }],
+        template,
+        presets,
+      ),
+    ).toEqual({ error: '重量必须为数字', ok: false });
+    expect(
+      validateSpuAttributes(
+        [
+          ...requiredBase,
+          {
+            attributeId: 'weight',
+            numericValue: 99_999_999_999_999,
+            valueText: '12',
+          },
+        ],
+        template,
+        presets,
+      ),
+    ).toEqual({
+      ok: true,
+      value: [
+        {
+          attributeId: 'color',
+          numericValue: null,
+          sort: 0,
+          valueId: 'color-red',
+          valueText: '红色',
+        },
+        {
+          attributeId: 'gender',
+          numericValue: null,
+          sort: 1,
+          valueId: 'gender-women',
+          valueText: '女士',
+        },
+        {
+          attributeId: 'weight',
+          numericValue: '99999999999999',
+          sort: 2,
+          valueId: null,
+          valueText: '12',
+        },
+      ],
+    });
+    expect(
+      validateSpuAttributes(
+        [
+          ...requiredBase,
+          { attributeId: 'weight', valueText: '1', sort: INT32_MAX + 1 },
+        ],
+        template,
+        presets,
+      ),
+    ).toEqual({
+      error: '重量排序必须为 -2147483648 到 2147483647 的整数',
+      ok: false,
+    });
+    expect(
+      validateSpuAttributes(
+        [
+          ...requiredBase,
+          { attributeId: 'weight', valueText: '1', sort: INT32_MIN - 1 },
+        ],
+        template,
+        presets,
+      ),
+    ).toEqual({
+      error: '重量排序必须为 -2147483648 到 2147483647 的整数',
+      ok: false,
+    });
+    expect(
+      validateSpuAttributes(
+        [...requiredBase, { attributeId: 'weight', valueText: '1', sort: 1.5 }],
+        template,
+        presets,
+      ),
+    ).toEqual({
+      error: '重量排序必须为 -2147483648 到 2147483647 的整数',
+      ok: false,
+    });
+    const outOfRangePresets: PresetValueMap = makePresetMap([
+      ...[...presets.entries()].map(([id, value]) => ({
+        ...value,
+        id,
+      })),
+      {
+        attributeId: 'capacity',
+        id: 'capacity-too-large',
+        numericValue: '100000000000000',
+        valueText: '超大',
+      },
+    ]);
+    expect(
+      validateSpuAttributes(
+        [
+          ...requiredBase,
+          { attributeId: 'capacity', valueId: 'capacity-too-large' },
+        ],
+        template,
+        outOfRangePresets,
+      ),
+    ).toEqual({ error: '容量必须为数字', ok: false });
   });
 
   it('allows multiple distinct values for multi_enum attributes', () => {
@@ -1016,5 +1154,15 @@ describe('status and variant spec helpers', () => {
       { attributeId: 'color', code: 'color', name: '颜色' },
       { attributeId: 'edition', code: 'edition', name: 'edition' },
     ]);
+  });
+
+  it('builds a 42-character temporary sku code from a uuid', () => {
+    const uuid = '123e4567-e89b-12d3-a456-426614174000';
+    const code = buildTemporarySkuCode(uuid);
+    expect(code).toBe(`__tmp_${uuid}`);
+    expect(code).toHaveLength(42);
+    expect(buildTemporarySkuCode(uuid)).not.toBe(
+      buildTemporarySkuCode('123e4567-e89b-12d3-a456-426614174001'),
+    );
   });
 });

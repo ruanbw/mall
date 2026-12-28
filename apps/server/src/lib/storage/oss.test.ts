@@ -1,0 +1,117 @@
+// @vitest-environment node
+import type { OssStorageConfig } from './config.js';
+
+import OSS from 'ali-oss';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { readStorageConfig } from './config.js';
+import { OssStorage } from './oss.js';
+
+function ossConfig(env: NodeJS.ProcessEnv): OssStorageConfig {
+  const config = readStorageConfig({
+    STORAGE_DRIVER: 'oss',
+    STORAGE_OSS_ACCESS_KEY_ID: 'test-ak',
+    STORAGE_OSS_ACCESS_KEY_SECRET: 'test-sk',
+    STORAGE_OSS_BUCKET: 'mall-assets',
+    ...env,
+  });
+  if (config.driver !== 'oss') {
+    throw new Error('expected oss config');
+  }
+  return config;
+}
+
+describe('ossStorage offline urls', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('keeps bucket in presigned upload host when cname=false even if publicBaseUrl is set', async () => {
+    const storage = new OssStorage(
+      ossConfig({
+        STORAGE_OSS_PUBLIC_BASE_URL: 'https://cdn.example.com',
+        STORAGE_OSS_REGION: 'cn-hangzhou',
+      }),
+    );
+    const ticket = await storage.createUploadTicket('public/products/a.jpg', {
+      contentLength: 123,
+      contentType: 'image/jpeg',
+    });
+    const url = new URL(ticket.uploadUrl);
+    expect(url.protocol).toBe('https:');
+    expect(url.hostname).toBe('mall-assets.oss-cn-hangzhou.aliyuncs.com');
+    expect(url.pathname).toBe('/public/products/a.jpg');
+    expect(url.searchParams.get('OSSAccessKeyId')).toBe('test-ak');
+    expect(url.searchParams.get('Signature')).toBeTruthy();
+    expect(ticket.headers).toEqual({ 'Content-Type': 'image/jpeg' });
+    expect(ticket.publicUrl).toBe(
+      'https://cdn.example.com/public/products/a.jpg',
+    );
+
+    const publicUrl = await storage.getUrl('public/brands/logo.png');
+    expect(publicUrl).toBe('https://cdn.example.com/public/brands/logo.png');
+    const privateUrl = await storage.getUrl('private/report.pdf');
+    expect(new URL(privateUrl).hostname).toBe(
+      'mall-assets.oss-cn-hangzhou.aliyuncs.com',
+    );
+  });
+
+  it('uses the configured cname endpoint for signing when cname=true', async () => {
+    const storage = new OssStorage(
+      ossConfig({
+        STORAGE_OSS_CNAME: 'true',
+        STORAGE_OSS_ENDPOINT: 'https://assets.example.com',
+        STORAGE_OSS_REGION: 'oss-cn-hangzhou',
+      }),
+    );
+    const ticket = await storage.createUploadTicket('public/products/a.jpg', {
+      contentLength: 123,
+      contentType: 'image/jpeg',
+    });
+    const url = new URL(ticket.uploadUrl);
+    expect(url.protocol).toBe('https:');
+    expect(url.hostname).toBe('assets.example.com');
+    expect(url.pathname).toBe('/public/products/a.jpg');
+  });
+
+  it('builds default public urls with normalized region', async () => {
+    const storage = new OssStorage(
+      ossConfig({ STORAGE_OSS_REGION: 'cn-shanghai' }),
+    );
+    expect(await storage.getUrl('public/brands/logo.png')).toBe(
+      'https://mall-assets.oss-cn-shanghai.aliyuncs.com/public/brands/logo.png',
+    );
+    const ticket = await storage.createUploadTicket('private/file.png', {
+      contentLength: 10,
+      contentType: 'image/png',
+    });
+    expect(new URL(ticket.uploadUrl).hostname).toBe(
+      'mall-assets.oss-cn-shanghai.aliyuncs.com',
+    );
+    expect(
+      new URL(ticket.publicUrl).searchParams.get('Signature'),
+    ).toBeTruthy();
+  });
+});
+
+describe('ossStorage readiness', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('probes bucket metadata with getBucketInfo', async () => {
+    const storage = new OssStorage(
+      ossConfig({ STORAGE_OSS_REGION: 'oss-cn-hangzhou' }),
+    );
+    const probe = vi
+      .spyOn(OSS.prototype, 'getBucketInfo')
+      .mockResolvedValue({ bucket: 'mall-assets' });
+    await expect(storage.checkReady()).resolves.toBeUndefined();
+    expect(probe).toHaveBeenCalledWith('mall-assets');
+
+    probe.mockRejectedValueOnce(new Error('NoSuchBucket'));
+    await expect(storage.checkReady()).rejects.toThrow(
+      'OSS bucket is not ready: mall-assets',
+    );
+  });
+});

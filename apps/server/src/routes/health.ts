@@ -1,5 +1,7 @@
 import type { AppEnv } from '../types.js';
 
+import process from 'node:process';
+
 import { sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 
@@ -20,12 +22,12 @@ healthRoutes.get('/ready', async (c) => {
   const [database, redis, storage, search] = await Promise.allSettled([
     c.var.db.execute(sql`select 1`),
     c.var.redis.ping(),
-    // headObject 不存在的探针 key：可连通即返回 null，不产生副作用
-    Promise.resolve().then(() =>
-      getStorage().headObject('public/.healthcheck'),
-    ),
+    // 真实探测底层存储：fs 校验根目录、S3 HeadBucket、OSS 查询桶信息；
+    // 桶/目录缺失或不满足权限时 reject，避免假阳性。
+    Promise.resolve().then(() => getStorage().checkReady()),
     Promise.resolve().then(() => {
-      const config = readSearchConfig();
+      // 就绪检查只执行 Meilisearch health，不需要 master key
+      const config = readSearchConfig(process.env, { requireMaster: false });
       return createMeiliClient(config, 'search').health();
     }),
   ]);

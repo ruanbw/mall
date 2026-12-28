@@ -21,7 +21,7 @@
     "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
     "search:init": "tsx --env-file-if-exists=.env src/scripts/search-init.ts",
     "search:reindex": "tsx --env-file-if-exists=.env src/scripts/search-reindex.ts",
-    "start": "node --env-file-if-exists=.env dist/index.js",
+    "start": "NODE_ENV=production node --env-file-if-exists=.env dist/index.js",
     "storage:gc": "tsx --env-file-if-exists=.env src/scripts/storage-gc.ts",
     "storage:init": "tsx --env-file-if-exists=.env src/scripts/storage-init.ts",
     "typecheck": "tsc --noEmit",

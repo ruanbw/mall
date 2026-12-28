@@ -14,6 +14,14 @@ export const ATTRIBUTE_VALUE_SOURCES = ['preset', 'free'] as const;
 
 export type AttributeValueSource = (typeof ATTRIBUTE_VALUE_SOURCES)[number];
 
+export const INT32_MAX = 2_147_483_647;
+export const INT32_MIN = -2_147_483_648;
+
+/** numeric(18,4) 整数部分最多 14 位，取安全上限 10^14 - 1 */
+export const MAX_NUMERIC_VALUE = 99_999_999_999_999;
+
+const NUMERIC_INPUT_PATTERN = /^-?(?:\d+(?:\.\d*)?|\.\d+)$/;
+
 export function isAttributeInputType(
   value: unknown,
 ): value is AttributeInputType {
@@ -79,4 +87,39 @@ export function attrRangeFieldNames(code: string): {
 /** 页面/索引中数值属性统一保留 4 位小数（与 numeric(18,4) 对齐） */
 export function normalizeNumericValue(value: number): number {
   return Math.round(value * 10_000) / 10_000;
+}
+
+/** 解析十进制 number/string 输入为有限数；空串、非数字、Infinity/NaN 返回 null */
+export function parseFiniteNumericInput(raw: unknown): null | number {
+  if (typeof raw === 'number') {
+    return Number.isFinite(raw) ? raw : null;
+  }
+  if (typeof raw === 'string') {
+    const text = raw.trim();
+    if (text.length === 0 || !NUMERIC_INPUT_PATTERN.test(text)) {
+      return null;
+    }
+    const value = Number(text);
+    return Number.isFinite(value) ? value : null;
+  }
+  return null;
+}
+
+/**
+ * 解析并归一化为 numeric(18,4) 范围内保留 4 位小数的数值。
+ * 非有限值、超过 99999999999999 或四舍五入后越界的输入返回 null。
+ */
+export function parseNormalizedNumericInput(raw: unknown): null | number {
+  const value = parseFiniteNumericInput(raw);
+  if (value === null || Math.abs(value) > MAX_NUMERIC_VALUE) {
+    return null;
+  }
+  const normalized = normalizeNumericValue(value);
+  if (
+    !Number.isFinite(normalized) ||
+    Math.abs(normalized) > MAX_NUMERIC_VALUE
+  ) {
+    return null;
+  }
+  return normalized === 0 ? 0 : normalized;
 }

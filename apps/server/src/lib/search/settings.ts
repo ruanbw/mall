@@ -9,7 +9,8 @@ import { asc, eq } from 'drizzle-orm';
 
 import { productAttribute, searchState } from '../../db/schema.js';
 import { attrFieldName, attrRangeFieldNames } from '../product/spec.js';
-import { waitTask } from './client.js';
+import { isIndexNotFoundError, waitTask } from './client.js';
+import { DEFAULT_MAX_TOTAL_HITS } from './config.js';
 
 const SEARCHABLE_ATTRIBUTES = [
   'name',
@@ -71,7 +72,10 @@ function compareText(left: string, right: string): number {
  * 生成 Meilisearch 索引设置（纯函数，确定性顺序便于哈希比对）。
  * 所有属性（含停用属性）都映射为 filterableAttributes，避免属性启停触发重建索引。
  */
-export function buildIndexSettings(attributes: SettingsAttribute[]): Settings {
+export function buildIndexSettings(
+  attributes: SettingsAttribute[],
+  maxTotalHits: number = DEFAULT_MAX_TOTAL_HITS,
+): Settings {
   const sorted = attributes.toSorted((left, right) =>
     compareText(left.code, right.code),
   );
@@ -100,7 +104,7 @@ export function buildIndexSettings(attributes: SettingsAttribute[]): Settings {
       },
     },
     pagination: {
-      maxTotalHits: 1000,
+      maxTotalHits,
     },
     synonyms: {},
     stopWords: [],
@@ -131,6 +135,131 @@ export function hashIndexSettings(settings: Settings): string {
   return createHash('sha256').update(stableStringify(settings)).digest('hex');
 }
 
+function toStringArrayOrEmpty(value: unknown): null | string[] {
+  if (value === null || value === undefined) {
+    return [];
+  }
+  if (
+    !Array.isArray(value) ||
+    !value.every((item) => typeof item === 'string')
+  ) {
+    return null;
+  }
+  return value;
+}
+
+function sameOrderedStrings(
+  actual: unknown,
+  desired: readonly string[],
+): boolean {
+  const values = toStringArrayOrEmpty(actual);
+  return (
+    values !== null &&
+    values.length === desired.length &&
+    values.every((value, index) => value === desired[index])
+  );
+}
+
+function sameUnorderedStrings(
+  actual: unknown,
+  desired: readonly string[],
+): boolean {
+  const values = toStringArrayOrEmpty(actual);
+  if (values === null || values.length !== desired.length) {
+    return false;
+  }
+  const set = new Set(values);
+  return (
+    set.size === desired.length && desired.every((value) => set.has(value))
+  );
+}
+
+function sameSynonyms(
+  actual: Settings['synonyms'],
+  desired: Settings['synonyms'],
+): boolean {
+  const actualRecord = actual ?? {};
+  const desiredRecord = desired ?? {};
+  const actualKeys = Object.keys(actualRecord);
+  const desiredKeys = Object.keys(desiredRecord);
+  if (actualKeys.length !== desiredKeys.length) {
+    return false;
+  }
+  return desiredKeys.every((key) => {
+    const actualValues = actualRecord[key];
+    const desiredValues = desiredRecord[key];
+    return (
+      desiredValues !== undefined &&
+      sameOrderedStrings(actualValues, desiredValues)
+    );
+  });
+}
+
+/**
+ * 语义比较「期望设置」与 Meilisearch 实例返回的实际设置。
+ * 只核对本模块管理的字段，并忽略集合类字段的顺序差异，
+ * 避免 SDK 返回的默认字段/顺序差异导致每个 tick 误判为需要重新写入。
+ */
+export function indexSettingsMatch(
+  desired: Settings,
+  actual: Settings,
+): boolean {
+  if (
+    !sameUnorderedStrings(
+      actual.filterableAttributes,
+      toStringArrayOrEmpty(desired.filterableAttributes) ?? [],
+    )
+  ) {
+    return false;
+  }
+  if (
+    !sameOrderedStrings(
+      actual.searchableAttributes,
+      toStringArrayOrEmpty(desired.searchableAttributes) ?? [],
+    )
+  ) {
+    return false;
+  }
+  if (
+    !sameUnorderedStrings(
+      actual.sortableAttributes,
+      toStringArrayOrEmpty(desired.sortableAttributes) ?? [],
+    )
+  ) {
+    return false;
+  }
+  if (!sameUnorderedStrings(actual.stopWords, desired.stopWords ?? [])) {
+    return false;
+  }
+  if (!sameSynonyms(actual.synonyms, desired.synonyms)) {
+    return false;
+  }
+
+  const desiredTypo = desired.typoTolerance ?? null;
+  const actualTypo = actual.typoTolerance ?? null;
+  if (desiredTypo === null || actualTypo === null) {
+    if (desiredTypo !== actualTypo) {
+      return false;
+    }
+  } else {
+    if (actualTypo.enabled !== desiredTypo.enabled) {
+      return false;
+    }
+    const desiredMin = desiredTypo.minWordSizeForTypos ?? {};
+    const actualMin = actualTypo.minWordSizeForTypos ?? {};
+    if (
+      actualMin.oneTypo !== desiredMin.oneTypo ||
+      actualMin.twoTypos !== desiredMin.twoTypos
+    ) {
+      return false;
+    }
+  }
+
+  const desiredMaxHits = desired.pagination?.maxTotalHits ?? null;
+  const actualMaxHits = actual.pagination?.maxTotalHits ?? null;
+  return actualMaxHits === desiredMaxHits;
+}
+
 async function ensureIndex(
   client: Meilisearch,
   indexName: string,
@@ -138,7 +267,10 @@ async function ensureIndex(
   try {
     const index = await client.getIndex(indexName);
     return { created: false, index };
-  } catch {
+  } catch (error) {
+    if (!isIndexNotFoundError(error)) {
+      throw error;
+    }
     const task = await client.createIndex(indexName, { primaryKey: 'id' });
     await waitTask(client, task.taskUid);
     return { created: true, index: client.index(indexName) };
@@ -147,8 +279,10 @@ async function ensureIndex(
 
 /**
  * 确保目标索引存在并应用最新设置。
- * 设置哈希记录在 search_state 的 `settings_hash:<基础索引名>` 下，
- * 与数据库记录的哈希一致时跳过 updateSettings。
+ * 设置哈希记录在 search_state 的 `settings_hash:<基础索引名>` 下：
+ * - 索引刚创建或本地哈希不一致时写入设置；
+ * - 哈希一致时仍会核对 Meilisearch 实际设置（如换 host/外部改动），
+ *   只有语义不一致才重新写入，避免每个 tick 误判导致重复 updateSettings。
  */
 export async function ensureIndexSettings(
   db: AppDatabase,
@@ -166,7 +300,7 @@ export async function ensureIndexSettings(
     .from(productAttribute)
     .orderBy(asc(productAttribute.code));
 
-  const settings = buildIndexSettings(attributes);
+  const settings = buildIndexSettings(attributes, config.maxTotalHits);
   const hash = hashIndexSettings(settings);
   const { created, index } = await ensureIndex(client, targetIndex);
 
@@ -176,11 +310,19 @@ export async function ensureIndexSettings(
     .from(searchState)
     .where(eq(searchState.key, stateKey))
     .limit(1);
+  const stateMatches = stateRow?.value === hash;
 
-  const changed = created || stateRow?.value !== hash;
+  let actualMatches = false;
+  if (!created) {
+    const actual = await index.getSettings();
+    actualMatches = indexSettingsMatch(settings, actual);
+  }
+  const changed = created || !actualMatches;
   if (changed) {
     const task = await index.updateSettings(settings);
     await waitTask(client, task.taskUid);
+  }
+  if (changed || !stateMatches) {
     const now = new Date();
     await db
       .insert(searchState)

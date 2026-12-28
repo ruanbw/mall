@@ -1,8 +1,11 @@
+import type { SeedUserConfig } from '../lib/seed-config.js';
+
 import process from 'node:process';
 
 import { eq } from 'drizzle-orm';
 
 import { hashPassword } from '../lib/password.js';
+import { resolveSeedConfig } from '../lib/seed-config.js';
 import { closeDb, db } from './client.js';
 import {
   clientUser,
@@ -23,6 +26,10 @@ const PERMISSIONS: Array<{ code: string; name: string }> = [
   { code: 'system:role:update', name: '角色修改' },
   { code: 'system:role:delete', name: '角色删除' },
   { code: 'system:permission:list', name: '权限查询' },
+  { code: 'system:client-user:list', name: '客户端用户查询' },
+  { code: 'system:client-user:create', name: '客户端用户新增' },
+  { code: 'system:client-user:update', name: '客户端用户修改' },
+  { code: 'system:client-user:delete', name: '客户端用户删除' },
   { code: 'product:brand:list', name: '品牌查询' },
   { code: 'product:brand:create', name: '品牌新增' },
   { code: 'product:brand:update', name: '品牌修改' },
@@ -40,6 +47,7 @@ const PERMISSIONS: Array<{ code: string; name: string }> = [
   { code: 'product:product:update', name: '商品修改' },
   { code: 'product:product:delete', name: '商品删除' },
   { code: 'product:search:reindex', name: '商品搜索重建' },
+  { code: 'storage:upload', name: '图片上传' },
 ];
 
 const ROLE_NAMES: Record<string, string> = {
@@ -54,6 +62,7 @@ const ROLE_PERMISSION_CODES: Record<string, '*' | string[]> = {
     'system:user:list',
     'system:role:list',
     'system:permission:list',
+    'system:client-user:list',
     'product:brand:list',
     'product:category:list',
     'product:attribute:list',
@@ -110,9 +119,8 @@ async function ensureRolePermissions(
   }
 }
 
-async function ensureAdminUser(superRoleId: string) {
-  const username = process.env.SEED_ADMIN_USERNAME?.trim() || 'admin';
-  const password = process.env.SEED_ADMIN_PASSWORD || '123456';
+async function ensureAdminUser(superRoleId: string, config: SeedUserConfig) {
+  const { password, username } = config;
 
   const [existing] = await db
     .select({ id: sysUser.id })
@@ -148,12 +156,11 @@ async function ensureAdminUser(superRoleId: string) {
   return { created, username };
 }
 
-async function ensureDemoClientUser() {
-  const username = process.env.SEED_CLIENT_USERNAME?.trim();
-  if (!username) {
+async function ensureDemoClientUser(config: null | SeedUserConfig) {
+  if (!config) {
     return null;
   }
-  const password = process.env.SEED_CLIENT_PASSWORD || '123456';
+  const { password, username } = config;
 
   const [existing] = await db
     .select({ id: clientUser.id })
@@ -179,6 +186,9 @@ async function ensureDemoClientUser() {
 }
 
 async function main() {
+  // 先校验种子配置（生产要求显式强口令），失败时在写库前就退出
+  const seed = resolveSeedConfig(process.env);
+
   const permissionMap = await ensurePermissions();
   const roleMap = await ensureRoles();
   await ensureRolePermissions(permissionMap, roleMap);
@@ -187,8 +197,8 @@ async function main() {
   if (!superRole) {
     throw new Error('super role is missing');
   }
-  const admin = await ensureAdminUser(superRole.id);
-  const client = await ensureDemoClientUser();
+  const admin = await ensureAdminUser(superRole.id, seed.admin);
+  const client = await ensureDemoClientUser(seed.client);
 
   console.log(
     `权限 ${PERMISSIONS.length} 条，角色 ${Object.keys(ROLE_NAMES).length} 个`,
@@ -206,7 +216,11 @@ async function main() {
 try {
   await main();
 } catch (error) {
-  console.error('[seed] failed', error);
+  // 只打印错误信息，避免把 env 中的口令等敏感值带进日志
+  console.error(
+    '[seed] failed',
+    error instanceof Error ? error.message : error,
+  );
   process.exitCode = 1;
 } finally {
   await closeDb();

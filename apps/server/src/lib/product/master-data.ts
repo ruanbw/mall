@@ -1,4 +1,4 @@
-import { normalizeNumericValue } from './spec.js';
+import { INT32_MAX, INT32_MIN, parseNormalizedNumericInput } from './spec.js';
 import { MAX_CATEGORY_LEVEL } from './template.js';
 
 export const MAX_TEMPLATE_BINDINGS = 200;
@@ -248,7 +248,7 @@ export type TemplateBindingNormalizationResult =
   | { bindings: CategoryTemplateBindingInput[]; ok: true }
   | { error: string; ok: false };
 
-/** 校验模板绑定载荷：数量上限、attributeId 去重、sort 整数，并输出规范化副本 */
+/** 校验模板绑定载荷：数量上限、attributeId 去重、sort 为 int32 整数，并输出规范化副本 */
 export function normalizeTemplateBindings(
   bindings: readonly CategoryTemplateBindingInput[],
   maxBindings = MAX_TEMPLATE_BINDINGS,
@@ -267,6 +267,9 @@ export function normalizeTemplateBindings(
     }
     if (!Number.isInteger(binding.sort)) {
       return { ok: false, error: '排序值必须为整数' };
+    }
+    if (binding.sort < INT32_MIN || binding.sort > INT32_MAX) {
+      return { ok: false, error: '排序值超出范围' };
     }
     seen.add(binding.attributeId);
     normalized.push({
@@ -354,29 +357,90 @@ export function hasDuplicateAttributeValueText(
   return false;
 }
 
-function normalizeFiniteNumeric(value: number): null | number {
-  if (!Number.isFinite(value)) {
-    return null;
-  }
-  const normalized = normalizeNumericValue(value);
-  return Number.isFinite(normalized) ? normalized : null;
-}
-
-/** 解析数值输入（number/string/null），转为保留 4 位小数的数值；非法输入返回 null */
+/**
+ * 解析数值输入（number/string/null），转为 numeric(18,4) 范围内保留 4 位小数的数值；
+ * 非数字、Infinity/NaN 或越界返回 null。预设值 create/update 与属性批量配置共用。
+ */
 export function parseAttributeNumericInput(
   value: null | number | string | undefined,
 ): null | number {
   if (value === null || value === undefined) {
     return null;
   }
-  if (typeof value === 'string') {
-    const trimmed = value.trim();
-    if (trimmed === '') {
-      return null;
-    }
-    return normalizeFiniteNumeric(Number(trimmed));
+  return parseNormalizedNumericInput(value);
+}
+
+export interface AttributePresetValueExisting {
+  numericValue: null | string;
+  valueText: string;
+}
+
+export interface AttributePresetValuePatch {
+  numericValue?: null | number | string;
+  sort?: number;
+  status?: number;
+  valueText?: string;
+}
+
+export interface AttributePresetValueUpdate {
+  numericValue?: null | string;
+  sort?: number;
+  status?: number;
+  valueText?: string;
+}
+
+export type AttributePresetValueUpdatePlan =
+  | { error: string; ok: false }
+  | { ok: true; updates: AttributePresetValueUpdate };
+
+/**
+ * 计算属性预设值更新内容：
+ * - 数值属性更新 numericValue 时按 numeric(18,4) 校验并归一化；
+ * - 数值属性修改 valueText 但未同时提供 numericValue 时拒绝（避免文本与数值漂移）；
+ * - 非数值属性强制清空 numericValue；
+ * - sort 限定 int32。
+ */
+export function planAttributePresetValueUpdate(
+  inputType: string,
+  existing: AttributePresetValueExisting,
+  patch: AttributePresetValuePatch,
+): AttributePresetValueUpdatePlan {
+  const updates: AttributePresetValueUpdate = {};
+  if (patch.valueText !== undefined) {
+    updates.valueText = patch.valueText;
   }
-  return normalizeFiniteNumeric(value);
+  if (patch.sort !== undefined) {
+    if (!Number.isInteger(patch.sort)) {
+      return { ok: false, error: '排序值必须为整数' };
+    }
+    if (patch.sort < INT32_MIN || patch.sort > INT32_MAX) {
+      return { ok: false, error: '排序值超出范围' };
+    }
+    updates.sort = patch.sort;
+  }
+  if (patch.status !== undefined) {
+    updates.status = patch.status;
+  }
+  if (inputType === 'number') {
+    if (patch.numericValue !== undefined) {
+      const parsed = parseAttributeNumericInput(patch.numericValue);
+      if (parsed === null) {
+        return { ok: false, error: '数值属性预设值必须填写数字值' };
+      }
+      updates.numericValue = parsed.toString();
+    } else if (
+      patch.valueText !== undefined &&
+      patch.valueText !== existing.valueText
+    ) {
+      return {
+        ok: false,
+        error: '数值属性修改属性值文本时必须同时提供数字值',
+      };
+    }
+  } else {
+    updates.numericValue = null;
+  }
+  return { ok: true, updates };
 }
 
 /**
@@ -392,6 +456,13 @@ export function normalizeAttributePresetValues(
   }
   const normalized: NormalizedAttributePresetValue[] = [];
   for (const value of values) {
+    const sort = value.sort ?? 0;
+    if (!Number.isInteger(sort)) {
+      return { ok: false, error: '排序值必须为整数' };
+    }
+    if (sort < INT32_MIN || sort > INT32_MAX) {
+      return { ok: false, error: '排序值超出范围' };
+    }
     let numericValue: null | string = null;
     if (inputType === 'number') {
       const parsed = parseAttributeNumericInput(value.numericValue);
@@ -406,7 +477,7 @@ export function normalizeAttributePresetValues(
     normalized.push({
       valueText: value.valueText,
       numericValue,
-      sort: value.sort ?? 0,
+      sort,
     });
   }
   return { ok: true, values: normalized };

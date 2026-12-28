@@ -1,12 +1,13 @@
 // @vitest-environment node
+import type { ReadStream } from 'node:fs';
+
 import { Buffer } from 'node:buffer';
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { DEV_FS_SECRET, readStorageConfig } from './config.js';
 import {
   isNotExpired,
   signFsRead,
@@ -163,6 +164,53 @@ describe('fsStorage', () => {
     expect(await storage.listObjects('public/')).toEqual([]);
   });
 
+  it('closes the file handle after consuming the read stream', async () => {
+    const key = 'public/products/stream-close.jpg';
+    await storage.putObject(key, new Uint8Array([9, 8, 7]), {
+      contentType: 'image/jpeg',
+    });
+    const stream = await storage.openReadStream(key);
+    expect(stream).not.toBeNull();
+    const fileStream = stream as ReadStream;
+    const chunks: Buffer[] = [];
+    for await (const chunk of fileStream) {
+      chunks.push(Buffer.from(chunk));
+    }
+    expect([...Buffer.concat(chunks)]).toEqual([9, 8, 7]);
+    if (!fileStream.closed) {
+      await new Promise<void>((resolve) => {
+        fileStream.once('close', () => resolve());
+      });
+    }
+    expect(fileStream.closed).toBe(true);
+    expect(
+      await storage.openReadStream('public/products/missing.jpg'),
+    ).toBeNull();
+    expect(await storage.openReadStream('public/../../etc/passwd')).toBeNull();
+  });
+
+  it('reports readiness only when the root directory exists', async () => {
+    await expect(storage.checkReady()).resolves.toBeUndefined();
+
+    const missingRoot = new FsStorage({
+      fsRoot: path.join(root, 'missing-root'),
+      fsSecret: SECRET,
+      presignTtl: 300,
+      publicBaseUrl: '/api/storage/fs',
+    });
+    await expect(missingRoot.checkReady()).rejects.toThrow('not accessible');
+
+    const fileRootPath = path.join(root, 'root-is-a-file');
+    await writeFile(fileRootPath, 'x');
+    const fileRoot = new FsStorage({
+      fsRoot: fileRootPath,
+      fsSecret: SECRET,
+      presignTtl: 300,
+      publicBaseUrl: '/api/storage/fs',
+    });
+    await expect(fileRoot.checkReady()).rejects.toThrow('not a directory');
+  });
+
   it('rejects path traversal in all operations', async () => {
     expect(await storage.headObject('public/../../etc/passwd')).toBeNull();
     expect(await storage.openReadStream('public/../../etc/passwd')).toBeNull();
@@ -226,36 +274,5 @@ describe('fsStorage', () => {
     await expect(
       verifyUploadedObject(storage, 'public/products/missing.jpg', ['product']),
     ).rejects.toThrow('对象不存在');
-  });
-});
-
-describe('readStorageConfig', () => {
-  it('defaults to fs driver and validates s3 driver requirements', () => {
-    const fsConfig = readStorageConfig({});
-    expect(fsConfig.driver).toBe('fs');
-    expect(fsConfig.driver === 'fs' && fsConfig.fsSecret).toBe(DEV_FS_SECRET);
-
-    expect(() => readStorageConfig({ STORAGE_DRIVER: 's3' })).toThrow(
-      'STORAGE_S3_ACCESS_KEY_ID is not set',
-    );
-    const s3Config = readStorageConfig({
-      STORAGE_DRIVER: 's3',
-      STORAGE_S3_ACCESS_KEY_ID: 'ak',
-      STORAGE_S3_SECRET_ACCESS_KEY: 'sk',
-      STORAGE_S3_PUBLIC_ENDPOINT: 'http://localhost:9000/',
-    });
-    expect(s3Config.driver).toBe('s3');
-    if (s3Config.driver !== 's3') {
-      throw new Error('expected s3 config');
-    }
-    expect(s3Config.bucket).toBe('mall');
-    expect(s3Config.publicBaseUrl).toBe('http://localhost:9000/mall');
-    expect(s3Config.endpoint).toBe('http://127.0.0.1:9000');
-    expect(() => readStorageConfig({ STORAGE_DRIVER: 'unknown' })).toThrow(
-      'Unsupported STORAGE_DRIVER',
-    );
-    expect(() =>
-      readStorageConfig({ NODE_ENV: 'production', STORAGE_DRIVER: 'fs' }),
-    ).toThrow('STORAGE_FS_SECRET');
   });
 });

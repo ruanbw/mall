@@ -104,6 +104,17 @@ export class S3Storage implements ObjectStorage {
         : this.client;
   }
 
+  async checkReady(): Promise<void> {
+    try {
+      await this.client.send(new HeadBucketCommand({ Bucket: this.bucket }));
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new Error(`S3 bucket is not ready: ${this.bucket}: ${detail}`, {
+        cause: error,
+      });
+    }
+  }
+
   async createUploadTicket(
     key: string,
     opts: UploadTicketOptions,
@@ -150,12 +161,29 @@ export class S3Storage implements ObjectStorage {
       if (batch.length === 0) {
         continue;
       }
-      await this.client.send(
+      const response = await this.client.send(
         new DeleteObjectsCommand({
           Bucket: this.bucket,
           Delete: { Objects: batch.map((key) => ({ Key: key })), Quiet: true },
         }),
       );
+      const errors = response.Errors ?? [];
+      if (errors.length > 0) {
+        const detail = errors
+          .slice(0, 10)
+          .map((item) => {
+            const key = item.Key ?? '<unknown>';
+            const code = item.Code ?? 'Error';
+            const message = item.Message ? ` (${item.Message})` : '';
+            return `${key}: ${code}${message}`;
+          })
+          .join('; ');
+        const more =
+          errors.length > 10 ? `; ... 共 ${errors.length} 个失败` : '';
+        throw new Error(
+          `S3 批量删除部分失败（${errors.length} 个）：${detail}${more}`,
+        );
+      }
     }
   }
 
@@ -286,8 +314,10 @@ export async function initS3Bucket(
     );
     messages.push(`bucket ${config.bucket} CORS 已设置`);
   } catch (error) {
-    messages.push(
-      `bucket CORS 设置失败（RustFS 可能需通过 RUSTFS_CORS_ALLOWED_ORIGINS 配置）：${error instanceof Error ? error.message : String(error)}`,
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `bucket ${config.bucket} CORS 设置失败（RustFS 可能需通过 RUSTFS_CORS_ALLOWED_ORIGINS 配置）：${detail}`,
+      { cause: error },
     );
   }
 

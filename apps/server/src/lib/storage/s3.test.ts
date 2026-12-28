@@ -1,0 +1,174 @@
+// @vitest-environment node
+import type { S3StorageConfig } from './config.js';
+
+import {
+  CreateBucketCommand,
+  DeleteObjectsCommand,
+  HeadBucketCommand,
+  PutBucketCorsCommand,
+  PutBucketPolicyCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { initS3Bucket, S3Storage } from './s3.js';
+
+function s3Config(overrides: Partial<S3StorageConfig> = {}): S3StorageConfig {
+  return {
+    accessKeyId: 'ak',
+    bucket: 'mall',
+    driver: 's3',
+    endpoint: 'http://127.0.0.1:9000',
+    forcePathStyle: true,
+    presignTtl: 300,
+    publicBaseUrl: 'http://127.0.0.1:9000/mall',
+    publicEndpoint: 'http://127.0.0.1:9000',
+    region: 'us-east-1',
+    secretAccessKey: 'sk',
+    ...overrides,
+  };
+}
+
+type SendImplementation = (command: unknown) => Promise<unknown>;
+
+function spyS3Send(impl: SendImplementation) {
+  let proto = Object.getPrototypeOf(S3Client.prototype) as null | object;
+  while (proto && !Object.prototype.hasOwnProperty.call(proto, 'send')) {
+    proto = Object.getPrototypeOf(proto) as null | object;
+  }
+  if (!proto) {
+    throw new Error('S3 client send method not found');
+  }
+  return vi
+    .spyOn(proto as { send: (command: unknown) => Promise<unknown> }, 'send')
+    .mockImplementation(impl);
+}
+
+describe('s3Storage readiness and batch delete', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('checks readiness with HeadBucket on the configured bucket', async () => {
+    const send = spyS3Send(async () => ({}));
+    const storage = new S3Storage(s3Config());
+    await expect(storage.checkReady()).resolves.toBeUndefined();
+    expect(send).toHaveBeenCalledTimes(1);
+    const command = send.mock.calls[0]?.[0];
+    expect(command).toBeInstanceOf(HeadBucketCommand);
+    expect((command as HeadBucketCommand).input.Bucket).toBe('mall');
+
+    send.mockRejectedValueOnce(new Error('NotFound'));
+    await expect(storage.checkReady()).rejects.toThrow(
+      'S3 bucket is not ready: mall',
+    );
+  });
+
+  it('deletes objects and throws when S3 reports partial errors', async () => {
+    const send = spyS3Send(async () => ({}));
+    const storage = new S3Storage(s3Config());
+    await storage.deleteObjects(['public/a.jpg', 'public/b.jpg']);
+    expect(send).toHaveBeenCalledTimes(1);
+    const command = send.mock.calls[0]?.[0];
+    expect(command).toBeInstanceOf(DeleteObjectsCommand);
+    expect(
+      (command as DeleteObjectsCommand).input.Delete?.Objects?.map(
+        (item) => item.Key,
+      ),
+    ).toEqual(['public/a.jpg', 'public/b.jpg']);
+
+    send.mockResolvedValueOnce({
+      Errors: [
+        { Code: 'AccessDenied', Key: 'public/b.jpg', Message: 'denied' },
+      ],
+    });
+    await expect(
+      storage.deleteObjects(['public/a.jpg', 'public/b.jpg']),
+    ).rejects.toThrow(
+      /批量删除部分失败（1 个）：public\/b\.jpg: AccessDenied \(denied\)/,
+    );
+  });
+});
+
+describe('initS3Bucket', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('throws when CORS configuration fails and does not overwrite policy', async () => {
+    const commands: unknown[] = [];
+    spyS3Send(async (command) => {
+      commands.push(command);
+      if (command instanceof HeadBucketCommand) {
+        return {};
+      }
+      if (command instanceof PutBucketCorsCommand) {
+        throw new TypeError('CORS not supported');
+      }
+      return {};
+    });
+    await expect(
+      initS3Bucket(s3Config(), {
+        corsOrigins: ['http://localhost:5666'],
+      }),
+    ).rejects.toThrow('CORS 设置失败');
+    expect(
+      commands.some((command) => command instanceof PutBucketPolicyCommand),
+    ).toBe(false);
+  });
+
+  it('is idempotent for an existing bucket and creates a missing bucket', async () => {
+    const existingCommands: unknown[] = [];
+    spyS3Send(async (command) => {
+      existingCommands.push(command);
+      return {};
+    });
+    const first = await initS3Bucket(s3Config(), {
+      corsOrigins: ['http://localhost:5666'],
+    });
+    expect(first.join('\n')).toContain('bucket mall 已存在');
+    expect(
+      existingCommands.some(
+        (command) => command instanceof CreateBucketCommand,
+      ),
+    ).toBe(false);
+    expect(
+      existingCommands.some(
+        (command) => command instanceof PutBucketCorsCommand,
+      ),
+    ).toBe(true);
+    expect(
+      existingCommands.some(
+        (command) => command instanceof PutBucketPolicyCommand,
+      ),
+    ).toBe(true);
+
+    const second = await initS3Bucket(s3Config(), {
+      corsOrigins: ['http://localhost:5666'],
+    });
+    expect(second).toEqual(first);
+    expect(existingCommands.length).toBe(6);
+    vi.restoreAllMocks();
+
+    const missingCommands: unknown[] = [];
+    spyS3Send(async (command) => {
+      missingCommands.push(command);
+      if (command instanceof HeadBucketCommand) {
+        const error = new Error('NotFound') as Error & {
+          $metadata: { httpStatusCode: number };
+        };
+        error.name = 'NotFound';
+        error.$metadata = { httpStatusCode: 404 };
+        throw error;
+      }
+      return {};
+    });
+    const created = await initS3Bucket(s3Config(), {
+      corsOrigins: ['http://localhost:5666'],
+    });
+    expect(created.join('\n')).toContain('bucket mall 已创建');
+    expect(
+      missingCommands.some((command) => command instanceof CreateBucketCommand),
+    ).toBe(true);
+  });
+});

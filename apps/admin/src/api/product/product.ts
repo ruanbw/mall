@@ -175,11 +175,12 @@ export async function updateProductApi(
 export async function updateProductStatusApi(
   id: string,
   status: ProductApi.ProductStatus,
+  version: number,
 ): Promise<{ id: string; status: number; version: number }> {
   return requestClient.request<{ id: string; status: number; version: number }>(
     `/product/products/${id}/status`,
     {
-      data: { status },
+      data: { status, version },
       method: 'PATCH',
     },
   );

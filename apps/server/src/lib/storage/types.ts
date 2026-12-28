@@ -44,6 +44,11 @@ export interface GetUrlOptions {
  */
 export interface ObjectStorage {
   readonly driver: StorageDriver;
+  /**
+   * 就绪探测：真实访问底层存储并确认目标 Bucket/根目录存在且可用。
+   * 不可用时 reject（供 /ready 健康检查使用）。
+   */
+  checkReady(): Promise<void>;
   /** 生成浏览器直传凭证：S3/OSS 为预签名 URL，fs 为本服务的 HMAC 签名上传端点 */
   createUploadTicket(
     key: string,

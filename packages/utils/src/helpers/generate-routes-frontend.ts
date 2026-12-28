@@ -9,10 +9,11 @@ async function generateRoutesByFrontend(
   routes: RouteRecordRaw[],
   roles: string[],
   forbiddenComponent?: RouteRecordRaw['component'],
+  accessCodes: string[] = [],
 ): Promise<RouteRecordRaw[]> {
-  // 根据角色标识过滤路由表,判断当前用户是否拥有指定权限
+  // 根据角色标识与权限码过滤路由表,判断当前用户是否拥有指定权限
   const finalRoutes = filterTree(routes, (route) => {
-    return hasAuthority(route, roles);
+    return hasAuthority(route, roles, accessCodes);
   });
 
   if (!forbiddenComponent) {
@@ -32,13 +33,21 @@ async function generateRoutesByFrontend(
  * 判断路由是否有权限访问
  * @param route
  * @param access
+ * @param accessCodes 用户拥有的权限码
  */
-function hasAuthority(route: RouteRecordRaw, access: string[]) {
+function hasAuthority(
+  route: RouteRecordRaw,
+  access: string[],
+  accessCodes: string[] = [],
+) {
   const authority = route.meta?.authority;
   if (!authority) {
     return true;
   }
-  const canAccess = access.some((value) => authority.includes(value));
+  // meta.authority 中既可能配置角色（如 super），也可能配置权限码
+  // （如 product:product:list），两者只要命中其一即可访问。
+  const userAuthorities = [...access, ...accessCodes];
+  const canAccess = userAuthorities.some((value) => authority.includes(value));
 
   return canAccess || (!canAccess && menuHasVisibleWithForbidden(route));
 }

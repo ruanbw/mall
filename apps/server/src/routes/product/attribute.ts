@@ -18,14 +18,18 @@ import {
   likeContainsPattern,
   normalizeAttributePresetValues,
   parseAttributeNumericInput,
+  planAttributePresetValueUpdate,
 } from '../../lib/product/master-data.js';
 import {
   ATTRIBUTE_CODE_RE,
   ATTRIBUTE_INPUT_TYPES,
   ATTRIBUTE_VALUE_SOURCES,
+  INT32_MAX,
+  INT32_MIN,
 } from '../../lib/product/spec.js';
 import { readJsonObject } from '../../lib/request.js';
 import { fail, ok } from '../../lib/response.js';
+import { enqueueProductsByAttribute } from '../../lib/search/outbox.js';
 import { requireAuth } from '../../middleware/auth.js';
 import { requirePermission } from '../../middleware/permission.js';
 
@@ -37,6 +41,27 @@ const NOT_FOUND = '属性不存在';
 const VALUE_NOT_FOUND = '属性或属性值不存在';
 const ATTRIBUTE_REFERENCED = '属性仍被类目模板、商品或 SKU 引用，无法删除';
 const VALUE_REFERENCED = '属性值已被商品或 SKU 使用，无法删除';
+const ATTRIBUTE_CHANGE_REFERENCED =
+  '属性仍被类目模板、商品或 SKU 引用，不能修改输入类型或值来源';
+const ATTRIBUTE_DISABLE_REFERENCED =
+  '属性仍被类目模板、商品或 SKU 引用，无法禁用';
+const VALUE_DISABLE_REFERENCED = '属性值已被商品或 SKU 使用，无法禁用';
+
+type DbExecutor =
+  | AppDatabase
+  | Parameters<Parameters<AppDatabase['transaction']>[0]>[0];
+
+type RouteErrorStatus = 400 | 404 | 409;
+
+class HttpFail extends Error {
+  readonly status: RouteErrorStatus;
+
+  constructor(status: RouteErrorStatus, message: string) {
+    super(message);
+    this.name = 'HttpFail';
+    this.status = status;
+  }
+}
 
 const attributeRoutes = new Hono<AppEnv>();
 
@@ -58,7 +83,9 @@ const numericValueSchema = z.union([z.number(), z.string(), z.null()], {
 
 const sortSchema = z
   .number({ error: '排序值必须为整数' })
-  .int({ error: '排序值必须为整数' });
+  .int({ error: '排序值必须为整数' })
+  .min(INT32_MIN, { error: '排序值超出范围' })
+  .max(INT32_MAX, { error: '排序值超出范围' });
 
 const listQuerySchema = z.object({
   inputType: z
@@ -148,6 +175,66 @@ const valueUpdateBodySchema = z.object({
   sort: sortSchema.optional(),
   status: statusSchema.optional(),
 });
+
+interface AttributeReferenceSummary {
+  attributeRel: boolean;
+  skuSpec: boolean;
+  template: boolean;
+}
+
+async function loadAttributeReferences(
+  db: DbExecutor,
+  attributeId: string,
+): Promise<AttributeReferenceSummary> {
+  const [[templateRef], [attributeRelRef], [skuSpecRef]] = await Promise.all([
+    db
+      .select({ categoryId: productCategoryAttribute.categoryId })
+      .from(productCategoryAttribute)
+      .where(eq(productCategoryAttribute.attributeId, attributeId))
+      .limit(1),
+    db
+      .select({ id: productAttributeValueRel.id })
+      .from(productAttributeValueRel)
+      .where(eq(productAttributeValueRel.attributeId, attributeId))
+      .limit(1),
+    db
+      .select({ id: productSkuSpecValue.id })
+      .from(productSkuSpecValue)
+      .where(eq(productSkuSpecValue.attributeId, attributeId))
+      .limit(1),
+  ]);
+  return {
+    attributeRel: Boolean(attributeRelRef),
+    skuSpec: Boolean(skuSpecRef),
+    template: Boolean(templateRef),
+  };
+}
+
+function hasAnyAttributeReference(refs: AttributeReferenceSummary): boolean {
+  return refs.template || refs.attributeRel || refs.skuSpec;
+}
+
+async function loadValueReferences(
+  db: DbExecutor,
+  valueId: string,
+): Promise<{ attributeRel: boolean; skuSpec: boolean }> {
+  const [[attributeRelRef], [skuSpecRef]] = await Promise.all([
+    db
+      .select({ id: productAttributeValueRel.id })
+      .from(productAttributeValueRel)
+      .where(eq(productAttributeValueRel.valueId, valueId))
+      .limit(1),
+    db
+      .select({ id: productSkuSpecValue.id })
+      .from(productSkuSpecValue)
+      .where(eq(productSkuSpecValue.attributeValueId, valueId))
+      .limit(1),
+  ]);
+  return {
+    attributeRel: Boolean(attributeRelRef),
+    skuSpec: Boolean(skuSpecRef),
+  };
+}
 
 async function loadAttributeDetail(db: AppDatabase, id: string) {
   const [attribute] = await db
@@ -435,63 +522,90 @@ attributeRoutes.put(
     }
     const { inputType, name, status, unit, valueSource } = parsed.data;
 
-    const [existing] = await c.var.db
-      .select({
-        id: productAttribute.id,
-        inputType: productAttribute.inputType,
-        valueSource: productAttribute.valueSource,
-      })
-      .from(productAttribute)
-      .where(eq(productAttribute.id, id))
-      .limit(1);
-    if (!existing) {
-      return fail(c, 404, NOT_FOUND);
-    }
+    try {
+      await c.var.db.transaction(async (tx) => {
+        // 锁定属性行，串行化禁用/改类型与模板绑定、预设值、商品值的并发写入
+        const [existing] = await tx
+          .select({
+            id: productAttribute.id,
+            inputType: productAttribute.inputType,
+            status: productAttribute.status,
+            valueSource: productAttribute.valueSource,
+          })
+          .from(productAttribute)
+          .where(eq(productAttribute.id, id))
+          .for('update');
+        if (!existing) {
+          throw new HttpFail(404, NOT_FOUND);
+        }
 
-    const changesInputType =
-      inputType !== undefined && inputType !== existing.inputType;
-    const changesValueSource =
-      valueSource !== undefined && valueSource !== existing.valueSource;
-    if (changesInputType || changesValueSource) {
-      const [valueCountRow] = await c.var.db
-        .select({ value: count() })
-        .from(productAttributeValue)
-        .where(eq(productAttributeValue.attributeId, id));
-      if ((valueCountRow?.value ?? 0) > 0) {
-        return fail(c, 400, '已有预设值，不能修改输入类型或值来源');
+        const changesInputType =
+          inputType !== undefined && inputType !== existing.inputType;
+        const changesValueSource =
+          valueSource !== undefined && valueSource !== existing.valueSource;
+        if (changesInputType || changesValueSource) {
+          const refs = await loadAttributeReferences(tx, id);
+          if (hasAnyAttributeReference(refs)) {
+            throw new HttpFail(409, ATTRIBUTE_CHANGE_REFERENCED);
+          }
+          const [valueCountRow] = await tx
+            .select({ value: count() })
+            .from(productAttributeValue)
+            .where(eq(productAttributeValue.attributeId, id));
+          if ((valueCountRow?.value ?? 0) > 0) {
+            throw new HttpFail(400, '已有预设值，不能修改输入类型或值来源');
+          }
+        }
+
+        // 仅在从启用变为禁用时检查引用；创建即 status=0 或重复提交 0 不在此拦截
+        if (status === 0 && existing.status !== 0) {
+          const refs = await loadAttributeReferences(tx, id);
+          if (hasAnyAttributeReference(refs)) {
+            throw new HttpFail(409, ATTRIBUTE_DISABLE_REFERENCED);
+          }
+        }
+
+        const updates: {
+          inputType?: string;
+          name?: string;
+          status?: number;
+          unit?: string;
+          valueSource?: string;
+        } = {};
+        if (name !== undefined) {
+          updates.name = name;
+        }
+        if (unit !== undefined) {
+          updates.unit = unit;
+        }
+        if (inputType !== undefined) {
+          updates.inputType = inputType;
+        }
+        if (valueSource !== undefined) {
+          updates.valueSource = valueSource;
+        }
+        if (status !== undefined) {
+          updates.status = status;
+        }
+
+        const [updated] = await tx
+          .update(productAttribute)
+          .set({ ...updates, updatedAt: new Date() })
+          .where(eq(productAttribute.id, id))
+          .returning({ id: productAttribute.id });
+        if (!updated) {
+          throw new HttpFail(404, NOT_FOUND);
+        }
+        // 仅输入类型/值来源影响搜索文档结构与字段映射；name/unit/status 变更无需重建
+        if (changesInputType || changesValueSource) {
+          await enqueueProductsByAttribute(tx, id);
+        }
+      });
+    } catch (error) {
+      if (error instanceof HttpFail) {
+        return fail(c, error.status, error.message);
       }
-    }
-
-    const updates: {
-      inputType?: string;
-      name?: string;
-      status?: number;
-      unit?: string;
-      valueSource?: string;
-    } = {};
-    if (name !== undefined) {
-      updates.name = name;
-    }
-    if (unit !== undefined) {
-      updates.unit = unit;
-    }
-    if (inputType !== undefined) {
-      updates.inputType = inputType;
-    }
-    if (valueSource !== undefined) {
-      updates.valueSource = valueSource;
-    }
-    if (status !== undefined) {
-      updates.status = status;
-    }
-
-    const [updated] = await c.var.db
-      .update(productAttribute)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(productAttribute.id, id))
-      .returning({ id: productAttribute.id });
-    if (!updated) {
-      return fail(c, 404, NOT_FOUND);
+      throw error;
     }
     const detail = await loadAttributeDetail(c.var.db, id);
     if (!detail) {
@@ -577,61 +691,68 @@ attributeRoutes.post(
     }
     const { numericValue, sort, status, valueText } = parsed.data;
 
-    const [attribute] = await c.var.db
-      .select({
-        id: productAttribute.id,
-        inputType: productAttribute.inputType,
-        valueSource: productAttribute.valueSource,
-      })
-      .from(productAttribute)
-      .where(eq(productAttribute.id, id))
-      .limit(1);
-    if (!attribute) {
-      return fail(c, 404, NOT_FOUND);
-    }
-    if (attribute.valueSource !== 'preset') {
-      return fail(c, 400, '只有预设值来源的属性可以新增属性值');
-    }
-
-    const [duplicate] = await c.var.db
-      .select({ id: productAttributeValue.id })
-      .from(productAttributeValue)
-      .where(
-        and(
-          eq(productAttributeValue.attributeId, id),
-          eq(productAttributeValue.valueText, valueText),
-        ),
-      )
-      .limit(1);
-    if (duplicate) {
-      return fail(c, 409, DUPLICATE_VALUE);
-    }
-
-    let numericValueForDb: null | string = null;
-    if (attribute.inputType === 'number') {
-      const parsedNumeric = parseAttributeNumericInput(numericValue);
-      if (parsedNumeric === null) {
-        return fail(c, 400, '数值属性预设值必须填写数字值');
-      }
-      numericValueForDb = parsedNumeric.toString();
-    }
-
     try {
-      const [created] = await c.var.db
-        .insert(productAttributeValue)
-        .values({
-          attributeId: id,
-          valueText,
-          numericValue: numericValueForDb,
-          sort,
-          status,
-        })
-        .returning();
-      if (!created) {
-        throw new Error('failed to create attribute value');
-      }
+      const created = await c.var.db.transaction(async (tx) => {
+        // 锁定属性行，避免与属性类型/值来源变更或并发新增预设值交错
+        const [attribute] = await tx
+          .select({
+            id: productAttribute.id,
+            inputType: productAttribute.inputType,
+            valueSource: productAttribute.valueSource,
+          })
+          .from(productAttribute)
+          .where(eq(productAttribute.id, id))
+          .for('update');
+        if (!attribute) {
+          throw new HttpFail(404, NOT_FOUND);
+        }
+        if (attribute.valueSource !== 'preset') {
+          throw new HttpFail(400, '只有预设值来源的属性可以新增属性值');
+        }
+
+        const [duplicate] = await tx
+          .select({ id: productAttributeValue.id })
+          .from(productAttributeValue)
+          .where(
+            and(
+              eq(productAttributeValue.attributeId, id),
+              eq(productAttributeValue.valueText, valueText),
+            ),
+          )
+          .limit(1);
+        if (duplicate) {
+          throw new HttpFail(409, DUPLICATE_VALUE);
+        }
+
+        let numericValueForDb: null | string = null;
+        if (attribute.inputType === 'number') {
+          const parsedNumeric = parseAttributeNumericInput(numericValue);
+          if (parsedNumeric === null) {
+            throw new HttpFail(400, '数值属性预设值必须填写数字值');
+          }
+          numericValueForDb = parsedNumeric.toString();
+        }
+
+        const [row] = await tx
+          .insert(productAttributeValue)
+          .values({
+            attributeId: id,
+            valueText,
+            numericValue: numericValueForDb,
+            sort,
+            status,
+          })
+          .returning();
+        if (!row) {
+          throw new Error('failed to create attribute value');
+        }
+        return row;
+      });
       return ok(c, created);
     } catch (error) {
+      if (error instanceof HttpFail) {
+        return fail(c, error.status, error.message);
+      }
       if (isUniqueViolation(error)) {
         return fail(c, 409, DUPLICATE_VALUE);
       }
@@ -666,91 +787,114 @@ attributeRoutes.put(
     }
     const { numericValue, sort, status, valueText } = parsed.data;
 
-    const [attribute] = await c.var.db
-      .select({
-        id: productAttribute.id,
-        inputType: productAttribute.inputType,
-      })
-      .from(productAttribute)
-      .where(eq(productAttribute.id, id))
-      .limit(1);
-    if (!attribute) {
-      return fail(c, 404, VALUE_NOT_FOUND);
-    }
-    const [existing] = await c.var.db
-      .select({ id: productAttributeValue.id })
-      .from(productAttributeValue)
-      .where(
-        and(
-          eq(productAttributeValue.id, valueId),
-          eq(productAttributeValue.attributeId, id),
-        ),
-      )
-      .limit(1);
-    if (!existing) {
-      return fail(c, 404, VALUE_NOT_FOUND);
-    }
-
-    if (valueText !== undefined) {
-      const [duplicate] = await c.var.db
-        .select({ id: productAttributeValue.id })
-        .from(productAttributeValue)
-        .where(
-          and(
-            eq(productAttributeValue.attributeId, id),
-            eq(productAttributeValue.valueText, valueText),
-            ne(productAttributeValue.id, valueId),
-          ),
-        )
-        .limit(1);
-      if (duplicate) {
-        return fail(c, 409, DUPLICATE_VALUE);
-      }
-    }
-
-    const updates: {
-      numericValue?: null | string;
-      sort?: number;
-      status?: number;
-      valueText?: string;
-    } = {};
-    if (valueText !== undefined) {
-      updates.valueText = valueText;
-    }
-    if (sort !== undefined) {
-      updates.sort = sort;
-    }
-    if (status !== undefined) {
-      updates.status = status;
-    }
-    if (numericValue !== undefined) {
-      if (attribute.inputType === 'number') {
-        const parsedNumeric = parseAttributeNumericInput(numericValue);
-        if (parsedNumeric === null) {
-          return fail(c, 400, '数值属性预设值必须填写数字值');
-        }
-        updates.numericValue = parsedNumeric.toString();
-      } else {
-        updates.numericValue = null;
-      }
-    }
-
     try {
-      const [updated] = await c.var.db
-        .update(productAttributeValue)
-        .set({ ...updates, updatedAt: new Date() })
-        .where(
-          and(
-            eq(productAttributeValue.id, valueId),
-            eq(productAttributeValue.attributeId, id),
-          ),
-        )
-        .returning();
-      if (!updated) {
-        return fail(c, 404, VALUE_NOT_FOUND);
-      }
+      const updated = await c.var.db.transaction(async (tx) => {
+        // 锁定属性行（与属性类型/值来源变更、预设值新增互斥）及当前预设值行
+        const [attribute] = await tx
+          .select({
+            id: productAttribute.id,
+            inputType: productAttribute.inputType,
+          })
+          .from(productAttribute)
+          .where(eq(productAttribute.id, id))
+          .for('update');
+        if (!attribute) {
+          throw new HttpFail(404, VALUE_NOT_FOUND);
+        }
+        const [existing] = await tx
+          .select({
+            id: productAttributeValue.id,
+            numericValue: productAttributeValue.numericValue,
+            status: productAttributeValue.status,
+            valueText: productAttributeValue.valueText,
+          })
+          .from(productAttributeValue)
+          .where(
+            and(
+              eq(productAttributeValue.id, valueId),
+              eq(productAttributeValue.attributeId, id),
+            ),
+          )
+          .for('update');
+        if (!existing) {
+          throw new HttpFail(404, VALUE_NOT_FOUND);
+        }
+
+        if (valueText !== undefined) {
+          const [duplicate] = await tx
+            .select({ id: productAttributeValue.id })
+            .from(productAttributeValue)
+            .where(
+              and(
+                eq(productAttributeValue.attributeId, id),
+                eq(productAttributeValue.valueText, valueText),
+                ne(productAttributeValue.id, valueId),
+              ),
+            )
+            .limit(1);
+          if (duplicate) {
+            throw new HttpFail(409, DUPLICATE_VALUE);
+          }
+        }
+
+        if (status === 0 && existing.status !== 0) {
+          const refs = await loadValueReferences(tx, valueId);
+          if (refs.attributeRel || refs.skuSpec) {
+            throw new HttpFail(409, VALUE_DISABLE_REFERENCED);
+          }
+        }
+
+        const plan = planAttributePresetValueUpdate(
+          attribute.inputType,
+          existing,
+          { numericValue, sort, status, valueText },
+        );
+        if (!plan.ok) {
+          throw new HttpFail(400, plan.error);
+        }
+
+        const now = new Date();
+        const [row] = await tx
+          .update(productAttributeValue)
+          .set({ ...plan.updates, updatedAt: now })
+          .where(
+            and(
+              eq(productAttributeValue.id, valueId),
+              eq(productAttributeValue.attributeId, id),
+            ),
+          )
+          .returning();
+        if (!row) {
+          throw new HttpFail(404, VALUE_NOT_FOUND);
+        }
+
+        // 同步商品 SPU 属性快照与 SKU 规格快照，保证详情与搜索读到最新展示值/数值
+        await tx
+          .update(productAttributeValueRel)
+          .set({
+            numericValue: row.numericValue,
+            valueText: row.valueText,
+            updatedAt: now,
+          })
+          .where(eq(productAttributeValueRel.valueId, valueId));
+        await tx
+          .update(productSkuSpecValue)
+          .set({
+            numericValue: row.numericValue,
+            valueText: row.valueText,
+            updatedAt: now,
+          })
+          .where(eq(productSkuSpecValue.attributeValueId, valueId));
+
+        // 同事务入队受影响商品的搜索重建
+        await enqueueProductsByAttribute(tx, id);
+        return row;
+      });
       return ok(c, updated);
     } catch (error) {
+      if (error instanceof HttpFail) {
+        return fail(c, error.status, error.message);
+      }
       if (isUniqueViolation(error)) {
         return fail(c, 409, DUPLICATE_VALUE);
       }
