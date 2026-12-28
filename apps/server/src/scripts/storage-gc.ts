@@ -10,10 +10,7 @@ import {
 } from '../db/schema.js';
 import { extractDetailImageKeys } from '../lib/product/detail-html.js';
 import { readStorageConfig } from '../lib/storage/config.js';
-import {
-  parseGcGraceHoursArgs,
-  readGcGraceHours,
-} from '../lib/storage/gc-config.js';
+import { parseGcArgs, readGcGraceHours } from '../lib/storage/gc-config.js';
 import { getStorage } from '../lib/storage/index.js';
 import { isPublicObjectKey } from '../lib/storage/policy.js';
 
@@ -42,15 +39,14 @@ async function collectReferencedKeys(): Promise<Set<string>> {
 }
 
 async function main() {
-  const args = process.argv.slice(2);
-  const dryRun = args.includes('--dry-run');
-  const parsedGraceHours = parseGcGraceHoursArgs(args);
-  if (parsedGraceHours.error !== undefined) {
-    console.error(`[storage:gc] ${parsedGraceHours.error}`);
+  const parsedArgs = parseGcArgs(process.argv.slice(2));
+  if (parsedArgs.error !== undefined) {
+    console.error(`[storage:gc] ${parsedArgs.error}`);
     process.exitCode = 1;
     return;
   }
-  const graceHours = parsedGraceHours.graceHours ?? readGcGraceHours();
+  const { dryRun } = parsedArgs;
+  const graceHours = parsedArgs.graceHours ?? readGcGraceHours();
 
   const config = readStorageConfig();
   const storage = getStorage();

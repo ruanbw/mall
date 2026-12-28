@@ -56,6 +56,45 @@ export function parseGcGraceHoursArgs(args: string[]): GcGraceHoursParseResult {
   return { graceHours: value };
 }
 
+export type GcArgsParseResult =
+  | { error: string; dryRun?: undefined; graceHours?: undefined }
+  | { dryRun: boolean; error?: undefined; graceHours: number | undefined };
+
+/**
+ * 解析 storage:gc 的完整命令行参数。仅接受 --dry-run 与 --grace-hours，
+ * 任何未知参数（例如拼错的 --dryrun）都必须报错退出，避免误把删除模式当 dry-run。
+ */
+export function parseGcArgs(args: string[]): GcArgsParseResult {
+  let dryRun = false;
+  const graceArgs: string[] = [];
+  for (let index = 0; index < args.length; index++) {
+    const arg = args[index] ?? '';
+    if (arg === '--dry-run') {
+      dryRun = true;
+      continue;
+    }
+    if (arg === GRACE_HOURS_FLAG) {
+      graceArgs.push(arg);
+      const next = args[index + 1];
+      if (next !== undefined && !next.startsWith('--')) {
+        graceArgs.push(next);
+        index += 1;
+      }
+      continue;
+    }
+    if (arg.startsWith(`${GRACE_HOURS_FLAG}=`)) {
+      graceArgs.push(arg);
+      continue;
+    }
+    return { error: `unknown argument: ${arg}` };
+  }
+  const parsed = parseGcGraceHoursArgs(graceArgs);
+  if (parsed.error !== undefined) {
+    return { error: parsed.error };
+  }
+  return { dryRun, graceHours: parsed.graceHours };
+}
+
 /**
  * 读取 STORAGE_GC_GRACE_HOURS；缺失或非法（非有限数、<=0）时回退到 24 小时。
  */

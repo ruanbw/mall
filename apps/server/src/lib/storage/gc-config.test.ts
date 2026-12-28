@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   DEFAULT_GC_GRACE_HOURS,
+  parseGcArgs,
   parseGcGraceHoursArgs,
   readGcGraceHours,
 } from './gc-config.js';
@@ -42,6 +43,37 @@ describe('parseGcGraceHoursArgs', () => {
     const result = parseGcGraceHoursArgs(args);
     expect(result.error).toBeTruthy();
     expect(result.graceHours).toBeUndefined();
+  });
+});
+
+describe('parseGcArgs', () => {
+  it('parses dry-run and grace hours together', () => {
+    expect(parseGcArgs([])).toEqual({ dryRun: false, graceHours: undefined });
+    expect(parseGcArgs(['--dry-run'])).toEqual({
+      dryRun: true,
+      graceHours: undefined,
+    });
+    expect(
+      parseGcArgs(['--dry-run', '--grace-hours', '36']),
+    ).toEqual({ dryRun: true, graceHours: 36 });
+    expect(parseGcArgs(['--grace-hours=12'])).toEqual({
+      dryRun: false,
+      graceHours: 12,
+    });
+  });
+
+  it.each([
+    ['--dryrun'],
+    ['--dry-run', '--unknown'],
+    ['--dry-run', 'extra'],
+    ['--grace-hours', 'abc'],
+    ['--grace-hours'],
+    ['--grace-hours', '--dry-run'],
+    ['--grace-hours=1', '--grace-hours=2'],
+  ])('rejects invalid or unknown arguments %j', (...args: string[]) => {
+    const result = parseGcArgs(args);
+    expect(result.error).toBeTruthy();
+    expect(result.dryRun).toBeUndefined();
   });
 });
 
