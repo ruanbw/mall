@@ -14,6 +14,10 @@ export interface AdminAccess {
   roles: string[];
 }
 
+type DbExecutor =
+  | AppDatabase
+  | Parameters<Parameters<AppDatabase['transaction']>[0]>[0];
+
 const SUPER_ROLE = 'super';
 
 /**
@@ -22,7 +26,7 @@ const SUPER_ROLE = 'super';
  * - 其它情况：返回其启用角色关联的权限码去重列表。
  */
 export async function getAdminAccess(
-  db: AppDatabase,
+  db: DbExecutor,
   userId: string,
 ): Promise<AdminAccess> {
   const roleRows = await db

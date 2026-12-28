@@ -148,13 +148,19 @@ async function loadActiveSuperUserIds(tx: DbTx): Promise<string[]> {
     .from(sysUser)
     .innerJoin(sysUserRole, eq(sysUserRole.userId, sysUser.id))
     .innerJoin(sysRole, eq(sysRole.id, sysUserRole.roleId))
-    .where(and(eq(sysUser.status, 1), eq(sysRole.code, SUPER_ROLE_CODE)));
+    .where(
+      and(
+        eq(sysUser.status, 1),
+        eq(sysRole.status, 1),
+        eq(sysRole.code, SUPER_ROLE_CODE),
+      ),
+    );
   return rows.map((row) => row.id);
 }
 
 /** 解析操作者是否为 super（以 getAdminAccess 返回的启用角色为准） */
 async function resolveOperatorIsSuper(
-  db: AppDatabase,
+  db: DbTx,
   operatorId: string,
 ): Promise<boolean> {
   const access = await getAdminAccess(db, operatorId);
@@ -303,13 +309,14 @@ systemUserRoutes.post(
       parsed.data;
     const requestedRoleIds = uniqueIds(roleIds);
     const operator = c.get('adminUser');
-    const operatorIsSuper = await resolveOperatorIsSuper(c.var.db, operator.id);
     // scrypt 较耗时，放在事务外；事务内只做校验与写入
     const passwordHash = await hashPassword(password);
 
     try {
       const created = await c.var.db.transaction(async (tx) => {
         await lockSuperRole(tx);
+        // 在拿到 super 角色行锁后读取操作者权限，避免并发撤销 super 后仍按旧权限放行
+        const operatorIsSuper = await resolveOperatorIsSuper(tx, operator.id);
         const roles = await lockRequestedRoles(tx, requestedRoleIds);
         if (roles.length !== requestedRoleIds.length) {
           throw new HttpFail(400, ROLE_NOT_FOUND_MESSAGE);
@@ -378,7 +385,6 @@ systemUserRoutes.put(
     const { avatar, password, realName, roleIds, status } = parsed.data;
     const requestedRoleIds = roleIds ? uniqueIds(roleIds) : undefined;
     const operator = c.get('adminUser');
-    const operatorIsSuper = await resolveOperatorIsSuper(c.var.db, operator.id);
     const passwordHash =
       password === undefined ? undefined : await hashPassword(password);
     // 禁用账号或重置 password：递增 tokenVersion 并在提交后吊销全部会话
@@ -390,6 +396,8 @@ systemUserRoutes.put(
     try {
       const updated = await c.var.db.transaction(async (tx) => {
         await lockSuperRole(tx);
+        // 在拿到 super 角色行锁后读取操作者权限，避免并发撤销 super 后仍按旧权限放行
+        const operatorIsSuper = await resolveOperatorIsSuper(tx, operator.id);
         const [existing] = await tx
           .select({ id: sysUser.id, status: sysUser.status })
           .from(sysUser)
@@ -509,11 +517,12 @@ systemUserRoutes.delete(
     }
     const id = idParsed.data;
     const operator = c.get('adminUser');
-    const operatorIsSuper = await resolveOperatorIsSuper(c.var.db, operator.id);
 
     try {
       const deleted = await c.var.db.transaction(async (tx) => {
         await lockSuperRole(tx);
+        // 在拿到 super 角色行锁后读取操作者权限，避免并发撤销 super 后仍按旧权限放行
+        const operatorIsSuper = await resolveOperatorIsSuper(tx, operator.id);
         const [existing] = await tx
           .select({ id: sysUser.id, status: sysUser.status })
           .from(sysUser)
