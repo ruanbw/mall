@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { ATTRIBUTE_DEFS, BRAND_DEFS } from './generator.js';
-import { ensureAttributes, ensureBrands } from './seed-entities.js';
+import {
+  ensureAttributes,
+  ensureBrands,
+  ensureCategories,
+} from './seed-entities.js';
 
 interface RecordedCall {
   method: string;
@@ -259,6 +263,42 @@ describe('ensureBrands', () => {
 
     await expect(ensureBrands(api)).rejects.toThrow(
       `品牌「${brand.name}」已存在但处于禁用状态`,
+    );
+    expect(calls.some((call) => call.method === 'POST')).toBe(false);
+  });
+});
+
+describe('ensureCategories', () => {
+  it('rejects a disabled top-level 数码 category', async () => {
+    const { api, calls } = createFakeApi(({ method, path }) => {
+      if (method === 'GET' && path === '/product/categories/tree') {
+        return [
+          {
+            children: [
+              {
+                children: [],
+                id: 'phone-id',
+                isLeaf: true,
+                name: '手机',
+                parentId: 'digital-id',
+                slug: 'phones',
+                status: 1,
+              },
+            ],
+            id: 'digital-id',
+            isLeaf: false,
+            name: '数码',
+            parentId: null,
+            slug: 'digital',
+            status: 0,
+          },
+        ];
+      }
+      throw new Error(`unexpected request ${method} ${path}`);
+    });
+
+    await expect(ensureCategories(api)).rejects.toThrow(
+      '顶级分类「数码」已禁用，请先启用后再导入',
     );
     expect(calls.some((call) => call.method === 'POST')).toBe(false);
   });

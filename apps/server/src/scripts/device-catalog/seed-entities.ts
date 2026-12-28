@@ -1,11 +1,12 @@
 import type {
   AttributeDef,
   BrandKey,
+  CategoryKey,
   InputType,
   ValueSource,
 } from './generator.js';
 
-import { ATTRIBUTE_DEFS, BRAND_DEFS } from './generator.js';
+import { ATTRIBUTE_DEFS, BRAND_DEFS, CATEGORY_DEFS } from './generator.js';
 
 export interface ApiAttributeValue {
   id: string;
@@ -55,6 +56,16 @@ interface ApiBrandListItem {
   name: string;
   slug: string;
   status: number;
+}
+
+export interface ApiCategoryNode {
+  id: string;
+  name: string;
+  slug: string;
+  parentId: null | string;
+  isLeaf: boolean;
+  status: number;
+  children?: ApiCategoryNode[];
 }
 
 const PAGE_SIZE = 100;
@@ -267,4 +278,90 @@ export async function ensureBrands(
       : '[device-catalog] 品牌已就绪，无需新建',
   );
   return brandIds;
+}
+
+function flattenCategoryTree(
+  nodes: readonly ApiCategoryNode[],
+): ApiCategoryNode[] {
+  const result: ApiCategoryNode[] = [];
+  const visit = (list: readonly ApiCategoryNode[]): void => {
+    for (const node of list) {
+      result.push(node);
+      if (node.children) {
+        visit(node.children);
+      }
+    }
+  };
+  visit(nodes);
+  return result;
+}
+
+export async function ensureCategories(
+  api: SeedApiClient,
+): Promise<Map<CategoryKey, string>> {
+  const tree = await api.request<ApiCategoryNode[]>(
+    'GET',
+    '/product/categories/tree',
+  );
+  const flattened = flattenCategoryTree(tree);
+  const digitalRoot = flattened.find(
+    (node) => node.name === '数码' && node.parentId === null,
+  );
+  if (!digitalRoot) {
+    throw new Error('未找到顶级分类「数码」，请先初始化类目数据');
+  }
+  if (digitalRoot.status !== 1) {
+    throw new Error('顶级分类「数码」已禁用，请先启用后再导入');
+  }
+  const categoryIds = new Map<CategoryKey, string>();
+  let createdCount = 0;
+  for (const category of CATEGORY_DEFS) {
+    const matches = flattened.filter(
+      (node) => node.name === category.name && node.parentId === digitalRoot.id,
+    );
+    if (matches.length > 1) {
+      throw new Error(
+        `分类「${category.name}」在「数码」下存在多个同名节点，无法确定导入目标`,
+      );
+    }
+    const existing = matches[0];
+    if (existing) {
+      if (!existing.isLeaf) {
+        throw new Error(`分类「${category.name}」不是叶子分类，不能挂载商品`);
+      }
+      if (existing.status !== 1) {
+        throw new Error(`分类「${category.name}」已禁用，请先启用后再导入`);
+      }
+      categoryIds.set(category.key, existing.id);
+      continue;
+    }
+    if (category.key === 'phone') {
+      throw new Error('未找到现有叶子分类「手机」（父级应为「数码」）');
+    }
+    const slugConflict = flattened.find((node) => node.slug === category.slug);
+    if (slugConflict) {
+      throw new Error(
+        `分类 slug「${category.slug}」已被「${slugConflict.name}」占用，无法创建「${category.name}」`,
+      );
+    }
+    const created = await api.request<{ id: string }>(
+      'POST',
+      '/product/categories',
+      {
+        name: category.name,
+        parentId: digitalRoot.id,
+        slug: category.slug,
+        sort: category.sort,
+        status: 1,
+      },
+    );
+    categoryIds.set(category.key, created.id);
+    createdCount += 1;
+  }
+  console.log(
+    createdCount > 0
+      ? `[device-catalog] 分类准备完成：新建 ${createdCount} 个叶子类目`
+      : '[device-catalog] 分类已就绪，无需新建',
+  );
+  return categoryIds;
 }
