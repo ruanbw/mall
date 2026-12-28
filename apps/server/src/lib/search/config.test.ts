@@ -75,12 +75,24 @@ describe('search config', () => {
         NODE_ENV: 'production',
       }),
     ).toThrow(/at least 16 characters/);
+    expect(() =>
+      readSearchConfig({
+        MEILI_MASTER_KEY: 'short-key',
+        NODE_ENV: ' Production ',
+      }),
+    ).toThrow(/at least 16 characters/);
     expect(
       readSearchConfig({
         MEILI_MASTER_KEY: 'short-key',
         NODE_ENV: 'development',
       }).masterKey,
     ).toBe('short-key');
+    expect(
+      readSearchConfig({
+        MEILI_MASTER_KEY: MASTER_KEY,
+        NODE_ENV: ' Production ',
+      }).env,
+    ).toBe('production');
     expect(
       readSearchConfig({
         MEILI_MASTER_KEY: MASTER_KEY,
@@ -108,6 +120,14 @@ describe('search config', () => {
     expect(() =>
       readSearchConfig(
         { MEILI_MASTER_KEY: MASTER_KEY, NODE_ENV: 'production' },
+        {
+          requireMaster: false,
+        },
+      ),
+    ).toThrow('MEILI_SEARCH_KEY is not set');
+    expect(() =>
+      readSearchConfig(
+        { MEILI_MASTER_KEY: MASTER_KEY, NODE_ENV: 'PRODUCTION' },
         {
           requireMaster: false,
         },
@@ -144,6 +164,9 @@ describe('search config', () => {
     expect(() => resolveSearchApiKey(production, 'search')).toThrow(
       'MEILI_SEARCH_KEY is not set',
     );
+    expect(() =>
+      resolveSearchApiKey({ ...production, env: ' Production ' }, 'search'),
+    ).toThrow('MEILI_SEARCH_KEY is not set');
     expect(
       resolveSearchApiKey(
         { ...production, searchKey: 'readonly-key' },
