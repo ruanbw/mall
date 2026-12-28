@@ -4,6 +4,7 @@ import { serve } from '@hono/node-server';
 
 import app from './app.js';
 import { closeDb } from './db/client.js';
+import { closeServer } from './lib/http-server.js';
 import { closeRedis } from './lib/redis.js';
 
 const port = Number(process.env.PORT) || 8080;
@@ -26,7 +27,7 @@ const shutdown = async (signal: string) => {
   }
   isShuttingDown = true;
   console.log(`Received ${signal}, shutting down...`);
-  server.close();
+  await closeServer(server);
   await Promise.allSettled([closeDb(), closeRedis()]);
 };
 
