@@ -74,8 +74,6 @@ export namespace ProductApi {
 
   export interface ProductDetail extends ProductListItem {
     attributes: ProductAttributeItem[];
-    brands: Array<{ brandId: string; name: string }>;
-    categories: Array<{ categoryId: string; name: string }>;
     description: string;
     images: ProductImage[];
     skus: ProductSkuItem[];
@@ -120,9 +118,7 @@ export namespace ProductApi {
   export interface SaveParams {
     attributes?: AttributeValueInput[];
     brandId: string;
-    brandIds?: string[];
     categoryId: string;
-    categoryIds?: string[];
     description?: string;
     images?: Array<{ objectKey: string; sort?: number }>;
     name: string;

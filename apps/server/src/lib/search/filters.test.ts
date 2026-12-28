@@ -218,7 +218,7 @@ describe('buildMeiliSearchParams', () => {
     };
     expect(buildMeiliSearchParams(query, ATTRIBUTES)).toEqual({
       filter: [
-        `brand_ids = "${BRAND_ID}"`,
+        `brand_id = "${BRAND_ID}"`,
         `category_ids = "${CATEGORY_ID}"`,
         'max_price >= 100',
         'min_price <= 500',
@@ -231,7 +231,7 @@ describe('buildMeiliSearchParams', () => {
       ],
       sort: ['min_price:asc'],
       facets: [
-        'brand_ids',
+        'brand_id',
         'category_ids',
         'attr_color',
         'attr_is_new',
@@ -250,7 +250,7 @@ describe('buildMeiliSearchParams', () => {
     expect(params.filter).toEqual([]);
     expect(params.sort).toBeUndefined();
     expect(params.facets).toEqual([
-      'brand_ids',
+      'brand_id',
       'category_ids',
       'attr_color',
       'attr_is_new',

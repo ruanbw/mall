@@ -421,7 +421,7 @@ export function buildMeiliSearchParams(
   const filter: string[] = [];
 
   if (query.brandId !== undefined) {
-    filter.push(`brand_ids = ${quoteFilterValue(query.brandId)}`);
+    filter.push(`brand_id = ${quoteFilterValue(query.brandId)}`);
   }
   if (query.categoryId !== undefined) {
     filter.push(`category_ids = ${quoteFilterValue(query.categoryId)}`);
@@ -482,7 +482,7 @@ export function buildMeiliSearchParams(
     }
   }
 
-  const facetSet = new Set<string>(['brand_ids', 'category_ids']);
+  const facetSet = new Set<string>(['brand_id', 'category_ids']);
   const sortedAttributes = attributes.toSorted((left, right) =>
     compareText(left.code, right.code),
   );

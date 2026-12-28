@@ -22,19 +22,17 @@ const BASE_PRODUCT: SpuDocInput['product'] = {
 function makeInput(overrides: Partial<SpuDocInput> = {}): SpuDocInput {
   return {
     product: BASE_PRODUCT,
-    defaultBrand: {
+    brand: {
       id: 'brand-default',
-      name: '默认品牌',
-      slug: 'default-brand',
+      name: '品牌',
+      slug: 'brand',
     },
-    extraBrands: [],
-    defaultCategory: {
+    category: {
       id: 'cat-leaf',
       name: 'T恤',
       slug: 'tshirt',
       ancestorIds: ['cat-parent', 'cat-root'],
     },
-    extraCategories: [],
     categoryNameById: { 'cat-parent': '男装', 'cat-root': '服饰' },
     categorySlugById: { 'cat-parent': 'menswear', 'cat-root': 'clothing' },
     attributeValues: [],
@@ -168,28 +166,15 @@ describe('buildSpuSearchDocument', () => {
     expect(buildSpuSearchDocument(makeInput({ skus: [] }))).toBeNull();
   });
 
-  it('builds core fields, dedupes brands and expands category ancestors', () => {
+  it('builds core fields, single brand and expanded category ancestors', () => {
     const doc = buildDoc(
       makeInput({
-        extraBrands: [
-          { id: 'brand-extra', name: '附加品牌', slug: 'extra-brand' },
-          { id: 'brand-default', name: '重复默认', slug: 'duplicate-default' },
-          { id: 'brand-extra', name: '重复附加', slug: 'duplicate-extra' },
-        ],
-        defaultCategory: {
+        category: {
           id: 'cat-leaf',
           name: 'T恤',
           slug: 'tshirt',
           ancestorIds: ['cat-parent', 'cat-root', 'cat-parent'],
         },
-        extraCategories: [
-          {
-            id: 'cat-extra',
-            name: '活动',
-            slug: 'promo',
-            ancestorIds: ['cat-root', 'cat-missing', 'cat-extra'],
-          },
-        ],
         skus: [
           {
             id: 'sku-1',
@@ -229,30 +214,18 @@ describe('buildSpuSearchDocument', () => {
     expect(doc.name).toBe('测试手机');
     expect(doc.subtitle).toBe('副标题');
     expect(doc.description).toBe('商品描述');
-    expect(doc.default_brand_id).toBe('brand-default');
-    expect(doc.default_brand_name).toBe('默认品牌');
-    expect(doc.default_brand_slug).toBe('default-brand');
-    expect(doc.brand_ids).toEqual(['brand-default', 'brand-extra']);
-    expect(doc.brand_names).toEqual(['默认品牌', '附加品牌']);
-    expect(doc.brand_slugs).toEqual(['default-brand', 'extra-brand']);
-    expect(doc.default_category_id).toBe('cat-leaf');
-    expect(doc.default_category_name).toBe('T恤');
-    expect(doc.default_category_slug).toBe('tshirt');
-    expect(doc.category_ids).toEqual([
-      'cat-leaf',
-      'cat-parent',
-      'cat-root',
-      'cat-extra',
-      'cat-missing',
-    ]);
-    expect(doc.category_names).toEqual(['T恤', '男装', '服饰', '活动', '']);
-    expect(doc.category_slugs).toEqual([
-      'tshirt',
-      'menswear',
-      'clothing',
-      'promo',
-      '',
-    ]);
+    expect(doc.brand_id).toBe('brand-default');
+    expect(doc.brand_name).toBe('品牌');
+    expect(doc.brand_slug).toBe('brand');
+    expect(doc.category_id).toBe('cat-leaf');
+    expect(doc.category_name).toBe('T恤');
+    expect(doc.category_slug).toBe('tshirt');
+    expect(doc.category_ids).toEqual(['cat-leaf', 'cat-parent', 'cat-root']);
+    expect(doc.category_names).toEqual(['T恤', '男装', '服饰']);
+    expect(doc.category_slugs).toEqual(['tshirt', 'menswear', 'clothing']);
+    expect(doc).not.toHaveProperty('brand_ids');
+    expect(doc).not.toHaveProperty('default_brand_id');
+    expect(doc).not.toHaveProperty('default_category_id');
     expect(doc.attr_text).toBe('');
     expect(doc.spec_keys).toEqual(['color=red', 'color=blue']);
     expect(doc.min_price).toBe(10.5);

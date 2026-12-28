@@ -24,9 +24,7 @@ import {
   productAttributeValue,
   productAttributeValueRel,
   productBrand,
-  productBrandRel,
   productCategory,
-  productCategoryRel,
   productImage,
   productSku,
   productSkuSpecValue,
@@ -154,19 +152,9 @@ const productBaseShape = {
     .array(attributeInputSchema, { error: '属性列表格式不正确' })
     .optional(),
   brandId: z.string({ error: '品牌 ID 格式不正确' }).min(1, '品牌 ID 不能为空'),
-  brandIds: z
-    .array(z.string({ error: '品牌 ID 格式不正确' }), {
-      error: '品牌列表格式不正确',
-    })
-    .optional(),
   categoryId: z
     .string({ error: '分类 ID 格式不正确' })
     .min(1, '分类 ID 不能为空'),
-  categoryIds: z
-    .array(z.string({ error: '分类 ID 格式不正确' }), {
-      error: '分类列表格式不正确',
-    })
-    .optional(),
   description: z.string({ error: '商品描述格式不正确' }).optional(),
   images: z
     .array(imageInputSchema, { error: '图片列表格式不正确' })
@@ -259,9 +247,7 @@ interface NormalizedImageInput {
 interface ProductWriteInput {
   attributes: SpuAttributeInput[];
   brandId: string;
-  brandIds: string[];
   categoryId: string;
-  categoryIds: string[];
   description: string;
   images: NormalizedImageInput[];
   name: string;
@@ -275,8 +261,6 @@ interface ProductWriteInput {
 
 interface PreparedProductData {
   attributes: NormalizedSpuAttribute[];
-  extraBrandIds: string[];
-  extraCategoryIds: string[];
   skus: NormalizedSku[];
 }
 
@@ -356,9 +340,7 @@ function normalizeImageInputs(
 function buildWriteInput(params: {
   attributes?: SpuAttributeInput[];
   brandId: string;
-  brandIds?: string[];
   categoryId: string;
-  categoryIds?: string[];
   description?: string;
   images?: Array<{ objectKey: string; sort?: number }>;
   name: string;
@@ -372,9 +354,7 @@ function buildWriteInput(params: {
   return {
     attributes: params.attributes ?? [],
     brandId: params.brandId,
-    brandIds: params.brandIds ?? [],
     categoryId: params.categoryId,
-    categoryIds: params.categoryIds ?? [],
     description: params.description ?? '',
     images: normalizeImageInputs(params.images ?? []),
     name: params.name,
@@ -474,27 +454,6 @@ async function loadProductDetail(db: DbExecutor, productId: string) {
     .from(productImage)
     .where(eq(productImage.productId, productId))
     .orderBy(asc(productImage.sort), asc(productImage.id));
-  const brandRows = await db
-    .select({
-      brandId: productBrandRel.brandId,
-      name: productBrand.name,
-    })
-    .from(productBrandRel)
-    .innerJoin(productBrand, eq(productBrand.id, productBrandRel.brandId))
-    .where(eq(productBrandRel.productId, productId))
-    .orderBy(asc(productBrand.sort), asc(productBrand.name));
-  const categoryRows = await db
-    .select({
-      categoryId: productCategoryRel.categoryId,
-      name: productCategory.name,
-    })
-    .from(productCategoryRel)
-    .innerJoin(
-      productCategory,
-      eq(productCategory.id, productCategoryRel.categoryId),
-    )
-    .where(eq(productCategoryRel.productId, productId))
-    .orderBy(asc(productCategory.sort), asc(productCategory.name));
   const attributeRows = await db
     .select({
       attributeId: productAttributeValueRel.attributeId,
@@ -608,8 +567,6 @@ async function loadProductDetail(db: DbExecutor, productId: string) {
     attributes: attributeRows,
     brandId: row.brandId,
     brandName: row.brandName,
-    brands: brandRows,
-    categories: categoryRows,
     categoryId: row.categoryId,
     categoryName: row.categoryName,
     createdAt: row.createdAt,
@@ -633,69 +590,34 @@ async function loadProductDetail(db: DbExecutor, productId: string) {
 async function validateBrandAndCategoryRefs(
   tx: DbExecutor,
   input: ProductWriteInput,
-): Promise<{ extraBrandIds: string[]; extraCategoryIds: string[] }> {
-  const extraBrandIds = [...new Set(input.brandIds)].filter(
-    (brandId) => brandId !== input.brandId,
-  );
-  const extraCategoryIds = [...new Set(input.categoryIds)].filter(
-    (categoryId) => categoryId !== input.categoryId,
-  );
-
+): Promise<void> {
   if (!isUuidLike(input.brandId)) {
-    throw new HttpFail(400, '默认品牌不存在');
+    throw new HttpFail(400, '品牌不存在');
   }
-  const [defaultBrand] = await tx
+  const [brand] = await tx
     .select({ id: productBrand.id })
     .from(productBrand)
     .where(eq(productBrand.id, input.brandId))
     .limit(1);
-  if (!defaultBrand) {
-    throw new HttpFail(400, '默认品牌不存在');
-  }
-
-  if (extraBrandIds.some((brandId) => !isUuidLike(brandId))) {
-    throw new HttpFail(400, '附加品牌不存在');
-  }
-  if (extraBrandIds.length > 0) {
-    const brandRows = await tx
-      .select({ id: productBrand.id })
-      .from(productBrand)
-      .where(inArray(productBrand.id, extraBrandIds));
-    if (brandRows.length !== extraBrandIds.length) {
-      throw new HttpFail(400, '附加品牌不存在');
-    }
+  if (!brand) {
+    throw new HttpFail(400, '品牌不存在');
   }
 
   if (!isUuidLike(input.categoryId)) {
-    throw new HttpFail(400, '默认分类不存在');
+    throw new HttpFail(400, '分类不存在');
   }
-  const [defaultCategory] = await tx
+  const [category] = await tx
     .select({ id: productCategory.id, isLeaf: productCategory.isLeaf })
     .from(productCategory)
     .where(eq(productCategory.id, input.categoryId))
-    // 共享锁阻止并发的分类树移动/删除把默认分类变为非叶子或删除；配合分类侧 FOR UPDATE
+    // 共享锁阻止并发的分类树移动/删除把商品分类变为非叶子或删除；配合分类侧 FOR UPDATE
     .for('share');
-  if (!defaultCategory) {
-    throw new HttpFail(400, '默认分类不存在');
+  if (!category) {
+    throw new HttpFail(400, '分类不存在');
   }
-  if (!defaultCategory.isLeaf) {
+  if (!category.isLeaf) {
     throw new HttpFail(400, '商品只能挂载叶子分类');
   }
-
-  if (extraCategoryIds.some((categoryId) => !isUuidLike(categoryId))) {
-    throw new HttpFail(400, '附加分类不存在');
-  }
-  if (extraCategoryIds.length > 0) {
-    const categoryRows = await tx
-      .select({ id: productCategory.id })
-      .from(productCategory)
-      .where(inArray(productCategory.id, extraCategoryIds));
-    if (categoryRows.length !== extraCategoryIds.length) {
-      throw new HttpFail(400, '附加分类不存在');
-    }
-  }
-
-  return { extraBrandIds, extraCategoryIds };
 }
 
 async function loadPresetValues(
@@ -824,11 +746,10 @@ async function prepareProductData(
   input: ProductWriteInput,
   existingProductId: null | string,
 ): Promise<PreparedProductData> {
-  const { extraBrandIds, extraCategoryIds } =
-    await validateBrandAndCategoryRefs(tx, input);
+  await validateBrandAndCategoryRefs(tx, input);
   const template = await loadEffectiveCategoryTemplate(tx, input.categoryId);
   if (!template) {
-    throw new HttpFail(400, '默认分类不存在');
+    throw new HttpFail(400, '分类不存在');
   }
 
   const valueIdSet = new Set<string>();
@@ -892,8 +813,6 @@ async function prepareProductData(
   await checkSkuCodeConflicts(tx, skusResult.value, existingProductId);
   return {
     attributes: attributesResult.value,
-    extraBrandIds,
-    extraCategoryIds,
     skus: skusResult.value,
   };
 }
@@ -981,21 +900,6 @@ async function insertRelations(
   prepared: PreparedProductData,
   images: NormalizedImageInput[],
 ): Promise<void> {
-  if (prepared.extraBrandIds.length > 0) {
-    await tx
-      .insert(productBrandRel)
-      .values(
-        prepared.extraBrandIds.map((brandId) => ({ brandId, productId })),
-      );
-  }
-  if (prepared.extraCategoryIds.length > 0) {
-    await tx.insert(productCategoryRel).values(
-      prepared.extraCategoryIds.map((categoryId) => ({
-        categoryId,
-        productId,
-      })),
-    );
-  }
   if (images.length > 0) {
     await tx.insert(productImage).values(
       images.map((image) => ({
@@ -1048,25 +952,13 @@ productItemRoutes.get(
       conditions.push(eq(product.status, status));
     }
     if (brandId) {
-      conditions.push(
-        sql`(${product.brandId} = ${brandId}::uuid OR EXISTS (SELECT 1 FROM product_brand_rel r WHERE r.product_id = ${product.id} AND r.brand_id = ${brandId}::uuid))`,
-      );
+      conditions.push(eq(product.brandId, brandId));
     }
     if (categoryId) {
       conditions.push(
-        sql`(
-          ${product.categoryId} IN (
-            SELECT c.id FROM product_category c
-            WHERE c.id = ${categoryId}::uuid OR ${categoryId}::uuid = ANY(c.ancestor_ids)
-          )
-          OR EXISTS (
-            SELECT 1 FROM product_category_rel r
-            WHERE r.product_id = ${product.id}
-              AND r.category_id IN (
-                SELECT c.id FROM product_category c
-                WHERE c.id = ${categoryId}::uuid OR ${categoryId}::uuid = ANY(c.ancestor_ids)
-              )
-          )
+        sql`${product.categoryId} IN (
+          SELECT c.id FROM product_category c
+          WHERE c.id = ${categoryId}::uuid OR ${categoryId}::uuid = ANY(c.ancestor_ids)
         )`,
       );
     }
@@ -1293,12 +1185,6 @@ productItemRoutes.put(
           })
           .where(eq(product.id, id));
         await tx.delete(productImage).where(eq(productImage.productId, id));
-        await tx
-          .delete(productBrandRel)
-          .where(eq(productBrandRel.productId, id));
-        await tx
-          .delete(productCategoryRel)
-          .where(eq(productCategoryRel.productId, id));
         await tx
           .delete(productAttributeValueRel)
           .where(eq(productAttributeValueRel.productId, id));

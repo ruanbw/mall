@@ -46,10 +46,8 @@ export interface SpuDocInput {
     createdAt: Date;
     updatedAt: Date;
   };
-  defaultBrand: SpuDocBrand;
-  extraBrands: SpuDocBrand[];
-  defaultCategory: SpuDocCategory;
-  extraCategories: SpuDocCategory[];
+  brand: SpuDocBrand;
+  category: SpuDocCategory;
   categoryNameById: Record<string, string>;
   categorySlugById: Record<string, string>;
   attributeValues: SpuDocAttributeValue[];
@@ -62,51 +60,24 @@ interface AttributeGroup {
   inputType: string;
 }
 
-function buildBrandFields(input: SpuDocInput): {
-  brandIds: string[];
-  brandNames: string[];
-  brandSlugs: string[];
-} {
-  const seen = new Set<string>();
-  const brandIds: string[] = [];
-  const brandNames: string[] = [];
-  const brandSlugs: string[] = [];
-  for (const brand of [input.defaultBrand, ...input.extraBrands]) {
-    if (seen.has(brand.id)) {
-      continue;
-    }
-    seen.add(brand.id);
-    brandIds.push(brand.id);
-    brandNames.push(brand.name);
-    brandSlugs.push(brand.slug);
-  }
-  return { brandIds, brandNames, brandSlugs };
-}
-
 function buildCategoryFields(input: SpuDocInput): {
   categoryIds: string[];
   categoryNames: string[];
   categorySlugs: string[];
 } {
-  const selfNames = new Map<string, string>();
-  const selfSlugs = new Map<string, string>();
-  for (const category of [input.defaultCategory, ...input.extraCategories]) {
-    selfNames.set(category.id, category.name);
-    selfSlugs.set(category.id, category.slug);
-  }
   const resolveName = (id: string): string => {
     const fromMap = input.categoryNameById[id];
     if (fromMap !== undefined && fromMap.length > 0) {
       return fromMap;
     }
-    return selfNames.get(id) ?? '';
+    return id === input.category.id ? input.category.name : '';
   };
   const resolveSlug = (id: string): string => {
     const fromMap = input.categorySlugById[id];
     if (fromMap !== undefined && fromMap.length > 0) {
       return fromMap;
     }
-    return selfSlugs.get(id) ?? '';
+    return id === input.category.id ? input.category.slug : '';
   };
 
   const seen = new Set<string>();
@@ -123,11 +94,9 @@ function buildCategoryFields(input: SpuDocInput): {
     categorySlugs.push(resolveSlug(id));
   };
 
-  for (const category of [input.defaultCategory, ...input.extraCategories]) {
-    addCategory(category.id);
-    for (const ancestorId of category.ancestorIds) {
-      addCategory(ancestorId);
-    }
+  addCategory(input.category.id);
+  for (const ancestorId of input.category.ancestorIds) {
+    addCategory(ancestorId);
   }
   return { categoryIds, categoryNames, categorySlugs };
 }
@@ -227,7 +196,6 @@ export function buildSpuSearchDocument(
     return null;
   }
 
-  const { brandIds, brandNames, brandSlugs } = buildBrandFields(input);
   const { categoryIds, categoryNames, categorySlugs } =
     buildCategoryFields(input);
   const prices = input.skus.map((sku) => sku.price);
@@ -250,15 +218,12 @@ export function buildSpuSearchDocument(
     name: input.product.name,
     subtitle: input.product.subtitle,
     description: input.product.description,
-    default_brand_id: input.product.brandId,
-    default_brand_name: input.defaultBrand.name,
-    default_brand_slug: input.defaultBrand.slug,
-    brand_ids: brandIds,
-    brand_names: brandNames,
-    brand_slugs: brandSlugs,
-    default_category_id: input.product.categoryId,
-    default_category_name: input.defaultCategory.name,
-    default_category_slug: input.defaultCategory.slug,
+    brand_id: input.product.brandId,
+    brand_name: input.brand.name,
+    brand_slug: input.brand.slug,
+    category_id: input.product.categoryId,
+    category_name: input.category.name,
+    category_slug: input.category.slug,
     category_ids: categoryIds,
     category_names: categoryNames,
     category_slugs: categorySlugs,

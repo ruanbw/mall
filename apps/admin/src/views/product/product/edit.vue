@@ -47,9 +47,7 @@ import SkuEditor from './components/SkuEditor.vue';
 
 interface ProductFormState {
   brandId: string;
-  brandIds: string[];
   categoryId: string;
-  categoryIds: string[];
   description: string;
   name: string;
   slug: string;
@@ -103,9 +101,7 @@ let categoryRequestSeq = 0;
 
 const form = reactive<ProductFormState>({
   brandId: '',
-  brandIds: [],
   categoryId: '',
-  categoryIds: [],
   description: '',
   name: '',
   slug: '',
@@ -141,10 +137,6 @@ const pageLoading = computed(() => loading.value || saving.value);
 
 const brandSelectOptions = computed(() =>
   brandOptions.value.map((item) => ({ label: item.name, value: item.id })),
-);
-
-const extraBrandOptions = computed(() =>
-  brandSelectOptions.value.filter((item) => item.value !== form.brandId),
 );
 
 const categoryTreeData = computed<CategoryTreeOption[]>(() =>
@@ -291,9 +283,7 @@ function resetCreateForm() {
   form.slug = '';
   form.subtitle = '';
   form.brandId = '';
-  form.brandIds = [];
   form.categoryId = '';
-  form.categoryIds = [];
   appliedCategoryId = '';
   form.description = '';
   form.sort = 0;
@@ -432,14 +422,8 @@ function applyDetail(detail: ProductApi.ProductDetail) {
   form.slug = detail.slug ?? '';
   form.subtitle = detail.subtitle ?? '';
   form.brandId = detail.brandId;
-  form.brandIds = detail.brands
-    .map((item) => item.brandId)
-    .filter((id) => id !== detail.brandId);
   form.categoryId = detail.categoryId;
   appliedCategoryId = detail.categoryId;
-  form.categoryIds = detail.categories
-    .map((item) => item.categoryId)
-    .filter((id) => id !== detail.categoryId);
   form.description = detail.description ?? '';
   form.sort = detail.sort ?? 0;
   form.status = detail.status;
@@ -473,19 +457,7 @@ async function loadDetail(id: string) {
 }
 
 function handleBrandChange(value: unknown) {
-  const nextId = typeof value === 'string' ? value : '';
-  form.brandId = nextId;
-  if (nextId.length > 0) {
-    form.brandIds = form.brandIds.filter((id) => id !== nextId);
-  }
-}
-
-function handleExtraBrandsChange(value: unknown) {
-  form.brandIds = toStringList(value).filter((id) => id !== form.brandId);
-}
-
-function handleExtraCategoriesChange(value: unknown) {
-  form.categoryIds = toStringList(value).filter((id) => id !== form.categoryId);
+  form.brandId = typeof value === 'string' ? value : '';
 }
 
 async function handleCategoryChange(value: unknown) {
@@ -504,7 +476,6 @@ async function handleCategoryChange(value: unknown) {
     }
     templateBindings.value = result.effective;
     appliedCategoryId = nextId;
-    form.categoryIds = form.categoryIds.filter((id) => id !== nextId);
     resetCategoryScopedState();
     if (prevId.length > 0) {
       message.info('切换分类后已重置属性与 SKU 配置');
@@ -687,11 +658,11 @@ function validateForm(): boolean {
     return false;
   }
   if (form.brandId.length === 0) {
-    message.warning('请选择默认品牌');
+    message.warning('请选择品牌');
     return false;
   }
   if (form.categoryId.length === 0) {
-    message.warning('请选择默认分类');
+    message.warning('请选择分类');
     return false;
   }
   if (images.value.length > MAX_PRODUCT_IMAGES) {
@@ -789,9 +760,7 @@ function buildSavePayload(): ProductApi.SaveParams {
   return {
     attributes: buildAttributesPayload(),
     brandId: form.brandId,
-    brandIds: form.brandIds.filter((id) => id !== form.brandId),
     categoryId: form.categoryId,
-    categoryIds: form.categoryIds.filter((id) => id !== form.categoryId),
     description: form.description,
     images: images.value.map((image, index) => ({
       objectKey: image.objectKey,
@@ -973,11 +942,11 @@ onMounted(async () => {
             </div>
             <div class="flex flex-col gap-1">
               <label class="text-sm">
-                <span class="mr-1 text-destructive">*</span>默认品牌
+                <span class="mr-1 text-destructive">*</span>品牌
               </label>
               <Select
                 option-filter-prop="label"
-                placeholder="请选择默认品牌"
+                placeholder="请选择品牌"
                 show-search
                 :options="brandSelectOptions"
                 :value="form.brandId || undefined"
@@ -986,10 +955,10 @@ onMounted(async () => {
             </div>
             <div class="flex flex-col gap-1">
               <label class="text-sm">
-                <span class="mr-1 text-destructive">*</span>默认分类
+                <span class="mr-1 text-destructive">*</span>分类
               </label>
               <TreeSelect
-                placeholder="请选择默认分类"
+                placeholder="请选择分类"
                 show-search
                 tree-default-expand-all
                 tree-node-filter-prop="title"
@@ -1026,40 +995,6 @@ onMounted(async () => {
                 :rows="3"
                 placeholder="请输入商品描述"
                 show-count
-              />
-            </div>
-          </div>
-        </Card>
-
-        <Card title="品牌与分类扩展">
-          <div class="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2">
-            <div class="flex flex-col gap-1">
-              <label class="text-sm">附加品牌</label>
-              <Select
-                allow-clear
-                mode="multiple"
-                option-filter-prop="label"
-                placeholder="请选择附加品牌（可不选）"
-                show-search
-                max-tag-count="responsive"
-                :options="extraBrandOptions"
-                :value="form.brandIds"
-                @update:value="handleExtraBrandsChange"
-              />
-            </div>
-            <div class="flex flex-col gap-1">
-              <label class="text-sm">附加分类</label>
-              <TreeSelect
-                allow-clear
-                multiple
-                placeholder="请选择附加分类（可不选）"
-                show-search
-                tree-default-expand-all
-                tree-node-filter-prop="title"
-                max-tag-count="responsive"
-                :tree-data="categoryTreeData"
-                :value="form.categoryIds"
-                @update:value="handleExtraCategoriesChange"
               />
             </div>
           </div>
@@ -1129,7 +1064,7 @@ onMounted(async () => {
         <Card title="商品属性">
           <Empty
             v-if="spuBindings.length === 0"
-            description="当前分类未配置商品属性，请先选择默认分类"
+            description="当前分类未配置商品属性，请先选择分类"
           />
           <div v-else class="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2">
             <div

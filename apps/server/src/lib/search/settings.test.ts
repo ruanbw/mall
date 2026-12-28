@@ -141,14 +141,13 @@ describe('buildIndexSettings', () => {
       'name',
       'subtitle',
       'spu_code',
-      'brand_names',
+      'brand_name',
       'category_names',
       'attr_text',
     ]);
     expect(settings.filterableAttributes).toEqual([
-      'default_brand_id',
-      'brand_ids',
-      'default_category_id',
+      'brand_id',
+      'category_id',
       'category_ids',
       'min_price',
       'max_price',
@@ -274,7 +273,7 @@ describe('indexSettingsMatch', () => {
     expect(
       indexSettingsMatch(desired, {
         ...target,
-        filterableAttributes: ['brand_ids'],
+        filterableAttributes: ['brand_id'],
       }),
     ).toBe(false);
     expect(

@@ -28,8 +28,8 @@ export async function enqueueProductSearchEvent(
 }
 
 /**
- * 品牌变更（改名/改 Logo/删除失败前的兜底）后，fan-out 受影响商品：
- * 默认品牌或附加品牌指向该品牌的商品。
+ * 品牌变更（改名/改 Slug/删除失败前的兜底）后，fan-out 受影响商品：
+ * 所属品牌为该品牌的商品。
  */
 export async function enqueueProductsByBrand(
   db: DbExecutor,
@@ -40,10 +40,6 @@ export async function enqueueProductsByBrand(
     SELECT DISTINCT p.id, 'upsert'
     FROM product p
     WHERE p.brand_id = ${brandId}::uuid
-       OR EXISTS (
-         SELECT 1 FROM product_brand_rel r
-         WHERE r.product_id = p.id AND r.brand_id = ${brandId}::uuid
-       )
     ON CONFLICT (product_id) WHERE status = 0
     DO UPDATE SET
       op = EXCLUDED.op,
@@ -54,7 +50,7 @@ export async function enqueueProductsByBrand(
 
 /**
  * 类目变更（改名/移动/停用/模板调整）后，fan-out 受影响商品：
- * 默认分类或附加分类是给定类目或其子孙类目的商品。
+ * 所属分类是给定类目或其子孙类目的商品。
  * 依赖 product_category.ancestor_ids 含自身与所有祖先。
  */
 export async function enqueueProductsByCategory(
@@ -76,13 +72,6 @@ export async function enqueueProductsByCategory(
         SELECT c.id FROM product_category c
         WHERE c.id IN (${idList}) OR c.ancestor_ids && ARRAY[${idList}]
       )
-       OR EXISTS (
-         SELECT 1
-         FROM product_category_rel r
-         JOIN product_category c ON c.id = r.category_id
-         WHERE r.product_id = p.id
-           AND (c.id IN (${idList}) OR c.ancestor_ids && ARRAY[${idList}])
-       )
     ON CONFLICT (product_id) WHERE status = 0
     DO UPDATE SET
       op = EXCLUDED.op,

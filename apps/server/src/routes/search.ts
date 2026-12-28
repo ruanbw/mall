@@ -147,7 +147,7 @@ searchRoutes.get('/products', async (c) => {
     page: query.page,
     pageSize: query.pageSize,
     facets: {
-      brands: distribution.brand_ids ?? {},
+      brands: distribution.brand_id ?? {},
       categories: distribution.category_ids ?? {},
       attributes: attributeFacets,
     },
