@@ -71,7 +71,7 @@ export interface ApiCategoryNode {
 const PAGE_SIZE = 100;
 const MAX_PAGES = 1000;
 
-async function fetchAllPages<T>(
+export async function fetchAllPages<T>(
   api: SeedApiClient,
   path: string,
 ): Promise<T[]> {

@@ -5,6 +5,7 @@ import {
   ensureAttributes,
   ensureBrands,
   ensureCategories,
+  fetchAllPages,
 } from './seed-entities.js';
 
 interface RecordedCall {
@@ -335,5 +336,46 @@ describe('ensureCategories', () => {
       '分类名称 手机 已存在但 slug 不同（legacy-phones），请先核对已有分类',
     );
     expect(calls.some((call) => call.method === 'POST')).toBe(false);
+  });
+});
+
+describe('fetchAllPages', () => {
+  it('rejects instead of silently truncating when the page limit is exceeded', async () => {
+    let requests = 0;
+    const { api } = createFakeApi(() => {
+      requests += 1;
+      return {
+        items: Array.from({ length: 100 }, () => ({})),
+        total: 100_001,
+      };
+    });
+
+    await expect(fetchAllPages(api, '/product/products')).rejects.toThrow(
+      '分页获取 /product/products 超过最大页数',
+    );
+    expect(requests).toBe(1000);
+  });
+
+  it('collects all pages until the reported total is reached', async () => {
+    const { api, calls } = createFakeApi(({ path }) => {
+      const page = Number(new URLSearchParams(path.split('?')[1]).get('page'));
+      return {
+        items: Array.from({ length: 100 }, () => ({ page })),
+        total: 300,
+      };
+    });
+
+    const items = await fetchAllPages<{ page: number }>(api, '/items');
+    expect(items).toHaveLength(300);
+    expect(items.map((item) => item.page)).toEqual([
+      ...Array.from({ length: 100 }, () => 1),
+      ...Array.from({ length: 100 }, () => 2),
+      ...Array.from({ length: 100 }, () => 3),
+    ]);
+    expect(calls.map((call) => call.path)).toEqual([
+      '/items?page=1&pageSize=100',
+      '/items?page=2&pageSize=100',
+      '/items?page=3&pageSize=100',
+    ]);
   });
 });

@@ -33,6 +33,7 @@ import {
   ensureAttributes,
   ensureBrands,
   ensureCategories,
+  fetchAllPages,
 } from './device-catalog/seed-entities.js';
 
 interface ExportAttribute {
@@ -90,11 +91,6 @@ interface ApiProductListItem {
   id: string;
   spuCode: string;
   name: string;
-}
-
-interface ApiPaged<T> {
-  items: T[];
-  total: number;
 }
 
 interface ApiAttributePayload {
@@ -741,21 +737,11 @@ async function ensureTemplates(
 async function fetchExistingProducts(
   api: SeedApiClient,
 ): Promise<Map<string, ApiProductListItem>> {
-  const products = new Map<string, ApiProductListItem>();
-  const pageSize = 100;
-  for (let page = 1; page <= 1000; page += 1) {
-    const data = await api.request<ApiPaged<ApiProductListItem>>(
-      'GET',
-      `/product/products?page=${page}&pageSize=${pageSize}`,
-    );
-    for (const item of data.items) {
-      products.set(item.spuCode, item);
-    }
-    if (data.items.length === 0 || page * pageSize >= data.total) {
-      break;
-    }
-  }
-  return products;
+  const items = await fetchAllPages<ApiProductListItem>(
+    api,
+    '/product/products',
+  );
+  return new Map(items.map((item) => [item.spuCode, item]));
 }
 
 function buildProductPayload(
