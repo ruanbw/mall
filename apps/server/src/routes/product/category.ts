@@ -23,6 +23,7 @@ import { lockCategoryTree } from '../../lib/product/locks.js';
 import {
   buildCategoryTree,
   compareCategorySiblings,
+  findPgError,
   isForeignKeyViolation,
   isUniqueViolation,
   normalizeTemplateBindings,
@@ -296,100 +297,116 @@ categoryRoutes.post(
       }
     }
 
-    const id = randomUUID();
-    try {
-      const created = await c.var.db.transaction(async (tx) => {
-        await lockCategoryTree(tx);
-        let parent: null | {
-          ancestorIds: string[];
-          id: string;
-          level: number;
-        } = null;
-        if (parentId !== null) {
-          const [row] = await tx
-            .select({
-              id: productCategory.id,
-              level: productCategory.level,
-              ancestorIds: productCategory.ancestorIds,
-            })
-            .from(productCategory)
-            .where(eq(productCategory.id, parentId))
-            .for('update');
-          if (!row) {
-            throw new HttpFail(404, PARENT_NOT_FOUND);
+    const autoSlug = inputSlug === undefined;
+    const maxAttempts = autoSlug ? 3 : 1;
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+      try {
+        const created = await c.var.db.transaction(async (tx) => {
+          await lockCategoryTree(tx);
+          let parent: null | {
+            ancestorIds: string[];
+            id: string;
+            level: number;
+          } = null;
+          if (parentId !== null) {
+            const [row] = await tx
+              .select({
+                id: productCategory.id,
+                level: productCategory.level,
+                ancestorIds: productCategory.ancestorIds,
+              })
+              .from(productCategory)
+              .where(eq(productCategory.id, parentId))
+              .for('update');
+            if (!row) {
+              throw new HttpFail(404, PARENT_NOT_FOUND);
+            }
+            if (await hasProducts(tx, parentId)) {
+              throw new HttpFail(409, CATEGORY_HAS_PRODUCTS);
+            }
+            parent = row;
           }
-          if (await hasProducts(tx, parentId)) {
-            throw new HttpFail(409, CATEGORY_HAS_PRODUCTS);
+          const id = randomUUID();
+          const placement = planCategoryPlacement(id, parent);
+          if (!placement.ok) {
+            throw new HttpFail(400, placement.error);
           }
-          parent = row;
-        }
-        const placement = planCategoryPlacement(id, parent);
-        if (!placement.ok) {
-          throw new HttpFail(400, placement.error);
-        }
-        let slug: string;
-        if (inputSlug === undefined) {
-          const base = buildSlugBase(name, 'category');
-          const rows = await tx
-            .select({ slug: productCategory.slug })
-            .from(productCategory)
-            .where(
-              or(
-                eq(productCategory.slug, base),
-                like(productCategory.slug, `${base}-%`),
-              ),
+          let slug: string;
+          if (inputSlug === undefined) {
+            const base = buildSlugBase(name, 'category');
+            const rows = await tx
+              .select({ slug: productCategory.slug })
+              .from(productCategory)
+              .where(
+                or(
+                  eq(productCategory.slug, base),
+                  like(productCategory.slug, `${base}-%`),
+                ),
+              );
+            slug = pickAvailableSlug(
+              base,
+              rows.map((row) => row.slug),
             );
-          slug = pickAvailableSlug(
-            base,
-            rows.map((row) => row.slug),
-          );
-        } else {
-          const [existingSlug] = await tx
-            .select({ id: productCategory.id })
-            .from(productCategory)
-            .where(eq(productCategory.slug, inputSlug))
-            .limit(1);
-          if (existingSlug) {
-            throw new HttpFail(409, DUPLICATE_SLUG);
+          } else {
+            const [existingSlug] = await tx
+              .select({ id: productCategory.id })
+              .from(productCategory)
+              .where(eq(productCategory.slug, inputSlug))
+              .limit(1);
+            if (existingSlug) {
+              throw new HttpFail(409, DUPLICATE_SLUG);
+            }
+            slug = inputSlug;
           }
-          slug = inputSlug;
+          const [row] = await tx
+            .insert(productCategory)
+            .values({
+              id,
+              parentId: placement.parentId,
+              name,
+              slug,
+              level: placement.level,
+              ancestorIds: placement.ancestorIds,
+              isLeaf: true,
+              iconKey,
+              sort,
+              status,
+            })
+            .returning();
+          if (!row) {
+            throw new Error('failed to create category');
+          }
+          if (placement.parentId !== null) {
+            await tx
+              .update(productCategory)
+              .set({ isLeaf: false, updatedAt: new Date() })
+              .where(eq(productCategory.id, placement.parentId));
+          }
+          return row;
+        });
+        return ok(c, await mapCategoryNode(created));
+      } catch (error) {
+        if (error instanceof HttpFail) {
+          return fail(c, error.status, error.message);
         }
-        const [row] = await tx
-          .insert(productCategory)
-          .values({
-            id,
-            parentId: placement.parentId,
-            name,
-            slug,
-            level: placement.level,
-            ancestorIds: placement.ancestorIds,
-            isLeaf: true,
-            iconKey,
-            sort,
-            status,
-          })
-          .returning();
-        if (!row) {
-          throw new Error('failed to create category');
+        const pgError = findPgError(error);
+        // 自动 slug 与并发更新撞唯一索引时整体重试事务，重新挑选可用编号；
+        // 显式 slug 冲突与其它唯一约束冲突直接返回 409。
+        if (
+          autoSlug &&
+          attempt < maxAttempts - 1 &&
+          pgError?.code === '23505' &&
+          pgError.constraint === 'product_category_slug_unique'
+        ) {
+          continue;
         }
-        if (placement.parentId !== null) {
-          await tx
-            .update(productCategory)
-            .set({ isLeaf: false, updatedAt: new Date() })
-            .where(eq(productCategory.id, placement.parentId));
+        if (isUniqueViolation(error)) {
+          return fail(c, 409, DUPLICATE_SLUG);
         }
-        return row;
-      });
-      return ok(c, await mapCategoryNode(created));
-    } catch (error) {
-      if (error instanceof HttpFail) {
-        return fail(c, error.status, error.message);
+        throw error;
       }
-      if (isUniqueViolation(error)) {
-        return fail(c, 409, DUPLICATE_SLUG);
-      }
-      throw error;
     }
+    return fail(c, 409, DUPLICATE_SLUG);
   },
 );
 
