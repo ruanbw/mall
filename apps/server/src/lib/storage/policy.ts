@@ -164,7 +164,11 @@ export async function verifyUploadedObject(
   if (!isImageContentType(meta.contentType)) {
     throw new StorageValidationError('对象类型不是允许的图片类型');
   }
-  if (meta.size <= 0 || meta.size > UPLOAD_SCENES[scene].maxSize) {
+  if (
+    !Number.isSafeInteger(meta.size) ||
+    meta.size <= 0 ||
+    meta.size > UPLOAD_SCENES[scene].maxSize
+  ) {
     throw new StorageValidationError('对象大小不合法');
   }
   return meta;

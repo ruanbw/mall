@@ -1,6 +1,8 @@
 // @vitest-environment node
 import type { ReadStream } from 'node:fs';
 
+import type { ObjectStorage } from './types.js';
+
 import { Buffer } from 'node:buffer';
 import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -308,5 +310,16 @@ describe('fsStorage', () => {
     await expect(
       verifyUploadedObject(storage, 'public/products/missing.jpg', ['product']),
     ).rejects.toThrow('对象不存在');
+  });
+
+  it('rejects storage metadata with a non-finite size', async () => {
+    const key = 'public/products/nan.jpg';
+    const stubStorage = {
+      headObject: () =>
+        Promise.resolve({ contentType: 'image/jpeg', key, size: Number.NaN }),
+    } as ObjectStorage;
+    await expect(
+      verifyUploadedObject(stubStorage, key, ['product']),
+    ).rejects.toThrow('对象大小不合法');
   });
 });
