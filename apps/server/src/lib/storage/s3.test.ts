@@ -5,6 +5,7 @@ import {
   CreateBucketCommand,
   DeleteObjectsCommand,
   HeadBucketCommand,
+  ListObjectsV2Command,
   PutBucketCorsCommand,
   PutBucketPolicyCommand,
   S3Client,
@@ -86,6 +87,44 @@ describe('s3Storage readiness and batch delete', () => {
       storage.deleteObjects(['public/a.jpg', 'public/b.jpg']),
     ).rejects.toThrow(
       /批量删除部分失败（1 个）：public\/b\.jpg: AccessDenied \(denied\)/,
+    );
+  });
+
+  it('lists objects across truncated pages using continuation tokens', async () => {
+    const tokens: Array<string | undefined> = [];
+    spyS3Send(async (command) => {
+      expect(command).toBeInstanceOf(ListObjectsV2Command);
+      const input = (command as ListObjectsV2Command).input;
+      tokens.push(input.ContinuationToken);
+      if (!input.ContinuationToken) {
+        return {
+          Contents: [{ Key: 'public/a.jpg', Size: 1 }],
+          IsTruncated: true,
+          NextContinuationToken: 'page-2',
+        };
+      }
+      return {
+        Contents: [{ Key: 'public/b.jpg', Size: 2 }],
+        IsTruncated: false,
+      };
+    });
+    const storage = new S3Storage(s3Config());
+    const listed = await storage.listObjects('public/');
+    expect(tokens).toEqual([undefined, 'page-2']);
+    expect(listed.map((item) => item.key)).toEqual([
+      'public/a.jpg',
+      'public/b.jpg',
+    ]);
+  });
+
+  it('throws when a truncated page is missing NextContinuationToken', async () => {
+    spyS3Send(async () => ({
+      Contents: [{ Key: 'public/a.jpg', Size: 1 }],
+      IsTruncated: true,
+    }));
+    const storage = new S3Storage(s3Config());
+    await expect(storage.listObjects('public/')).rejects.toThrow(
+      /分页被截断但缺少 NextContinuationToken/,
     );
   });
 });

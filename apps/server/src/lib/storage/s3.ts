@@ -245,9 +245,18 @@ export class S3Storage implements ObjectStorage {
           lastModified: item.LastModified,
         });
       }
-      continuationToken = response.IsTruncated
-        ? response.NextContinuationToken
-        : undefined;
+      if (response.IsTruncated) {
+        // 截断页必须带续页 token；缺失时若静默停止会漏扫对象，导致 GC 漏清理孤儿对象
+        const nextToken = response.NextContinuationToken;
+        if (!nextToken) {
+          throw new Error(
+            `S3 对象列表分页被截断但缺少 NextContinuationToken: ${prefix}`,
+          );
+        }
+        continuationToken = nextToken;
+      } else {
+        continuationToken = undefined;
+      }
     } while (continuationToken);
     return result;
   }
