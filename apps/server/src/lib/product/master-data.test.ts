@@ -390,10 +390,31 @@ describe('category template bindings', () => {
 
   it('validates attribute existence and variant spec eligibility', () => {
     const attributes = [
-      { id: 'enum-preset', inputType: 'enum', valueSource: 'preset' },
-      { id: 'enum-free', inputType: 'enum', valueSource: 'free' },
-      { id: 'multi-preset', inputType: 'multi_enum', valueSource: 'preset' },
-      { id: 'text-preset', inputType: 'text', valueSource: 'preset' },
+      {
+        id: 'enum-preset',
+        inputType: 'enum',
+        status: 1,
+        valueSource: 'preset',
+      },
+      { id: 'enum-free', inputType: 'enum', status: 1, valueSource: 'free' },
+      {
+        id: 'multi-preset',
+        inputType: 'multi_enum',
+        status: 1,
+        valueSource: 'preset',
+      },
+      {
+        id: 'text-preset',
+        inputType: 'text',
+        status: 1,
+        valueSource: 'preset',
+      },
+      {
+        id: 'disabled',
+        inputType: 'enum',
+        status: 0,
+        valueSource: 'preset',
+      },
     ];
     expect(
       validateTemplateBindingAttributes(
@@ -407,6 +428,9 @@ describe('category template bindings', () => {
     expect(
       validateTemplateBindingAttributes([binding('missing')], attributes),
     ).toEqual({ ok: false, error: '属性不存在' });
+    expect(
+      validateTemplateBindingAttributes([binding('disabled')], attributes),
+    ).toEqual({ ok: false, error: '属性已停用，不能绑定到类目模板' });
     expect(
       validateTemplateBindingAttributes(
         [binding('enum-free', { isVariantSpec: true })],

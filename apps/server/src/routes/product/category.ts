@@ -727,6 +727,7 @@ categoryRoutes.put(
                 .select({
                   id: productAttribute.id,
                   inputType: productAttribute.inputType,
+                  status: productAttribute.status,
                   valueSource: productAttribute.valueSource,
                 })
                 .from(productAttribute)

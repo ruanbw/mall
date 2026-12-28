@@ -40,7 +40,7 @@
 - **分类 `product_category`**：树形（`parent_id`），`slug` 全局唯一（对外 URL 标识），冗余 `level`、`ancestor_ids`（含自身与全部祖先，GIN 索引）、`is_leaf`，最大层级 4。叶子类目才能作为商品分类；新增子分类/移入子分类前会检查目标是否被商品分类引用（409）；删除最后一个子分类时恢复父分类 `is_leaf=true`。新增/移动/删除/模板写入在事务内用分类树 advisory xact lock 串行化，移动时在锁内重算子树层级与祖先链、校验防环，并为受影响商品入队搜索更新。
 - **属性 `product_attribute`**：全局唯一不可变 `code`（`^[a-z][a-z0-9_]{0,39}$`），`input_type ∈ enum | multi_enum | number | text | bool`，`value_source ∈ preset | free`，可选单位 `unit`。被模板/商品/SKU 引用的属性禁止禁用或修改 `input_type`/`value_source`（409）。
 - **属性预设值 `product_attribute_value`**：`(attribute_id, value_text)` 唯一，`numeric_value` 用于数值归一化，含排序与启停。数值限制在 `numeric(18,4)` 的安全范围 ±99,999,999,999,999；被商品/SKU 引用的预设值禁止禁用（409）。
-- **类目属性模板 `product_category_attribute`**：主键 `(category_id, attribute_id)`，配置 `is_required / is_filterable / is_searchable / is_variant_spec / sort`。生效模板沿类目祖先链合并，同一属性以**离叶子最近的类目**配置为准（nearest-wins）。SKU 规格维度仅允许 `enum + preset` 的属性。
+- **类目属性模板 `product_category_attribute`**：主键 `(category_id, attribute_id)`，配置 `is_required / is_filterable / is_searchable / is_variant_spec / sort`。生效模板沿类目祖先链合并，同一属性以**离叶子最近的类目**配置为准（nearest-wins）。SKU 规格维度仅允许 `enum + preset` 的属性；只有启用状态的属性可以绑定到类目模板。
 - **商品 SPU `product`**：`brand_id`（商品所属品牌，单选）、`category_id`（商品所属叶子类目，单选，决定属性模板）、`description`（纯文本简述，用于列表与搜索摘要；上限 10000 字）、`detail_html`（商品详情富文本，存放白名单清洗后的 HTML；见下文「商品详情富文本」）、`status`（0 草稿 / 1 在售 / 2 下架）、`version` 乐观锁、`spu_code` 唯一、`slug` 全局唯一（对外 URL 标识）。
   - 迁移 `0004_add_product_detail_html.sql` 新增 `product.detail_html text not null default ''`，上线前执行 `db:migrate`；历史商品详情为空串。
 - **slug 约定**：`product_brand` / `product_category` / `product` 的 `slug` 为 `varchar(128)`，各自全局唯一，格式 `^[a-z0-9]+(?:-[a-z0-9]+)*$`。属性 `product_attribute` 已有不可变 `code`，不再重复设 slug；SKU 用 `sku_code`，均不设 slug。

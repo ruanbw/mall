@@ -287,6 +287,7 @@ export function normalizeTemplateBindings(
 export interface TemplateBindingAttributeMeta {
   id: string;
   inputType: string;
+  status: number;
   valueSource: string;
 }
 
@@ -302,7 +303,7 @@ export function isVariantSpecEligible(
 }
 
 /**
- * 校验绑定引用的属性全部存在，且 isVariantSpec=true 的绑定指向预设枚举属性。
+ * 校验绑定引用的属性全部存在且处于启用状态，且 isVariantSpec=true 的绑定指向预设枚举属性。
  */
 export function validateTemplateBindingAttributes(
   bindings: readonly CategoryTemplateBindingInput[],
@@ -315,6 +316,9 @@ export function validateTemplateBindingAttributes(
     const attribute = attributeById.get(binding.attributeId);
     if (!attribute) {
       return { ok: false, error: '属性不存在' };
+    }
+    if (attribute.status !== 1) {
+      return { ok: false, error: '属性已停用，不能绑定到类目模板' };
     }
     if (binding.isVariantSpec && !isVariantSpecEligible(attribute)) {
       return {
