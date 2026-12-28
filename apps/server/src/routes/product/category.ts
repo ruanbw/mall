@@ -415,11 +415,7 @@ categoryRoutes.put(
     const { iconKey, name, slug: inputSlug, sort, status } = parsed.data;
 
     const [existing] = await c.var.db
-      .select({
-        id: productCategory.id,
-        name: productCategory.name,
-        slug: productCategory.slug,
-      })
+      .select({ id: productCategory.id })
       .from(productCategory)
       .where(eq(productCategory.id, id))
       .limit(1);
@@ -470,11 +466,24 @@ categoryRoutes.put(
       updates.status = status;
     }
 
-    const affectsSearch =
-      (name !== undefined && name !== existing.name) ||
-      (inputSlug !== undefined && inputSlug !== existing.slug);
     try {
       const updated = await c.var.db.transaction(async (tx) => {
+        // 以锁内读取的当前值为准判断是否影响搜索，避免并发更新导致漏发 outbox
+        const [locked] = await tx
+          .select({
+            id: productCategory.id,
+            name: productCategory.name,
+            slug: productCategory.slug,
+          })
+          .from(productCategory)
+          .where(eq(productCategory.id, id))
+          .for('update');
+        if (!locked) {
+          throw new HttpFail(404, NOT_FOUND);
+        }
+        const affectsSearch =
+          (name !== undefined && name !== locked.name) ||
+          (inputSlug !== undefined && inputSlug !== locked.slug);
         const [row] = await tx
           .update(productCategory)
           .set({ ...updates, updatedAt: new Date() })

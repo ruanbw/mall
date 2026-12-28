@@ -339,11 +339,7 @@ brandRoutes.put(
     } = parsed.data;
 
     const [existing] = await c.var.db
-      .select({
-        id: productBrand.id,
-        name: productBrand.name,
-        slug: productBrand.slug,
-      })
+      .select({ id: productBrand.id })
       .from(productBrand)
       .where(eq(productBrand.id, id))
       .limit(1);
@@ -410,11 +406,24 @@ brandRoutes.put(
       updates.status = status;
     }
 
-    const affectsSearch =
-      (name !== undefined && name !== existing.name) ||
-      (inputSlug !== undefined && inputSlug !== existing.slug);
     try {
       const updated = await c.var.db.transaction(async (tx) => {
+        // 以锁内读取的当前值为准判断是否影响搜索，避免并发更新导致漏发 outbox
+        const [locked] = await tx
+          .select({
+            id: productBrand.id,
+            name: productBrand.name,
+            slug: productBrand.slug,
+          })
+          .from(productBrand)
+          .where(eq(productBrand.id, id))
+          .for('update');
+        if (!locked) {
+          return null;
+        }
+        const affectsSearch =
+          (name !== undefined && name !== locked.name) ||
+          (inputSlug !== undefined && inputSlug !== locked.slug);
         const [row] = await tx
           .update(productBrand)
           .set({ ...updates, updatedAt: new Date() })

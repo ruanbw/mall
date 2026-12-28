@@ -1,0 +1,172 @@
+// @vitest-environment node
+
+import type { AppEnv } from '../../types.js';
+
+import { Hono } from 'hono';
+import { describe, expect, it, vi } from 'vitest';
+
+import { brandRoutes } from './brand.js';
+import { categoryRoutes } from './category.js';
+
+vi.mock('../../middleware/auth.js', () => ({
+  requireAuth: () => async (_c: unknown, next: () => Promise<void>) => {
+    await next();
+  },
+}));
+
+vi.mock('../../middleware/permission.js', () => ({
+  requirePermission: () => async (_c: unknown, next: () => Promise<void>) => {
+    await next();
+  },
+}));
+
+const ID = '11111111-1111-4111-8111-111111111111';
+
+function sqlText(query: unknown): string {
+  const record = query as { queryChunks?: unknown[] };
+  if (!Array.isArray(record.queryChunks)) {
+    return '';
+  }
+  return record.queryChunks
+    .map((chunk) => {
+      if (typeof chunk === 'number' || typeof chunk === 'string') {
+        return String(chunk);
+      }
+      const value = (chunk as { value?: unknown }).value;
+      return Array.isArray(value) ? value.join('') : '';
+    })
+    .join(' ');
+}
+
+function createMockDb(options: {
+  lockedRow: Record<string, unknown>;
+  updatedRow: Record<string, unknown>;
+}) {
+  const state = {
+    executeQueries: [] as string[],
+    lockedForUpdate: false,
+    outerSelects: 0,
+  };
+  const outerDb = {
+    select: () => {
+      state.outerSelects += 1;
+      const result = state.outerSelects === 1 ? [{ id: ID }] : [];
+      const chain = {
+        from: () => chain,
+        limit: () => Promise.resolve(result),
+        where: () => chain,
+      };
+      return chain;
+    },
+  };
+  const tx = {
+    execute: async (query: unknown) => {
+      state.executeQueries.push(sqlText(query));
+    },
+    select: () => {
+      const chain = {
+        from: () => chain,
+        for: (strength: string) => {
+          state.lockedForUpdate = strength === 'update';
+          return Promise.resolve([options.lockedRow]);
+        },
+        where: () => chain,
+      };
+      return chain;
+    },
+    update: () => ({
+      set: () => ({
+        where: () => ({
+          returning: () => Promise.resolve([options.updatedRow]),
+        }),
+      }),
+    }),
+  };
+  const db = {
+    ...outerDb,
+    transaction: async <T>(callback: (tx: unknown) => Promise<T>): Promise<T> =>
+      callback(tx),
+  };
+  return { db, state };
+}
+
+function createApp(path: string, routes: typeof brandRoutes, db: unknown) {
+  const app = new Hono<AppEnv>();
+  app.onError((_error, c) =>
+    c.json({ code: 500, data: null, message: '服务器内部错误' }, 500),
+  );
+  app.use(async (c, next) => {
+    c.set('db', db as never);
+    c.set('redis', {} as never);
+    await next();
+  });
+  app.route(path, routes);
+  return app;
+}
+
+describe('search fan-out on brand/category updates', () => {
+  it('enqueues brand products when the locked name differs from the update', async () => {
+    const { db, state } = createMockDb({
+      lockedRow: { id: ID, name: '最新名称', slug: 'latest' },
+      updatedRow: {
+        createdAt: new Date(),
+        description: '',
+        id: ID,
+        logoKey: '',
+        name: '旧名称',
+        slug: 'old',
+        sort: 0,
+        status: 1,
+        updatedAt: new Date(),
+      },
+    });
+    const response = await createApp('/brands', brandRoutes, db).request(
+      `/brands/${ID}`,
+      {
+        body: JSON.stringify({ name: '旧名称' }),
+        headers: { 'Content-Type': 'application/json' },
+        method: 'PUT',
+      },
+    );
+
+    expect(response.status).toBe(200);
+    expect(state.lockedForUpdate).toBe(true);
+    expect(state.executeQueries).toHaveLength(1);
+    expect(state.executeQueries[0]).toContain('search_outbox');
+    expect(state.executeQueries[0]).toContain('brand_id');
+  });
+
+  it('enqueues category products when the locked name differs from the update', async () => {
+    const { db, state } = createMockDb({
+      lockedRow: { id: ID, name: '最新分类', slug: 'latest' },
+      updatedRow: {
+        ancestorIds: [ID],
+        createdAt: new Date(),
+        iconKey: '',
+        id: ID,
+        isLeaf: true,
+        level: 1,
+        name: '旧分类',
+        parentId: null,
+        slug: 'old',
+        sort: 0,
+        status: 1,
+        updatedAt: new Date(),
+      },
+    });
+    const response = await createApp('/categories', categoryRoutes, db).request(
+      `/categories/${ID}`,
+      {
+        body: JSON.stringify({ name: '旧分类' }),
+        headers: { 'Content-Type': 'application/json' },
+        method: 'PUT',
+      },
+    );
+
+    expect(response.status).toBe(200);
+    expect(state.lockedForUpdate).toBe(true);
+    expect(state.executeQueries).toHaveLength(1);
+    expect(state.executeQueries[0]).toContain('search_outbox');
+    expect(state.executeQueries[0]).toContain('category_id');
+  });
+});
