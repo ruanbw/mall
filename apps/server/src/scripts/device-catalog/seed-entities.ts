@@ -81,9 +81,28 @@ export async function fetchAllPages<T>(
       'GET',
       `${path}?page=${page}&pageSize=${PAGE_SIZE}`,
     );
-    items.push(...data.items);
-    if (data.items.length === 0 || page * PAGE_SIZE >= data.total) {
+    if (
+      !Array.isArray(data.items) ||
+      !Number.isSafeInteger(data.total) ||
+      data.total < 0
+    ) {
+      throw new Error(`分页获取 ${path} 返回的分页数据无效`);
+    }
+    for (const item of data.items) {
+      items.push(item);
+    }
+    if (items.length >= data.total) {
       return items;
+    }
+    if (data.items.length === 0) {
+      throw new Error(
+        `分页获取 ${path} 在第 ${page} 页提前结束，仅获取 ${items.length}/${data.total} 条`,
+      );
+    }
+    if (data.items.length < PAGE_SIZE) {
+      throw new Error(
+        `分页获取 ${path} 在第 ${page} 页仅返回 ${data.items.length}/${PAGE_SIZE} 条，继续翻页会遗漏数据`,
+      );
     }
   }
   throw new Error(`分页获取 ${path} 超过最大页数`);

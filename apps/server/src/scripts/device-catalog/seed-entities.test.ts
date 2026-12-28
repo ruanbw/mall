@@ -378,4 +378,61 @@ describe('fetchAllPages', () => {
       '/items?page=3&pageSize=100',
     ]);
   });
+
+  it('accepts a short final page and stops by accumulated item count', async () => {
+    const { api, calls } = createFakeApi(({ path }) => {
+      const page = Number(new URLSearchParams(path.split('?')[1]).get('page'));
+      const lengths: Record<number, number> = { 1: 100, 2: 100, 3: 50 };
+      return {
+        items: Array.from({ length: lengths[page] ?? 0 }, () => ({ page })),
+        total: 250,
+      };
+    });
+
+    const items = await fetchAllPages<{ page: number }>(api, '/items');
+    expect(items).toHaveLength(250);
+    expect(items.at(-1)).toEqual({ page: 3 });
+    expect(calls).toHaveLength(3);
+  });
+
+  it('rejects a short page before the total is reached instead of truncating', async () => {
+    const { api } = createFakeApi(() => ({
+      items: Array.from({ length: 40 }, () => ({})),
+      total: 100,
+    }));
+
+    await expect(fetchAllPages(api, '/items')).rejects.toThrow(
+      '分页获取 /items 在第 1 页仅返回 40/100 条，继续翻页会遗漏数据',
+    );
+  });
+
+  it('rejects an empty page before the total is reached instead of returning partial data', async () => {
+    const { api, calls } = createFakeApi(({ path }) => {
+      const page = Number(new URLSearchParams(path.split('?')[1]).get('page'));
+      return {
+        items: page === 1 ? Array.from({ length: 100 }, () => ({ page })) : [],
+        total: 150,
+      };
+    });
+
+    await expect(fetchAllPages(api, '/items')).rejects.toThrow(
+      '分页获取 /items 在第 2 页提前结束，仅获取 100/150 条',
+    );
+    expect(calls).toHaveLength(2);
+  });
+
+  it('rejects malformed pagination responses', async () => {
+    const cases = [
+      { items: null, total: 1 },
+      { items: [], total: -1 },
+      { items: [], total: 1.5 },
+      { items: [], total: '3' },
+    ];
+    for (const payload of cases) {
+      const { api } = createFakeApi(() => payload);
+      await expect(fetchAllPages(api, '/items')).rejects.toThrow(
+        '分页获取 /items 返回的分页数据无效',
+      );
+    }
+  });
 });
