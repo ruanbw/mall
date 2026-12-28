@@ -113,6 +113,33 @@ function parseFiniteNumber(raw: string): null | number {
   return Number.isFinite(value) ? value : null;
 }
 
+/**
+ * 把数字序列化为 Meilisearch filter 可解析的十进制字面量。
+ * JS 对 |value| >= 1e21 会输出 `1e+21`，其中的 `+` 会被 Meilisearch
+ * 过滤器解析器拒绝（invalid_search_filter），这里统一展开为普通十进制。
+ */
+function formatFilterNumber(value: number): string {
+  const text = String(value);
+  if (!/[eE]/.test(text)) {
+    return text;
+  }
+  const [mantissa = '', exponentText = '0'] = text.split(/[eE]/);
+  const negative = mantissa.startsWith('-');
+  const unsigned = negative ? mantissa.slice(1) : mantissa;
+  const [intPart = '0', fracPart = ''] = unsigned.split('.');
+  const digits = `${intPart}${fracPart}`;
+  const pointIndex = intPart.length + Number(exponentText);
+  let plain: string;
+  if (pointIndex <= 0) {
+    plain = `0.${'0'.repeat(-pointIndex)}${digits}`;
+  } else if (pointIndex >= digits.length) {
+    plain = `${digits}${'0'.repeat(pointIndex - digits.length)}`;
+  } else {
+    plain = `${digits.slice(0, pointIndex)}.${digits.slice(pointIndex)}`;
+  }
+  return negative ? `-${plain}` : plain;
+}
+
 function parseIntInRange(
   raw: string,
   min: number,
@@ -426,10 +453,10 @@ export function buildMeiliSearchParams(
     filter.push(`category_ids = ${quoteFilterValue(query.categoryId)}`);
   }
   if (query.priceMin !== undefined) {
-    filter.push(`max_price >= ${String(query.priceMin)}`);
+    filter.push(`max_price >= ${formatFilterNumber(query.priceMin)}`);
   }
   if (query.priceMax !== undefined) {
-    filter.push(`min_price <= ${String(query.priceMax)}`);
+    filter.push(`min_price <= ${formatFilterNumber(query.priceMax)}`);
   }
   if (query.inStock !== undefined) {
     filter.push(query.inStock ? 'total_stock > 0' : 'total_stock = 0');
@@ -473,10 +500,10 @@ export function buildMeiliSearchParams(
       }
       const rangeFields = attrRangeFieldNames(code);
       if (queryMin !== undefined) {
-        filter.push(`${rangeFields.max} >= ${String(queryMin)}`);
+        filter.push(`${rangeFields.max} >= ${formatFilterNumber(queryMin)}`);
       }
       if (queryMax !== undefined) {
-        filter.push(`${rangeFields.min} <= ${String(queryMax)}`);
+        filter.push(`${rangeFields.min} <= ${formatFilterNumber(queryMax)}`);
       }
     }
   }

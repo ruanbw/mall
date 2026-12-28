@@ -340,6 +340,21 @@ describe('buildMeiliSearchParams', () => {
     ]);
   });
 
+  it('formats exponential numbers as plain decimals in filters', () => {
+    const parsed = parseValue([
+      ['priceMin', '1e21'],
+      ['priceMax', '1e-7'],
+      ['attr_capacity_min', '1.5e21'],
+      ['attr_capacity_max', '-1e21'],
+    ]);
+    expect(buildMeiliSearchParams(parsed, ATTRIBUTES).filter).toEqual([
+      'max_price >= 1000000000000000000000',
+      'min_price <= 0.0000001',
+      'attr_capacity_max >= 1500000000000000000000',
+      'attr_capacity_min <= -1000000000000000000000',
+    ]);
+  });
+
   it('computes offset and limit from page and pageSize', () => {
     const params = buildMeiliSearchParams(
       { extraFilters: {}, page: 3, pageSize: 25 },
