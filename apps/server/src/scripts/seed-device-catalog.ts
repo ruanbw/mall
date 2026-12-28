@@ -7,6 +7,7 @@ import type {
   InputType,
   ValueSource,
 } from './device-catalog/generator.js';
+import type { ApiAttribute } from './device-catalog/seed-entities.js';
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
@@ -20,7 +21,6 @@ import {
 import {
   assertCatalogValid,
   ATTRIBUTE_DEFS,
-  BRAND_DEFS,
   CATEGORY_DEFS,
   DATASET_NAME,
   DATASET_NOTE,
@@ -29,6 +29,10 @@ import {
   generateCatalog,
   getAttributeDef,
 } from './device-catalog/generator.js';
+import {
+  ensureAttributes,
+  ensureBrands,
+} from './device-catalog/seed-entities.js';
 
 interface ExportAttribute {
   code: string;
@@ -65,31 +69,6 @@ interface ExportProduct {
   variants: Record<string, string[]>;
   attributes: ExportAttribute[];
   skus: ExportSku[];
-}
-
-interface ApiAttributeValue {
-  id: string;
-  valueText: string;
-  numericValue: null | string;
-  sort: number;
-  status: number;
-}
-
-interface ApiAttribute {
-  id: string;
-  code: string;
-  name: string;
-  inputType: InputType;
-  valueSource: ValueSource;
-  unit: string;
-  status?: number;
-  values: ApiAttributeValue[];
-}
-
-interface ApiBrandOption {
-  id: string;
-  name: string;
-  slug: string;
 }
 
 interface ApiCategoryNode {
@@ -685,154 +664,6 @@ async function writeExports(
     }),
   );
   console.log(`[device-catalog] 已输出 ${files.length} 个文件到 ${outputDir}`);
-}
-
-async function listAttributes(api: SeedApiClient): Promise<ApiAttribute[]> {
-  return api.request<ApiAttribute[]>('GET', '/product/attributes/options');
-}
-
-async function ensureAttributes(
-  api: SeedApiClient,
-): Promise<Map<string, ApiAttribute>> {
-  const initial = await listAttributes(api);
-  const initialByCode = new Map(
-    initial.map((attribute) => [attribute.code, attribute]),
-  );
-  let createdCount = 0;
-  let addedValueCount = 0;
-
-  for (const def of ATTRIBUTE_DEFS) {
-    const existing = initialByCode.get(def.code);
-    if (!existing) {
-      await api.request('POST', '/product/attributes', {
-        code: def.code,
-        inputType: def.inputType,
-        name: def.name,
-        status: 1,
-        unit: def.unit,
-        valueSource: def.valueSource,
-        values:
-          def.valueSource === 'preset'
-            ? def.values.map((valueText, index) => ({
-                sort: index + 1,
-                valueText,
-              }))
-            : [],
-      });
-      createdCount += 1;
-      continue;
-    }
-    if (
-      existing.inputType !== def.inputType ||
-      existing.valueSource !== def.valueSource
-    ) {
-      throw new Error(
-        `属性 ${def.code} 已存在，但类型（${existing.inputType}/${existing.valueSource}）与数据集定义（${def.inputType}/${def.valueSource}）不一致`,
-      );
-    }
-    if (existing.name !== def.name || existing.unit !== def.unit) {
-      throw new Error(
-        `属性 ${def.code} 已存在，但名称或单位与数据集定义不一致：${existing.name}/${existing.unit}`,
-      );
-    }
-    // 属性选项接口只返回启用项，status 字段可能缺省；仅当显式返回禁用态时才拦截
-    if (existing.status !== undefined && existing.status !== 1) {
-      throw new Error(
-        `属性 ${def.code} 已存在但处于禁用状态，请先启用后再导入`,
-      );
-    }
-    const existingValues = new Set(
-      existing.values.map((value) => value.valueText),
-    );
-    for (const [index, valueText] of def.values.entries()) {
-      if (!existingValues.has(valueText)) {
-        await api.request('POST', `/product/attributes/${existing.id}/values`, {
-          sort: index + 1,
-          status: 1,
-          valueText,
-        });
-        addedValueCount += 1;
-      }
-    }
-  }
-
-  if (createdCount > 0 || addedValueCount > 0) {
-    console.log(
-      `[device-catalog] 属性准备完成：新建 ${createdCount} 个属性、补充 ${addedValueCount} 个预设值`,
-    );
-  } else {
-    console.log('[device-catalog] 属性已就绪，无需新建');
-  }
-
-  const finalAttributes = await listAttributes(api);
-  const finalByCode = new Map(
-    finalAttributes.map((attribute) => [attribute.code, attribute]),
-  );
-  for (const def of ATTRIBUTE_DEFS) {
-    const attribute = finalByCode.get(def.code);
-    if (!attribute) {
-      throw new Error(`属性 ${def.code} 未出现在属性选项中`);
-    }
-    for (const valueText of def.values) {
-      const value = attribute.values.find(
-        (item) => item.valueText === valueText && item.status === 1,
-      );
-      if (!value) {
-        throw new Error(`属性 ${def.name} 缺少启用状态的预设值：${valueText}`);
-      }
-    }
-  }
-  return finalByCode;
-}
-
-async function ensureBrands(
-  api: SeedApiClient,
-): Promise<Map<BrandKey, string>> {
-  const existing = await api.request<ApiBrandOption[]>(
-    'GET',
-    '/product/brands/options',
-  );
-  const bySlug = new Map(existing.map((brand) => [brand.slug, brand]));
-  const byName = new Map(existing.map((brand) => [brand.name, brand]));
-  const brandIds = new Map<BrandKey, string>();
-  let createdCount = 0;
-  for (const brand of BRAND_DEFS) {
-    const existingBySlug = bySlug.get(brand.slug);
-    const existingByName = byName.get(brand.name);
-    if (existingBySlug) {
-      if (existingBySlug.name !== brand.name) {
-        throw new Error(
-          `品牌 slug ${brand.slug} 已被其他品牌占用（${existingBySlug.name}），无法导入 ${brand.name}`,
-        );
-      }
-      brandIds.set(brand.key, existingBySlug.id);
-      continue;
-    }
-    if (existingByName) {
-      throw new Error(
-        `品牌名称 ${brand.name} 已存在但 slug 不同（${existingByName.slug}），请先核对已有品牌`,
-      );
-    }
-    const created = await api.request<{ id: string }>(
-      'POST',
-      '/product/brands',
-      {
-        description: brand.description,
-        name: brand.name,
-        slug: brand.slug,
-        sort: brand.sort,
-        status: 1,
-      },
-    );
-    brandIds.set(brand.key, created.id);
-    createdCount += 1;
-  }
-  console.log(
-    createdCount > 0
-      ? `[device-catalog] 品牌准备完成：新建 ${createdCount} 个品牌`
-      : '[device-catalog] 品牌已就绪，无需新建',
-  );
-  return brandIds;
 }
 
 function flattenCategoryTree(
