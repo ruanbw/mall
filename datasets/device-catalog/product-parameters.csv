@@ -1,0 +1,2341 @@
+﻿序号,SPU编码,商品名称,品牌,分类,参数分组,参数编码,参数名称,参数值,单位
+1,DEV-PH-001,星澜 Aurora X1,星澜,手机,规格维度,device_color,机身颜色,砂砾金 / 珊瑚橙 / 钛空灰,
+2,DEV-PH-001,星澜 Aurora X1,星澜,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+3,DEV-PH-001,星澜 Aurora X1,星澜,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+4,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,screen_size,屏幕尺寸,6.36,英寸
+5,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,screen_type,屏幕类型,LTPO OLED 直屏,
+6,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,screen_resolution,屏幕分辨率,2670×1200,
+7,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+8,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,processor,处理器型号,星核 X3,
+9,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,battery_capacity,电池容量,5800,mAh
+10,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,charging_power,充电功率,80,W
+11,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+12,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,front_camera,前置摄像素,3200,万像素
+13,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,body_weight,机身重量,189,g
+14,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,body_material,机身材质,钛金属中框,
+15,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,memory_type,内存类型,LPDDR5X,
+16,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,storage_type,存储类型,UFS 4.1,
+17,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,network_type,网络制式,5G全网通,
+18,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM+eSIM,
+19,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,protection_grade,防护等级,IP68,
+20,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+21,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,operating_system,操作系统,星澜 OS 3.0,
+22,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,nfc,NFC,支持,
+23,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,wireless_charging,无线充电,支持,
+24,DEV-PH-001,星澜 Aurora X1,星澜,手机,商品参数,satellite_call,卫星通信,不支持,
+25,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,规格维度,device_color,机身颜色,松林绿 / 砂砾金 / 珊瑚橙,
+26,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+27,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+28,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,screen_size,屏幕尺寸,6.78,英寸
+29,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,screen_type,屏幕类型,LTPO OLED 直屏,
+30,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,screen_resolution,屏幕分辨率,2800×1260,
+31,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,refresh_rate,屏幕刷新率,144,Hz
+32,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,processor,处理器型号,星核 X3,
+33,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,battery_capacity,电池容量,5600,mAh
+34,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,charging_power,充电功率,80,W
+35,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+36,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,front_camera,前置摄像素,5000,万像素
+37,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,body_weight,机身重量,196,g
+38,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,body_material,机身材质,钛金属中框,
+39,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,memory_type,内存类型,LPDDR5X,
+40,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,storage_type,存储类型,UFS 4.1,
+41,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,network_type,网络制式,5G全网通,
+42,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM+eSIM,
+43,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,protection_grade,防护等级,IP69,
+44,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+45,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,operating_system,操作系统,星澜 OS 3.0,
+46,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,nfc,NFC,支持,
+47,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,wireless_charging,无线充电,支持,
+48,DEV-PH-002,星澜 Aurora X1 Pro,星澜,手机,商品参数,satellite_call,卫星通信,支持,
+49,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,规格维度,device_color,机身颜色,晨雾紫 / 松林绿 / 砂砾金,
+50,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,规格维度,ram_capacity,运行内存,16GB,
+51,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,规格维度,storage_capacity,存储容量,512GB / 1TB,
+52,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,screen_size,屏幕尺寸,6.8,英寸
+53,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,screen_type,屏幕类型,AMOLED 曲面屏,
+54,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,screen_resolution,屏幕分辨率,3200×1440,
+55,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+56,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,processor,处理器型号,星核 X3 Ultra,
+57,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,battery_capacity,电池容量,6000,mAh
+58,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,charging_power,充电功率,100,W
+59,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+60,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,front_camera,前置摄像素,5000,万像素
+61,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,body_weight,机身重量,211,g
+62,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,body_material,机身材质,钛金属中框,
+63,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,memory_type,内存类型,LPDDR5X,
+64,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,storage_type,存储类型,UFS 4.1,
+65,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,network_type,网络制式,5G全网通,
+66,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM+eSIM,
+67,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,protection_grade,防护等级,IP69K,
+68,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,unlock_method,解锁方式,屏下指纹+人脸识别,
+69,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,operating_system,操作系统,星澜 OS 3.0,
+70,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,nfc,NFC,支持,
+71,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,wireless_charging,无线充电,支持,
+72,DEV-PH-003,星澜 Aurora X1 Ultra,星澜,手机,商品参数,satellite_call,卫星通信,支持,
+73,DEV-PH-004,星澜 Fold S2,星澜,手机,规格维度,device_color,机身颜色,月岩白 / 曜石黑 / 星河蓝,
+74,DEV-PH-004,星澜 Fold S2,星澜,手机,规格维度,ram_capacity,运行内存,16GB,
+75,DEV-PH-004,星澜 Fold S2,星澜,手机,规格维度,storage_capacity,存储容量,512GB / 1TB,
+76,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,screen_size,屏幕尺寸,7.92,英寸
+77,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,screen_type,屏幕类型,LTPO OLED 折叠屏,
+78,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,screen_resolution,屏幕分辨率,2248×2480 / 1080×2520,
+79,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+80,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,processor,处理器型号,星核 X3 Fold,
+81,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,battery_capacity,电池容量,5600,mAh
+82,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,charging_power,充电功率,66,W
+83,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+84,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,front_camera,前置摄像素,5000,万像素
+85,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,body_weight,机身重量,245,g
+86,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,body_material,机身材质,钛金属中框,
+87,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,memory_type,内存类型,LPDDR5X,
+88,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,storage_type,存储类型,UFS 4.1,
+89,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,network_type,网络制式,5G全网通,
+90,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM+eSIM,
+91,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,protection_grade,防护等级,IP68,
+92,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,unlock_method,解锁方式,侧边指纹+人脸识别,
+93,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,operating_system,操作系统,星澜 OS 3.0,
+94,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,nfc,NFC,支持,
+95,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,wireless_charging,无线充电,支持,
+96,DEV-PH-004,星澜 Fold S2,星澜,手机,商品参数,satellite_call,卫星通信,不支持,
+97,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,规格维度,device_color,机身颜色,砂砾金 / 珊瑚橙 / 钛空灰,
+98,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,规格维度,ram_capacity,运行内存,16GB,
+99,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,规格维度,storage_capacity,存储容量,512GB / 1TB,
+100,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,screen_size,屏幕尺寸,8.03,英寸
+101,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,screen_type,屏幕类型,LTPO OLED 折叠屏,
+102,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,screen_resolution,屏幕分辨率,2292×2480 / 1080×2520,
+103,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+104,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,processor,处理器型号,星核 X3 Fold,
+105,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,battery_capacity,电池容量,5200,mAh
+106,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,charging_power,充电功率,66,W
+107,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+108,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,front_camera,前置摄像素,3200,万像素
+109,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,body_weight,机身重量,236,g
+110,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,body_material,机身材质,钛金属中框,
+111,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,memory_type,内存类型,LPDDR5X,
+112,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,storage_type,存储类型,UFS 4.1,
+113,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,network_type,网络制式,5G全网通,
+114,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM+eSIM,
+115,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,protection_grade,防护等级,IP68,
+116,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,unlock_method,解锁方式,侧边指纹+人脸识别,
+117,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,operating_system,操作系统,星澜 OS 3.0,
+118,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,nfc,NFC,支持,
+119,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,wireless_charging,无线充电,支持,
+120,DEV-PH-005,星澜 Fold S2 Pro,星澜,手机,商品参数,satellite_call,卫星通信,支持,
+121,DEV-PH-006,星澜 Aurora Mini,星澜,手机,规格维度,device_color,机身颜色,砂砾金 / 珊瑚橙 / 钛空灰,
+122,DEV-PH-006,星澜 Aurora Mini,星澜,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+123,DEV-PH-006,星澜 Aurora Mini,星澜,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+124,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,screen_size,屏幕尺寸,6.36,英寸
+125,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,screen_type,屏幕类型,LTPO OLED 直屏,
+126,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,screen_resolution,屏幕分辨率,2670×1200,
+127,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+128,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,processor,处理器型号,星核 X3,
+129,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,battery_capacity,电池容量,5800,mAh
+130,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,charging_power,充电功率,100,W
+131,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+132,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,front_camera,前置摄像素,3200,万像素
+133,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,body_weight,机身重量,188,g
+134,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,body_material,机身材质,钛金属中框,
+135,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,memory_type,内存类型,LPDDR5X,
+136,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,storage_type,存储类型,UFS 4.1,
+137,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,network_type,网络制式,5G全网通,
+138,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM+eSIM,
+139,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,protection_grade,防护等级,IP68,
+140,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+141,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,operating_system,操作系统,星澜 OS 3.0,
+142,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,nfc,NFC,支持,
+143,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,wireless_charging,无线充电,支持,
+144,DEV-PH-006,星澜 Aurora Mini,星澜,手机,商品参数,satellite_call,卫星通信,不支持,
+145,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,规格维度,device_color,机身颜色,月岩白 / 钛空灰,
+146,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+147,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+148,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,screen_size,屏幕尺寸,6.78,英寸
+149,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,screen_type,屏幕类型,AMOLED 直屏,
+150,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,screen_resolution,屏幕分辨率,2712×1220,
+151,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+152,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,processor,处理器型号,星核 M2,
+153,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,battery_capacity,电池容量,5500,mAh
+154,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,charging_power,充电功率,100,W
+155,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+156,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,front_camera,前置摄像素,1600,万像素
+157,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,body_weight,机身重量,189,g
+158,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,body_material,机身材质,AG玻璃后盖,
+159,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,memory_type,内存类型,LPDDR5X,
+160,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,storage_type,存储类型,UFS 4.0,
+161,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,network_type,网络制式,5G全网通,
+162,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+163,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,protection_grade,防护等级,IP68,
+164,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+165,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,operating_system,操作系统,星澜 OS 3.0,
+166,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,nfc,NFC,支持,
+167,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,wireless_charging,无线充电,不支持,
+168,DEV-PH-007,星澜 Aurora X1 Lite,星澜,手机,商品参数,satellite_call,卫星通信,不支持,
+169,DEV-PH-008,青禾 青柚 C1,青禾,手机,规格维度,device_color,机身颜色,月岩白 / 珊瑚橙,
+170,DEV-PH-008,青禾 青柚 C1,青禾,手机,规格维度,ram_capacity,运行内存,8GB / 12GB,
+171,DEV-PH-008,青禾 青柚 C1,青禾,手机,规格维度,storage_capacity,存储容量,128GB / 256GB,
+172,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,screen_size,屏幕尺寸,6.56,英寸
+173,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,screen_type,屏幕类型,LCD 直屏,
+174,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,screen_resolution,屏幕分辨率,1612×720,
+175,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,refresh_rate,屏幕刷新率,90,Hz
+176,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,processor,处理器型号,凌风 A2,
+177,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,battery_capacity,电池容量,6000,mAh
+178,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,charging_power,充电功率,33,W
+179,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+180,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,front_camera,前置摄像素,1600,万像素
+181,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,body_weight,机身重量,178,g
+182,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,body_material,机身材质,复合材质,
+183,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,memory_type,内存类型,LPDDR5,
+184,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,storage_type,存储类型,UFS 3.1,
+185,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,network_type,网络制式,5G全网通,
+186,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+187,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,protection_grade,防护等级,IP64,
+188,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,unlock_method,解锁方式,侧边指纹,
+189,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,operating_system,操作系统,青禾 OS 2.0,
+190,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,nfc,NFC,支持,
+191,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,wireless_charging,无线充电,不支持,
+192,DEV-PH-008,青禾 青柚 C1,青禾,手机,商品参数,satellite_call,卫星通信,不支持,
+193,DEV-PH-009,青禾 青柚 C2,青禾,手机,规格维度,device_color,机身颜色,珊瑚橙 / 樱花粉,
+194,DEV-PH-009,青禾 青柚 C2,青禾,手机,规格维度,ram_capacity,运行内存,8GB / 12GB,
+195,DEV-PH-009,青禾 青柚 C2,青禾,手机,规格维度,storage_capacity,存储容量,128GB / 256GB,
+196,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,screen_size,屏幕尺寸,6.72,英寸
+197,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,screen_type,屏幕类型,OLED 直屏,
+198,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,screen_resolution,屏幕分辨率,2408×1080,
+199,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+200,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,processor,处理器型号,凌风 A2,
+201,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,battery_capacity,电池容量,6000,mAh
+202,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,charging_power,充电功率,33,W
+203,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+204,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,front_camera,前置摄像素,1200,万像素
+205,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,body_weight,机身重量,181,g
+206,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,body_material,机身材质,复合材质,
+207,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,memory_type,内存类型,LPDDR5,
+208,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,storage_type,存储类型,UFS 3.1,
+209,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,network_type,网络制式,5G全网通,
+210,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+211,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,protection_grade,防护等级,IP64,
+212,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,unlock_method,解锁方式,侧边指纹,
+213,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,operating_system,操作系统,青禾 OS 2.0,
+214,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,nfc,NFC,支持,
+215,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,wireless_charging,无线充电,不支持,
+216,DEV-PH-009,青禾 青柚 C2,青禾,手机,商品参数,satellite_call,卫星通信,不支持,
+217,DEV-PH-010,青禾 青柚 S3,青禾,手机,规格维度,device_color,机身颜色,月岩白 / 珊瑚橙,
+218,DEV-PH-010,青禾 青柚 S3,青禾,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+219,DEV-PH-010,青禾 青柚 S3,青禾,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+220,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,screen_size,屏幕尺寸,6.59,英寸
+221,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,screen_type,屏幕类型,OLED 直屏,
+222,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,screen_resolution,屏幕分辨率,2664×1200,
+223,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+224,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,processor,处理器型号,凌风 M3,
+225,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,battery_capacity,电池容量,5200,mAh
+226,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,charging_power,充电功率,67,W
+227,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+228,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,front_camera,前置摄像素,1600,万像素
+229,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,body_weight,机身重量,181,g
+230,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,body_material,机身材质,AG玻璃后盖,
+231,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,memory_type,内存类型,LPDDR5X,
+232,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,storage_type,存储类型,UFS 4.0,
+233,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,network_type,网络制式,5G全网通,
+234,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+235,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,protection_grade,防护等级,IP68,
+236,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+237,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,operating_system,操作系统,青禾 OS 2.0,
+238,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,nfc,NFC,支持,
+239,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,wireless_charging,无线充电,不支持,
+240,DEV-PH-010,青禾 青柚 S3,青禾,手机,商品参数,satellite_call,卫星通信,不支持,
+241,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,规格维度,device_color,机身颜色,珊瑚橙 / 樱花粉,
+242,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+243,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+244,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,screen_size,屏幕尺寸,6.67,英寸
+245,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,screen_type,屏幕类型,OLED 直屏,
+246,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,screen_resolution,屏幕分辨率,2800×1260,
+247,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+248,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,processor,处理器型号,凌风 M3,
+249,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,battery_capacity,电池容量,5800,mAh
+250,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,charging_power,充电功率,100,W
+251,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+252,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,front_camera,前置摄像素,3200,万像素
+253,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,body_weight,机身重量,185,g
+254,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,body_material,机身材质,航空铝合金中框,
+255,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,memory_type,内存类型,LPDDR5X,
+256,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,storage_type,存储类型,UFS 4.0,
+257,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,network_type,网络制式,5G全网通,
+258,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+259,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,protection_grade,防护等级,IP68,
+260,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+261,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,operating_system,操作系统,青禾 OS 2.0,
+262,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,nfc,NFC,支持,
+263,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,wireless_charging,无线充电,不支持,
+264,DEV-PH-011,青禾 青柚 S3 Pro,青禾,手机,商品参数,satellite_call,卫星通信,不支持,
+265,DEV-PH-012,青禾 光屿 A1,青禾,手机,规格维度,device_color,机身颜色,松林绿 / 樱花粉,
+266,DEV-PH-012,青禾 光屿 A1,青禾,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+267,DEV-PH-012,青禾 光屿 A1,青禾,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+268,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,screen_size,屏幕尺寸,6.78,英寸
+269,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,screen_type,屏幕类型,AMOLED 直屏,
+270,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,screen_resolution,屏幕分辨率,2712×1220,
+271,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+272,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,processor,处理器型号,凌风 M3,
+273,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,battery_capacity,电池容量,5500,mAh
+274,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,charging_power,充电功率,100,W
+275,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+276,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,front_camera,前置摄像素,1600,万像素
+277,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,body_weight,机身重量,190,g
+278,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,body_material,机身材质,AG玻璃后盖,
+279,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,memory_type,内存类型,LPDDR5X,
+280,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,storage_type,存储类型,UFS 4.0,
+281,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,network_type,网络制式,5G全网通,
+282,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+283,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,protection_grade,防护等级,IP68,
+284,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+285,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,operating_system,操作系统,青禾 OS 2.0,
+286,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,nfc,NFC,支持,
+287,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,wireless_charging,无线充电,不支持,
+288,DEV-PH-012,青禾 光屿 A1,青禾,手机,商品参数,satellite_call,卫星通信,不支持,
+289,DEV-PH-013,青禾 光屿 A2,青禾,手机,规格维度,device_color,机身颜色,晨雾紫 / 松林绿,
+290,DEV-PH-013,青禾 光屿 A2,青禾,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+291,DEV-PH-013,青禾 光屿 A2,青禾,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+292,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,screen_size,屏幕尺寸,6.59,英寸
+293,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,screen_type,屏幕类型,OLED 直屏,
+294,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,screen_resolution,屏幕分辨率,2664×1200,
+295,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+296,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,processor,处理器型号,凌风 M3,
+297,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,battery_capacity,电池容量,5800,mAh
+298,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,charging_power,充电功率,100,W
+299,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+300,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,front_camera,前置摄像素,3200,万像素
+301,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,body_weight,机身重量,185,g
+302,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,body_material,机身材质,航空铝合金中框,
+303,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,memory_type,内存类型,LPDDR5X,
+304,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,storage_type,存储类型,UFS 4.0,
+305,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,network_type,网络制式,5G全网通,
+306,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+307,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,protection_grade,防护等级,IP68,
+308,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+309,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,operating_system,操作系统,青禾 OS 2.0,
+310,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,nfc,NFC,支持,
+311,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,wireless_charging,无线充电,不支持,
+312,DEV-PH-013,青禾 光屿 A2,青禾,手机,商品参数,satellite_call,卫星通信,不支持,
+313,DEV-PH-014,青禾 光屿 X1,青禾,手机,规格维度,device_color,机身颜色,月岩白 / 星河蓝 / 晨雾紫,
+314,DEV-PH-014,青禾 光屿 X1,青禾,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+315,DEV-PH-014,青禾 光屿 X1,青禾,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+316,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,screen_size,屏幕尺寸,6.73,英寸
+317,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,screen_type,屏幕类型,AMOLED 曲面屏,
+318,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,screen_resolution,屏幕分辨率,3200×1440,
+319,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+320,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,processor,处理器型号,凌风 X1,
+321,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,battery_capacity,电池容量,5600,mAh
+322,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,charging_power,充电功率,100,W
+323,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+324,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,front_camera,前置摄像素,5000,万像素
+325,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,body_weight,机身重量,197,g
+326,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,body_material,机身材质,航空铝合金中框,
+327,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,memory_type,内存类型,LPDDR5X,
+328,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,storage_type,存储类型,UFS 4.1,
+329,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,network_type,网络制式,5G全网通,
+330,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM+eSIM,
+331,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,protection_grade,防护等级,IP69,
+332,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+333,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,operating_system,操作系统,青禾 OS 2.0,
+334,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,nfc,NFC,支持,
+335,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,wireless_charging,无线充电,支持,
+336,DEV-PH-014,青禾 光屿 X1,青禾,手机,商品参数,satellite_call,卫星通信,不支持,
+337,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,规格维度,device_color,机身颜色,月岩白 / 星河蓝 / 珊瑚橙,
+338,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+339,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+340,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,screen_size,屏幕尺寸,6.78,英寸
+341,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,screen_type,屏幕类型,LTPO OLED 直屏,
+342,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,screen_resolution,屏幕分辨率,2800×1260,
+343,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,refresh_rate,屏幕刷新率,144,Hz
+344,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,processor,处理器型号,凌风 X1,
+345,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,battery_capacity,电池容量,5800,mAh
+346,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,charging_power,充电功率,80,W
+347,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+348,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,front_camera,前置摄像素,3200,万像素
+349,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,body_weight,机身重量,200,g
+350,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,body_material,机身材质,钛金属中框,
+351,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,memory_type,内存类型,LPDDR5X,
+352,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,storage_type,存储类型,UFS 4.1,
+353,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,network_type,网络制式,5G全网通,
+354,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM+eSIM,
+355,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,protection_grade,防护等级,IP68,
+356,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+357,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,operating_system,操作系统,青禾 OS 2.0,
+358,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,nfc,NFC,支持,
+359,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,wireless_charging,无线充电,支持,
+360,DEV-PH-015,青禾 光屿 X1 Pro,青禾,手机,商品参数,satellite_call,卫星通信,支持,
+361,DEV-PH-016,远山 行舟 P1,远山,手机,规格维度,device_color,机身颜色,松林绿 / 砂砾金,
+362,DEV-PH-016,远山 行舟 P1,远山,手机,规格维度,ram_capacity,运行内存,8GB / 12GB,
+363,DEV-PH-016,远山 行舟 P1,远山,手机,规格维度,storage_capacity,存储容量,128GB / 256GB,
+364,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,screen_size,屏幕尺寸,6.72,英寸
+365,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,screen_type,屏幕类型,OLED 直屏,
+366,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,screen_resolution,屏幕分辨率,2408×1080,
+367,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+368,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,processor,处理器型号,磐石 E1,
+369,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,battery_capacity,电池容量,5000,mAh
+370,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,charging_power,充电功率,33,W
+371,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+372,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,front_camera,前置摄像素,800,万像素
+373,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,body_weight,机身重量,183,g
+374,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,body_material,机身材质,复合材质,
+375,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,memory_type,内存类型,LPDDR5,
+376,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,storage_type,存储类型,UFS 3.1,
+377,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,network_type,网络制式,5G全网通,
+378,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+379,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,protection_grade,防护等级,IP64,
+380,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,unlock_method,解锁方式,侧边指纹,
+381,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,operating_system,操作系统,远山 OS 4.0,
+382,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,nfc,NFC,支持,
+383,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,wireless_charging,无线充电,不支持,
+384,DEV-PH-016,远山 行舟 P1,远山,手机,商品参数,satellite_call,卫星通信,不支持,
+385,DEV-PH-017,远山 行舟 P2,远山,手机,规格维度,device_color,机身颜色,曜石黑 / 云雾灰,
+386,DEV-PH-017,远山 行舟 P2,远山,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+387,DEV-PH-017,远山 行舟 P2,远山,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+388,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,screen_size,屏幕尺寸,6.59,英寸
+389,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,screen_type,屏幕类型,OLED 直屏,
+390,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,screen_resolution,屏幕分辨率,2664×1200,
+391,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+392,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,processor,处理器型号,磐石 P3,
+393,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,battery_capacity,电池容量,5200,mAh
+394,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,charging_power,充电功率,100,W
+395,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+396,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,front_camera,前置摄像素,1600,万像素
+397,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,body_weight,机身重量,181,g
+398,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,body_material,机身材质,AG玻璃后盖,
+399,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,memory_type,内存类型,LPDDR5X,
+400,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,storage_type,存储类型,UFS 4.0,
+401,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,network_type,网络制式,5G全网通,
+402,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+403,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,protection_grade,防护等级,IP68,
+404,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+405,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,operating_system,操作系统,远山 OS 4.0,
+406,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,nfc,NFC,支持,
+407,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,wireless_charging,无线充电,不支持,
+408,DEV-PH-017,远山 行舟 P2,远山,手机,商品参数,satellite_call,卫星通信,不支持,
+409,DEV-PH-018,远山 行舟 Pro,远山,手机,规格维度,device_color,机身颜色,曜石黑 / 松林绿 / 云雾灰,
+410,DEV-PH-018,远山 行舟 Pro,远山,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+411,DEV-PH-018,远山 行舟 Pro,远山,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+412,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,screen_size,屏幕尺寸,6.78,英寸
+413,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,screen_type,屏幕类型,LTPO OLED 直屏,
+414,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,screen_resolution,屏幕分辨率,2800×1260,
+415,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,refresh_rate,屏幕刷新率,144,Hz
+416,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,processor,处理器型号,磐石 P4,
+417,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,battery_capacity,电池容量,6000,mAh
+418,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,charging_power,充电功率,120,W
+419,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+420,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,front_camera,前置摄像素,5000,万像素
+421,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,body_weight,机身重量,199,g
+422,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,body_material,机身材质,航空铝合金中框,
+423,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,memory_type,内存类型,LPDDR5X,
+424,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,storage_type,存储类型,UFS 4.1,
+425,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,network_type,网络制式,5G全网通,
+426,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM+eSIM,
+427,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,protection_grade,防护等级,IP69,
+428,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+429,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,operating_system,操作系统,远山 OS 4.0,
+430,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,nfc,NFC,支持,
+431,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,wireless_charging,无线充电,支持,
+432,DEV-PH-018,远山 行舟 Pro,远山,手机,商品参数,satellite_call,卫星通信,支持,
+433,DEV-PH-019,远山 磐石 R1,远山,手机,规格维度,device_color,机身颜色,曜石黑 / 云雾灰,
+434,DEV-PH-019,远山 磐石 R1,远山,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+435,DEV-PH-019,远山 磐石 R1,远山,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+436,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,screen_size,屏幕尺寸,6.58,英寸
+437,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,screen_type,屏幕类型,LCD 直屏,
+438,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,screen_resolution,屏幕分辨率,2408×1080,
+439,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+440,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,processor,处理器型号,磐石 R5 三防版,
+441,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,battery_capacity,电池容量,7500,mAh
+442,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,charging_power,充电功率,67,W
+443,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+444,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,front_camera,前置摄像素,2400,万像素
+445,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,body_weight,机身重量,253,g
+446,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,body_material,机身材质,镁铝合金机身,
+447,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,memory_type,内存类型,LPDDR5X,
+448,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,storage_type,存储类型,UFS 4.0,
+449,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,network_type,网络制式,5G全网通,
+450,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM+eSIM,
+451,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,protection_grade,防护等级,IP69K,
+452,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,unlock_method,解锁方式,侧边指纹+人脸识别,
+453,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,operating_system,操作系统,远山 OS 4.0,
+454,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,nfc,NFC,支持,
+455,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,wireless_charging,无线充电,不支持,
+456,DEV-PH-019,远山 磐石 R1,远山,手机,商品参数,satellite_call,卫星通信,不支持,
+457,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,规格维度,device_color,机身颜色,月岩白 / 曜石黑,
+458,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+459,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+460,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,screen_size,屏幕尺寸,6.58,英寸
+461,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,screen_type,屏幕类型,LCD 直屏,
+462,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,screen_resolution,屏幕分辨率,2408×1080,
+463,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+464,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,processor,处理器型号,磐石 R5 三防版,
+465,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,battery_capacity,电池容量,7000,mAh
+466,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,charging_power,充电功率,67,W
+467,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+468,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,front_camera,前置摄像素,2400,万像素
+469,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,body_weight,机身重量,254,g
+470,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,body_material,机身材质,镁铝合金机身,
+471,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,memory_type,内存类型,LPDDR5X,
+472,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,storage_type,存储类型,UFS 4.0,
+473,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,network_type,网络制式,5G全网通,
+474,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM+eSIM,
+475,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,protection_grade,防护等级,IP69K,
+476,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,unlock_method,解锁方式,侧边指纹+人脸识别,
+477,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,operating_system,操作系统,远山 OS 4.0,
+478,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,nfc,NFC,支持,
+479,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,wireless_charging,无线充电,不支持,
+480,DEV-PH-020,远山 磐石 R2 Pro,远山,手机,商品参数,satellite_call,卫星通信,支持,
+481,DEV-PH-021,远山 岚峰 M1,远山,手机,规格维度,device_color,机身颜色,月岩白 / 曜石黑 / 砂砾金,
+482,DEV-PH-021,远山 岚峰 M1,远山,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+483,DEV-PH-021,远山 岚峰 M1,远山,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+484,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,screen_size,屏幕尺寸,6.78,英寸
+485,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,screen_type,屏幕类型,LTPO OLED 直屏,
+486,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,screen_resolution,屏幕分辨率,2800×1260,
+487,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,refresh_rate,屏幕刷新率,144,Hz
+488,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,processor,处理器型号,磐石 P4,
+489,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,battery_capacity,电池容量,5600,mAh
+490,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,charging_power,充电功率,100,W
+491,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+492,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,front_camera,前置摄像素,5000,万像素
+493,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,body_weight,机身重量,198,g
+494,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,body_material,机身材质,航空铝合金中框,
+495,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,memory_type,内存类型,LPDDR5X,
+496,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,storage_type,存储类型,UFS 4.1,
+497,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,network_type,网络制式,5G全网通,
+498,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM+eSIM,
+499,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,protection_grade,防护等级,IP69,
+500,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+501,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,operating_system,操作系统,远山 OS 4.0,
+502,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,nfc,NFC,支持,
+503,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,wireless_charging,无线充电,支持,
+504,DEV-PH-021,远山 岚峰 M1,远山,手机,商品参数,satellite_call,卫星通信,不支持,
+505,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,规格维度,device_color,机身颜色,月岩白 / 曜石黑 / 云雾灰,
+506,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+507,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+508,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,screen_size,屏幕尺寸,6.78,英寸
+509,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,screen_type,屏幕类型,LTPO OLED 直屏,
+510,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,screen_resolution,屏幕分辨率,2800×1260,
+511,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,refresh_rate,屏幕刷新率,144,Hz
+512,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,processor,处理器型号,磐石 P4,
+513,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,battery_capacity,电池容量,5800,mAh
+514,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,charging_power,充电功率,80,W
+515,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+516,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,front_camera,前置摄像素,3200,万像素
+517,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,body_weight,机身重量,197,g
+518,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,body_material,机身材质,钛金属中框,
+519,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,memory_type,内存类型,LPDDR5X,
+520,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,storage_type,存储类型,UFS 4.1,
+521,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,network_type,网络制式,5G全网通,
+522,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM+eSIM,
+523,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,protection_grade,防护等级,IP68,
+524,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+525,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,operating_system,操作系统,远山 OS 4.0,
+526,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,nfc,NFC,支持,
+527,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,wireless_charging,无线充电,支持,
+528,DEV-PH-022,远山 岚峰 M1 Pro,远山,手机,商品参数,satellite_call,卫星通信,支持,
+529,DEV-PH-023,极昼 星火 V1,极昼,手机,规格维度,device_color,机身颜色,星河蓝 / 珊瑚橙,
+530,DEV-PH-023,极昼 星火 V1,极昼,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+531,DEV-PH-023,极昼 星火 V1,极昼,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+532,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,screen_size,屏幕尺寸,6.67,英寸
+533,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,screen_type,屏幕类型,OLED 直屏,
+534,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,screen_resolution,屏幕分辨率,2800×1260,
+535,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+536,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,processor,处理器型号,燃影 G2,
+537,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,battery_capacity,电池容量,5200,mAh
+538,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,charging_power,充电功率,100,W
+539,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+540,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,front_camera,前置摄像素,1600,万像素
+541,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,body_weight,机身重量,187,g
+542,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,body_material,机身材质,AG玻璃后盖,
+543,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,memory_type,内存类型,LPDDR5X,
+544,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,storage_type,存储类型,UFS 4.0,
+545,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,network_type,网络制式,5G全网通,
+546,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+547,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,protection_grade,防护等级,IP68,
+548,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+549,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,operating_system,操作系统,极昼 OS 1.0,
+550,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,nfc,NFC,支持,
+551,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,wireless_charging,无线充电,不支持,
+552,DEV-PH-023,极昼 星火 V1,极昼,手机,商品参数,satellite_call,卫星通信,不支持,
+553,DEV-PH-024,极昼 星火 V2,极昼,手机,规格维度,device_color,机身颜色,曜石黑 / 钛空灰,
+554,DEV-PH-024,极昼 星火 V2,极昼,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+555,DEV-PH-024,极昼 星火 V2,极昼,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+556,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,screen_size,屏幕尺寸,6.67,英寸
+557,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,screen_type,屏幕类型,OLED 直屏,
+558,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,screen_resolution,屏幕分辨率,2800×1260,
+559,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+560,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,processor,处理器型号,燃影 G2,
+561,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,battery_capacity,电池容量,5200,mAh
+562,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,charging_power,充电功率,67,W
+563,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+564,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,front_camera,前置摄像素,3200,万像素
+565,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,body_weight,机身重量,187,g
+566,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,body_material,机身材质,航空铝合金中框,
+567,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,memory_type,内存类型,LPDDR5X,
+568,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,storage_type,存储类型,UFS 4.0,
+569,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,network_type,网络制式,5G全网通,
+570,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+571,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,protection_grade,防护等级,IP68,
+572,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+573,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,operating_system,操作系统,极昼 OS 1.0,
+574,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,nfc,NFC,支持,
+575,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,wireless_charging,无线充电,不支持,
+576,DEV-PH-024,极昼 星火 V2,极昼,手机,商品参数,satellite_call,卫星通信,不支持,
+577,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,规格维度,device_color,机身颜色,月岩白 / 曜石黑 / 星河蓝,
+578,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+579,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+580,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,screen_size,屏幕尺寸,6.78,英寸
+581,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,screen_type,屏幕类型,LTPO OLED 直屏,
+582,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,screen_resolution,屏幕分辨率,2800×1260,
+583,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,refresh_rate,屏幕刷新率,144,Hz
+584,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,processor,处理器型号,燃影 G3,
+585,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,battery_capacity,电池容量,5600,mAh
+586,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,charging_power,充电功率,120,W
+587,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+588,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,front_camera,前置摄像素,5000,万像素
+589,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,body_weight,机身重量,197,g
+590,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,body_material,机身材质,航空铝合金中框,
+591,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,memory_type,内存类型,LPDDR5X,
+592,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,storage_type,存储类型,UFS 4.1,
+593,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,network_type,网络制式,5G全网通,
+594,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM+eSIM,
+595,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,protection_grade,防护等级,IP69,
+596,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+597,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,operating_system,操作系统,极昼 OS 1.0,
+598,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,nfc,NFC,支持,
+599,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,wireless_charging,无线充电,支持,
+600,DEV-PH-025,极昼 星火 V3 Pro,极昼,手机,商品参数,satellite_call,卫星通信,支持,
+601,DEV-PH-026,极昼 燃影 G1,极昼,手机,规格维度,device_color,机身颜色,月岩白 / 曜石黑,
+602,DEV-PH-026,极昼 燃影 G1,极昼,手机,规格维度,ram_capacity,运行内存,16GB / 24GB,
+603,DEV-PH-026,极昼 燃影 G1,极昼,手机,规格维度,storage_capacity,存储容量,512GB / 1TB,
+604,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,screen_size,屏幕尺寸,6.78,英寸
+605,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,screen_type,屏幕类型,AMOLED 直屏,
+606,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,screen_resolution,屏幕分辨率,2800×1260,
+607,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,refresh_rate,屏幕刷新率,144,Hz
+608,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,processor,处理器型号,燃影 G3 Ultra,
+609,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,battery_capacity,电池容量,6200,mAh
+610,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,charging_power,充电功率,120,W
+611,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+612,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,front_camera,前置摄像素,3200,万像素
+613,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,body_weight,机身重量,218,g
+614,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,body_material,机身材质,航空铝合金中框,
+615,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,memory_type,内存类型,LPDDR5X,
+616,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,storage_type,存储类型,UFS 4.1,
+617,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,network_type,网络制式,5G全网通,
+618,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+619,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,protection_grade,防护等级,IP68,
+620,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+621,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,operating_system,操作系统,极昼 OS 1.0,
+622,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,nfc,NFC,支持,
+623,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,wireless_charging,无线充电,不支持,
+624,DEV-PH-026,极昼 燃影 G1,极昼,手机,商品参数,satellite_call,卫星通信,不支持,
+625,DEV-PH-027,极昼 燃影 G2,极昼,手机,规格维度,device_color,机身颜色,珊瑚橙 / 钛空灰,
+626,DEV-PH-027,极昼 燃影 G2,极昼,手机,规格维度,ram_capacity,运行内存,16GB / 24GB,
+627,DEV-PH-027,极昼 燃影 G2,极昼,手机,规格维度,storage_capacity,存储容量,512GB / 1TB,
+628,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,screen_size,屏幕尺寸,6.8,英寸
+629,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,screen_type,屏幕类型,AMOLED 直屏,
+630,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,screen_resolution,屏幕分辨率,3168×1440,
+631,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,refresh_rate,屏幕刷新率,165,Hz
+632,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,processor,处理器型号,燃影 G3 Ultra,
+633,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,battery_capacity,电池容量,6500,mAh
+634,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,charging_power,充电功率,100,W
+635,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+636,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,front_camera,前置摄像素,1600,万像素
+637,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,body_weight,机身重量,217,g
+638,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,body_material,机身材质,航空铝合金中框,
+639,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,memory_type,内存类型,LPDDR5X,
+640,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,storage_type,存储类型,UFS 4.1,
+641,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,network_type,网络制式,5G全网通,
+642,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+643,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,protection_grade,防护等级,IP68,
+644,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+645,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,operating_system,操作系统,极昼 OS 1.0,
+646,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,nfc,NFC,支持,
+647,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,wireless_charging,无线充电,不支持,
+648,DEV-PH-027,极昼 燃影 G2,极昼,手机,商品参数,satellite_call,卫星通信,不支持,
+649,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,规格维度,device_color,机身颜色,月岩白 / 曜石黑,
+650,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,规格维度,ram_capacity,运行内存,16GB / 24GB,
+651,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,规格维度,storage_capacity,存储容量,512GB / 1TB,
+652,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,screen_size,屏幕尺寸,6.8,英寸
+653,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,screen_type,屏幕类型,AMOLED 直屏,
+654,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,screen_resolution,屏幕分辨率,3168×1440,
+655,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,refresh_rate,屏幕刷新率,165,Hz
+656,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,processor,处理器型号,燃影 G3 Ultra,
+657,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,battery_capacity,电池容量,7000,mAh
+658,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,charging_power,充电功率,120,W
+659,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+660,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,front_camera,前置摄像素,3200,万像素
+661,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,body_weight,机身重量,217,g
+662,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,body_material,机身材质,航空铝合金中框,
+663,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,memory_type,内存类型,LPDDR5X,
+664,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,storage_type,存储类型,UFS 4.1,
+665,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,network_type,网络制式,5G全网通,
+666,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+667,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,protection_grade,防护等级,IP68,
+668,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+669,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,operating_system,操作系统,极昼 OS 1.0,
+670,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,nfc,NFC,支持,
+671,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,wireless_charging,无线充电,不支持,
+672,DEV-PH-028,极昼 燃影 G2 Pro,极昼,手机,商品参数,satellite_call,卫星通信,不支持,
+673,DEV-PH-029,极昼 光影 L1,极昼,手机,规格维度,device_color,机身颜色,曜石黑 / 珊瑚橙 / 钛空灰,
+674,DEV-PH-029,极昼 光影 L1,极昼,手机,规格维度,ram_capacity,运行内存,16GB,
+675,DEV-PH-029,极昼 光影 L1,极昼,手机,规格维度,storage_capacity,存储容量,512GB / 1TB,
+676,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,screen_size,屏幕尺寸,6.8,英寸
+677,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,screen_type,屏幕类型,AMOLED 曲面屏,
+678,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,screen_resolution,屏幕分辨率,3200×1440,
+679,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+680,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,processor,处理器型号,燃影 G3 Max,
+681,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,battery_capacity,电池容量,6000,mAh
+682,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,charging_power,充电功率,100,W
+683,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+684,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,front_camera,前置摄像素,5000,万像素
+685,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,body_weight,机身重量,214,g
+686,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,body_material,机身材质,钛金属中框,
+687,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,memory_type,内存类型,LPDDR5X,
+688,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,storage_type,存储类型,UFS 4.1,
+689,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,network_type,网络制式,5G全网通,
+690,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM+eSIM,
+691,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,protection_grade,防护等级,IP69K,
+692,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,unlock_method,解锁方式,屏下指纹+人脸识别,
+693,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,operating_system,操作系统,极昼 OS 1.0,
+694,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,nfc,NFC,支持,
+695,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,wireless_charging,无线充电,支持,
+696,DEV-PH-029,极昼 光影 L1,极昼,手机,商品参数,satellite_call,卫星通信,支持,
+697,DEV-PH-030,云帆 轻舟 K1,云帆,手机,规格维度,device_color,机身颜色,月岩白 / 星河蓝,
+698,DEV-PH-030,云帆 轻舟 K1,云帆,手机,规格维度,ram_capacity,运行内存,8GB / 12GB,
+699,DEV-PH-030,云帆 轻舟 K1,云帆,手机,规格维度,storage_capacity,存储容量,128GB / 256GB,
+700,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,screen_size,屏幕尺寸,6.56,英寸
+701,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,screen_type,屏幕类型,LCD 直屏,
+702,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,screen_resolution,屏幕分辨率,1612×720,
+703,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,refresh_rate,屏幕刷新率,90,Hz
+704,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,processor,处理器型号,流云 A1,
+705,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,battery_capacity,电池容量,5000,mAh
+706,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,charging_power,充电功率,45,W
+707,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+708,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,front_camera,前置摄像素,1600,万像素
+709,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,body_weight,机身重量,179,g
+710,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,body_material,机身材质,复合材质,
+711,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,memory_type,内存类型,LPDDR5,
+712,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,storage_type,存储类型,UFS 3.1,
+713,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,network_type,网络制式,5G全网通,
+714,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+715,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,protection_grade,防护等级,IP64,
+716,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,unlock_method,解锁方式,侧边指纹,
+717,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,operating_system,操作系统,云帆 OS 2.0,
+718,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,nfc,NFC,不支持,
+719,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,wireless_charging,无线充电,不支持,
+720,DEV-PH-030,云帆 轻舟 K1,云帆,手机,商品参数,satellite_call,卫星通信,不支持,
+721,DEV-PH-031,云帆 轻舟 K2,云帆,手机,规格维度,device_color,机身颜色,星河蓝 / 晨雾紫,
+722,DEV-PH-031,云帆 轻舟 K2,云帆,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+723,DEV-PH-031,云帆 轻舟 K2,云帆,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+724,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,screen_size,屏幕尺寸,6.67,英寸
+725,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,screen_type,屏幕类型,OLED 直屏,
+726,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,screen_resolution,屏幕分辨率,2800×1260,
+727,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+728,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,processor,处理器型号,流云 S2,
+729,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,battery_capacity,电池容量,5200,mAh
+730,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,charging_power,充电功率,80,W
+731,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+732,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,front_camera,前置摄像素,1600,万像素
+733,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,body_weight,机身重量,183,g
+734,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,body_material,机身材质,AG玻璃后盖,
+735,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,memory_type,内存类型,LPDDR5X,
+736,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,storage_type,存储类型,UFS 4.0,
+737,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,network_type,网络制式,5G全网通,
+738,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+739,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,protection_grade,防护等级,IP68,
+740,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+741,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,operating_system,操作系统,云帆 OS 2.0,
+742,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,nfc,NFC,支持,
+743,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,wireless_charging,无线充电,不支持,
+744,DEV-PH-031,云帆 轻舟 K2,云帆,手机,商品参数,satellite_call,卫星通信,不支持,
+745,DEV-PH-032,云帆 远航 N1,云帆,手机,规格维度,device_color,机身颜色,星河蓝 / 晨雾紫 / 云雾灰,
+746,DEV-PH-032,云帆 远航 N1,云帆,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+747,DEV-PH-032,云帆 远航 N1,云帆,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+748,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,screen_size,屏幕尺寸,6.78,英寸
+749,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,screen_type,屏幕类型,LTPO OLED 直屏,
+750,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,screen_resolution,屏幕分辨率,2800×1260,
+751,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,refresh_rate,屏幕刷新率,144,Hz
+752,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,processor,处理器型号,流云 S3,
+753,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,battery_capacity,电池容量,5800,mAh
+754,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,charging_power,充电功率,80,W
+755,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+756,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,front_camera,前置摄像素,3200,万像素
+757,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,body_weight,机身重量,200,g
+758,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,body_material,机身材质,航空铝合金中框,
+759,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,memory_type,内存类型,LPDDR5X,
+760,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,storage_type,存储类型,UFS 4.1,
+761,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,network_type,网络制式,5G全网通,
+762,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM+eSIM,
+763,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,protection_grade,防护等级,IP68,
+764,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+765,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,operating_system,操作系统,云帆 OS 2.0,
+766,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,nfc,NFC,支持,
+767,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,wireless_charging,无线充电,支持,
+768,DEV-PH-032,云帆 远航 N1,云帆,手机,商品参数,satellite_call,卫星通信,不支持,
+769,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,规格维度,device_color,机身颜色,云雾灰 / 珊瑚橙 / 冰川银,
+770,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+771,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+772,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,screen_size,屏幕尺寸,6.78,英寸
+773,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,screen_type,屏幕类型,LTPO OLED 直屏,
+774,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,screen_resolution,屏幕分辨率,2800×1260,
+775,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,refresh_rate,屏幕刷新率,144,Hz
+776,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,processor,处理器型号,流云 S3,
+777,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,battery_capacity,电池容量,5400,mAh
+778,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,charging_power,充电功率,80,W
+779,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+780,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,front_camera,前置摄像素,3200,万像素
+781,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,body_weight,机身重量,200,g
+782,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,body_material,机身材质,钛金属中框,
+783,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,memory_type,内存类型,LPDDR5X,
+784,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,storage_type,存储类型,UFS 4.1,
+785,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,network_type,网络制式,5G全网通,
+786,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM+eSIM,
+787,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,protection_grade,防护等级,IP68,
+788,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+789,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,operating_system,操作系统,云帆 OS 2.0,
+790,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,nfc,NFC,支持,
+791,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,wireless_charging,无线充电,支持,
+792,DEV-PH-033,云帆 远航 N2 Pro,云帆,手机,商品参数,satellite_call,卫星通信,支持,
+793,DEV-PH-034,云帆 星帆 F1,云帆,手机,规格维度,device_color,机身颜色,月岩白 / 星河蓝 / 晨雾紫,
+794,DEV-PH-034,云帆 星帆 F1,云帆,手机,规格维度,ram_capacity,运行内存,16GB,
+795,DEV-PH-034,云帆 星帆 F1,云帆,手机,规格维度,storage_capacity,存储容量,512GB / 1TB,
+796,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,screen_size,屏幕尺寸,7.92,英寸
+797,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,screen_type,屏幕类型,LTPO OLED 折叠屏,
+798,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,screen_resolution,屏幕分辨率,2248×2480 / 1080×2520,
+799,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+800,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,processor,处理器型号,流云 S3 Fold,
+801,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,battery_capacity,电池容量,4800,mAh
+802,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,charging_power,充电功率,66,W
+803,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+804,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,front_camera,前置摄像素,5000,万像素
+805,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,body_weight,机身重量,236,g
+806,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,body_material,机身材质,航空铝合金中框,
+807,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,memory_type,内存类型,LPDDR5X,
+808,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,storage_type,存储类型,UFS 4.1,
+809,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,network_type,网络制式,5G全网通,
+810,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM+eSIM,
+811,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,protection_grade,防护等级,IP68,
+812,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,unlock_method,解锁方式,侧边指纹+人脸识别,
+813,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,operating_system,操作系统,云帆 OS 2.0,
+814,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,nfc,NFC,支持,
+815,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,wireless_charging,无线充电,支持,
+816,DEV-PH-034,云帆 星帆 F1,云帆,手机,商品参数,satellite_call,卫星通信,不支持,
+817,DEV-PH-035,松间 清晓 C1,松间,手机,规格维度,device_color,机身颜色,曜石黑 / 星河蓝,
+818,DEV-PH-035,松间 清晓 C1,松间,手机,规格维度,ram_capacity,运行内存,8GB / 12GB,
+819,DEV-PH-035,松间 清晓 C1,松间,手机,规格维度,storage_capacity,存储容量,128GB / 256GB,
+820,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,screen_size,屏幕尺寸,6.67,英寸
+821,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,screen_type,屏幕类型,LCD 直屏,
+822,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,screen_resolution,屏幕分辨率,2408×1080,
+823,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+824,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,processor,处理器型号,清风 A1,
+825,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,battery_capacity,电池容量,5000,mAh
+826,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,charging_power,充电功率,45,W
+827,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+828,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,front_camera,前置摄像素,1600,万像素
+829,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,body_weight,机身重量,181,g
+830,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,body_material,机身材质,复合材质,
+831,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,memory_type,内存类型,LPDDR5,
+832,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,storage_type,存储类型,UFS 3.1,
+833,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,network_type,网络制式,4G全网通,
+834,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+835,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,protection_grade,防护等级,IP64,
+836,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,unlock_method,解锁方式,侧边指纹,
+837,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,operating_system,操作系统,松间 OS 1.0,
+838,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,nfc,NFC,支持,
+839,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,wireless_charging,无线充电,不支持,
+840,DEV-PH-035,松间 清晓 C1,松间,手机,商品参数,satellite_call,卫星通信,不支持,
+841,DEV-PH-036,松间 清晓 C2,松间,手机,规格维度,device_color,机身颜色,月岩白 / 曜石黑,
+842,DEV-PH-036,松间 清晓 C2,松间,手机,规格维度,ram_capacity,运行内存,8GB / 12GB,
+843,DEV-PH-036,松间 清晓 C2,松间,手机,规格维度,storage_capacity,存储容量,128GB / 256GB,
+844,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,screen_size,屏幕尺寸,6.67,英寸
+845,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,screen_type,屏幕类型,LCD 直屏,
+846,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,screen_resolution,屏幕分辨率,2408×1080,
+847,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+848,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,processor,处理器型号,清风 A1,
+849,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,battery_capacity,电池容量,5000,mAh
+850,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,charging_power,充电功率,67,W
+851,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+852,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,front_camera,前置摄像素,1200,万像素
+853,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,body_weight,机身重量,181,g
+854,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,body_material,机身材质,AG玻璃后盖,
+855,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,memory_type,内存类型,LPDDR5,
+856,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,storage_type,存储类型,UFS 3.1,
+857,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,network_type,网络制式,5G全网通,
+858,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+859,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,protection_grade,防护等级,IP64,
+860,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,unlock_method,解锁方式,侧边指纹,
+861,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,operating_system,操作系统,松间 OS 1.0,
+862,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,nfc,NFC,支持,
+863,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,wireless_charging,无线充电,不支持,
+864,DEV-PH-036,松间 清晓 C2,松间,手机,商品参数,satellite_call,卫星通信,不支持,
+865,DEV-PH-037,松间 听雨 T1,松间,手机,规格维度,device_color,机身颜色,星河蓝 / 松林绿,
+866,DEV-PH-037,松间 听雨 T1,松间,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+867,DEV-PH-037,松间 听雨 T1,松间,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+868,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,screen_size,屏幕尺寸,6.67,英寸
+869,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,screen_type,屏幕类型,OLED 直屏,
+870,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,screen_resolution,屏幕分辨率,2800×1260,
+871,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+872,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,processor,处理器型号,清风 A2,
+873,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,battery_capacity,电池容量,5800,mAh
+874,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,charging_power,充电功率,100,W
+875,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+876,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,front_camera,前置摄像素,3200,万像素
+877,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,body_weight,机身重量,183,g
+878,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,body_material,机身材质,航空铝合金中框,
+879,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,memory_type,内存类型,LPDDR5X,
+880,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,storage_type,存储类型,UFS 4.0,
+881,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,network_type,网络制式,5G全网通,
+882,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+883,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,protection_grade,防护等级,IP68,
+884,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+885,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,operating_system,操作系统,松间 OS 1.0,
+886,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,nfc,NFC,支持,
+887,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,wireless_charging,无线充电,不支持,
+888,DEV-PH-037,松间 听雨 T1,松间,手机,商品参数,satellite_call,卫星通信,不支持,
+889,DEV-PH-038,松间 听雨 T2,松间,手机,规格维度,device_color,机身颜色,松林绿 / 樱花粉,
+890,DEV-PH-038,松间 听雨 T2,松间,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+891,DEV-PH-038,松间 听雨 T2,松间,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+892,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,screen_size,屏幕尺寸,6.67,英寸
+893,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,screen_type,屏幕类型,OLED 直屏,
+894,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,screen_resolution,屏幕分辨率,2800×1260,
+895,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+896,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,processor,处理器型号,清风 A2,
+897,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,battery_capacity,电池容量,5500,mAh
+898,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,charging_power,充电功率,80,W
+899,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+900,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,front_camera,前置摄像素,1600,万像素
+901,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,body_weight,机身重量,184,g
+902,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,body_material,机身材质,AG玻璃后盖,
+903,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,memory_type,内存类型,LPDDR5X,
+904,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,storage_type,存储类型,UFS 4.0,
+905,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,network_type,网络制式,5G全网通,
+906,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+907,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,protection_grade,防护等级,IP68,
+908,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+909,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,operating_system,操作系统,松间 OS 1.0,
+910,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,nfc,NFC,支持,
+911,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,wireless_charging,无线充电,不支持,
+912,DEV-PH-038,松间 听雨 T2,松间,手机,商品参数,satellite_call,卫星通信,不支持,
+913,DEV-PH-039,松间 青松 S1,松间,手机,规格维度,device_color,机身颜色,曜石黑 / 星河蓝,
+914,DEV-PH-039,松间 青松 S1,松间,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+915,DEV-PH-039,松间 青松 S1,松间,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+916,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,screen_size,屏幕尺寸,6.67,英寸
+917,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,screen_type,屏幕类型,OLED 直屏,
+918,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,screen_resolution,屏幕分辨率,2800×1260,
+919,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,refresh_rate,屏幕刷新率,120,Hz
+920,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,processor,处理器型号,清风 A2,
+921,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,battery_capacity,电池容量,5200,mAh
+922,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,charging_power,充电功率,80,W
+923,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+924,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,front_camera,前置摄像素,1600,万像素
+925,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,body_weight,机身重量,186,g
+926,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,body_material,机身材质,AG玻璃后盖,
+927,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,memory_type,内存类型,LPDDR5X,
+928,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,storage_type,存储类型,UFS 4.0,
+929,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,network_type,网络制式,5G全网通,
+930,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM,
+931,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,protection_grade,防护等级,IP68,
+932,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+933,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,operating_system,操作系统,松间 OS 1.0,
+934,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,nfc,NFC,支持,
+935,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,wireless_charging,无线充电,不支持,
+936,DEV-PH-039,松间 青松 S1,松间,手机,商品参数,satellite_call,卫星通信,不支持,
+937,DEV-PH-040,松间 青松 S1 Pro,松间,手机,规格维度,device_color,机身颜色,月岩白 / 曜石黑 / 星河蓝,
+938,DEV-PH-040,松间 青松 S1 Pro,松间,手机,规格维度,ram_capacity,运行内存,12GB / 16GB,
+939,DEV-PH-040,松间 青松 S1 Pro,松间,手机,规格维度,storage_capacity,存储容量,256GB / 512GB,
+940,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,screen_size,屏幕尺寸,6.78,英寸
+941,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,screen_type,屏幕类型,LTPO OLED 直屏,
+942,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,screen_resolution,屏幕分辨率,2800×1260,
+943,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,refresh_rate,屏幕刷新率,144,Hz
+944,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,processor,处理器型号,清风 A3,
+945,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,battery_capacity,电池容量,6000,mAh
+946,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,charging_power,充电功率,100,W
+947,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+948,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,front_camera,前置摄像素,5000,万像素
+949,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,body_weight,机身重量,196,g
+950,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,body_material,机身材质,航空铝合金中框,
+951,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,memory_type,内存类型,LPDDR5X,
+952,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,storage_type,存储类型,UFS 4.1,
+953,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,network_type,网络制式,5G全网通,
+954,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,sim_support,SIM卡类型,双Nano-SIM+eSIM,
+955,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,protection_grade,防护等级,IP69,
+956,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,unlock_method,解锁方式,屏下指纹,
+957,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,operating_system,操作系统,松间 OS 1.0,
+958,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,nfc,NFC,支持,
+959,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,wireless_charging,无线充电,支持,
+960,DEV-PH-040,松间 青松 S1 Pro,松间,手机,商品参数,satellite_call,卫星通信,支持,
+961,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,规格维度,device_color,机身颜色,晨雾紫 / 松林绿,
+962,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,规格维度,ram_capacity,运行内存,8GB / 12GB,
+963,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,规格维度,storage_capacity,存储容量,256GB / 512GB,
+964,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+965,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,商品参数,screen_size,屏幕尺寸,11,英寸
+966,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+967,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+968,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+969,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,商品参数,processor,处理器型号,星核 M3,
+970,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,商品参数,battery_capacity,电池容量,7800,mAh
+971,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,商品参数,charging_power,充电功率,45,W
+972,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,商品参数,rear_main_camera,后置主摄像素,1300,万像素
+973,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,商品参数,front_camera,前置摄像素,800,万像素
+974,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+975,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,商品参数,body_weight,机身重量,542,g
+976,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,商品参数,body_material,机身材质,航空铝合金中框,
+977,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+978,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,商品参数,storage_type,存储类型,UFS 4.0,
+979,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹+人脸识别,
+980,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,商品参数,operating_system,操作系统,星澜 OS 3.0,
+981,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+982,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+983,DEV-TB-001,星澜 Pad Air 11,星澜,平板电脑,商品参数,nfc,NFC,支持,
+984,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,规格维度,device_color,机身颜色,月岩白 / 曜石黑,
+985,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,规格维度,ram_capacity,运行内存,8GB / 12GB,
+986,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,规格维度,storage_capacity,存储容量,256GB / 512GB,
+987,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+988,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,商品参数,screen_size,屏幕尺寸,12,英寸
+989,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+990,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,商品参数,screen_resolution,屏幕分辨率,2800×1840,
+991,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+992,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,商品参数,processor,处理器型号,星核 M3,
+993,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,商品参数,battery_capacity,电池容量,8200,mAh
+994,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,商品参数,charging_power,充电功率,45,W
+995,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,商品参数,rear_main_camera,后置主摄像素,1300,万像素
+996,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,商品参数,front_camera,前置摄像素,1200,万像素
+997,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+998,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,商品参数,body_weight,机身重量,570,g
+999,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1000,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1001,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,商品参数,storage_type,存储类型,UFS 4.0,
+1002,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹,
+1003,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,商品参数,operating_system,操作系统,星澜 OS 3.0,
+1004,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1005,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1006,DEV-TB-002,星澜 Pad Air 12,星澜,平板电脑,商品参数,nfc,NFC,支持,
+1007,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,规格维度,device_color,机身颜色,星河蓝 / 晨雾紫,
+1008,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,规格维度,ram_capacity,运行内存,12GB / 16GB,
+1009,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,规格维度,storage_capacity,存储容量,256GB / 512GB,
+1010,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+1011,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,商品参数,screen_size,屏幕尺寸,12.7,英寸
+1012,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,商品参数,screen_type,屏幕类型,mini-LED 显示屏,
+1013,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,商品参数,screen_resolution,屏幕分辨率,3040×1904,
+1014,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,商品参数,refresh_rate,屏幕刷新率,144,Hz
+1015,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,商品参数,processor,处理器型号,星核 X3,
+1016,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,商品参数,battery_capacity,电池容量,9800,mAh
+1017,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,商品参数,charging_power,充电功率,67,W
+1018,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+1019,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,商品参数,front_camera,前置摄像素,3200,万像素
+1020,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,商品参数,speaker_count,扬声器数量,6,个
+1021,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,商品参数,body_weight,机身重量,636,g
+1022,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,商品参数,body_material,机身材质,钛金属中框,
+1023,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1024,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,商品参数,storage_type,存储类型,UFS 4.1,
+1025,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,商品参数,unlock_method,解锁方式,屏下指纹+人脸识别,
+1026,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,商品参数,operating_system,操作系统,星澜 OS 3.0,
+1027,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1028,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1029,DEV-TB-003,星澜 Pad Pro 12.7,星澜,平板电脑,商品参数,nfc,NFC,支持,
+1030,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,规格维度,device_color,机身颜色,星河蓝 / 晨雾紫,
+1031,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,规格维度,ram_capacity,运行内存,12GB / 16GB,
+1032,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,规格维度,storage_capacity,存储容量,256GB / 512GB,
+1033,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+1034,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,商品参数,screen_size,屏幕尺寸,13,英寸
+1035,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,商品参数,screen_type,屏幕类型,mini-LED 显示屏,
+1036,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,商品参数,screen_resolution,屏幕分辨率,3072×1920,
+1037,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,商品参数,refresh_rate,屏幕刷新率,144,Hz
+1038,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,商品参数,processor,处理器型号,星核 X3,
+1039,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,商品参数,battery_capacity,电池容量,10500,mAh
+1040,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,商品参数,charging_power,充电功率,100,W
+1041,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+1042,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,商品参数,front_camera,前置摄像素,1200,万像素
+1043,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,商品参数,speaker_count,扬声器数量,6,个
+1044,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,商品参数,body_weight,机身重量,648,g
+1045,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,商品参数,body_material,机身材质,钛金属中框,
+1046,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1047,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,商品参数,storage_type,存储类型,UFS 4.1,
+1048,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,商品参数,unlock_method,解锁方式,屏下指纹+人脸识别,
+1049,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,商品参数,operating_system,操作系统,星澜 OS 3.0,
+1050,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1051,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1052,DEV-TB-004,星澜 Pad Pro 13,星澜,平板电脑,商品参数,nfc,NFC,支持,
+1053,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,规格维度,device_color,机身颜色,珊瑚橙 / 钛空灰,
+1054,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,规格维度,ram_capacity,运行内存,8GB / 12GB,
+1055,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,规格维度,storage_capacity,存储容量,256GB / 512GB,
+1056,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+1057,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,商品参数,screen_size,屏幕尺寸,8.8,英寸
+1058,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+1059,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+1060,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1061,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,商品参数,processor,处理器型号,星核 M3,
+1062,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,商品参数,battery_capacity,电池容量,9000,mAh
+1063,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,商品参数,charging_power,充电功率,45,W
+1064,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,商品参数,rear_main_camera,后置主摄像素,1300,万像素
+1065,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,商品参数,front_camera,前置摄像素,1200,万像素
+1066,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,商品参数,speaker_count,扬声器数量,2,个
+1067,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,商品参数,body_weight,机身重量,343,g
+1068,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1069,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1070,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,商品参数,storage_type,存储类型,UFS 4.0,
+1071,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹,
+1072,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,商品参数,operating_system,操作系统,星澜 OS 3.0,
+1073,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1074,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1075,DEV-TB-005,星澜 Pad Mini 8.8,星澜,平板电脑,商品参数,nfc,NFC,支持,
+1076,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,规格维度,device_color,机身颜色,珊瑚橙 / 樱花粉,
+1077,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,规格维度,ram_capacity,运行内存,8GB / 12GB,
+1078,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,规格维度,storage_capacity,存储容量,128GB / 256GB,
+1079,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,规格维度,network_version,网络版本,Wi-Fi版,
+1080,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,商品参数,screen_size,屏幕尺寸,10.1,英寸
+1081,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,商品参数,screen_type,屏幕类型,LCD 直屏,
+1082,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,商品参数,screen_resolution,屏幕分辨率,1920×1200,
+1083,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,商品参数,refresh_rate,屏幕刷新率,90,Hz
+1084,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,商品参数,processor,处理器型号,凌风 M2,
+1085,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,商品参数,battery_capacity,电池容量,6500,mAh
+1086,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,商品参数,charging_power,充电功率,45,W
+1087,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,商品参数,rear_main_camera,后置主摄像素,800,万像素
+1088,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,商品参数,front_camera,前置摄像素,800,万像素
+1089,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1090,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,商品参数,body_weight,机身重量,449,g
+1091,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,商品参数,body_material,机身材质,复合材质,
+1092,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,商品参数,memory_type,内存类型,LPDDR5,
+1093,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,商品参数,storage_type,存储类型,UFS 3.1,
+1094,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹,
+1095,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,商品参数,operating_system,操作系统,青禾 OS 2.0,
+1096,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,商品参数,stylus_support,支持手写笔,不支持,
+1097,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,商品参数,keyboard_support,支持外接键盘,不支持,
+1098,DEV-TB-006,青禾 青柚 Pad 10.1,青禾,平板电脑,商品参数,nfc,NFC,不支持,
+1099,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,规格维度,device_color,机身颜色,珊瑚橙 / 樱花粉,
+1100,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,规格维度,ram_capacity,运行内存,8GB / 12GB,
+1101,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,规格维度,storage_capacity,存储容量,128GB / 256GB,
+1102,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,规格维度,network_version,网络版本,Wi-Fi版,
+1103,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,商品参数,screen_size,屏幕尺寸,11,英寸
+1104,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,商品参数,screen_type,屏幕类型,LCD 直屏,
+1105,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,商品参数,screen_resolution,屏幕分辨率,1920×1200,
+1106,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,商品参数,refresh_rate,屏幕刷新率,90,Hz
+1107,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,商品参数,processor,处理器型号,凌风 M2,
+1108,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,商品参数,battery_capacity,电池容量,7200,mAh
+1109,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,商品参数,charging_power,充电功率,45,W
+1110,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,商品参数,rear_main_camera,后置主摄像素,800,万像素
+1111,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,商品参数,front_camera,前置摄像素,800,万像素
+1112,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1113,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,商品参数,body_weight,机身重量,493,g
+1114,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,商品参数,body_material,机身材质,复合材质,
+1115,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,商品参数,memory_type,内存类型,LPDDR5,
+1116,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,商品参数,storage_type,存储类型,UFS 3.1,
+1117,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹,
+1118,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,商品参数,operating_system,操作系统,青禾 OS 2.0,
+1119,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,商品参数,stylus_support,支持手写笔,不支持,
+1120,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,商品参数,keyboard_support,支持外接键盘,不支持,
+1121,DEV-TB-007,青禾 青柚 Pad 11,青禾,平板电脑,商品参数,nfc,NFC,不支持,
+1122,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,规格维度,device_color,机身颜色,星河蓝 / 晨雾紫,
+1123,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,规格维度,ram_capacity,运行内存,8GB / 12GB,
+1124,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,规格维度,storage_capacity,存储容量,256GB / 512GB,
+1125,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+1126,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,商品参数,screen_size,屏幕尺寸,11.5,英寸
+1127,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+1128,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+1129,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1130,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,商品参数,processor,处理器型号,凌风 M3,
+1131,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,商品参数,battery_capacity,电池容量,8800,mAh
+1132,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,商品参数,charging_power,充电功率,45,W
+1133,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,商品参数,rear_main_camera,后置主摄像素,1300,万像素
+1134,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,商品参数,front_camera,前置摄像素,800,万像素
+1135,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1136,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,商品参数,body_weight,机身重量,554,g
+1137,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1138,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1139,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,商品参数,storage_type,存储类型,UFS 4.0,
+1140,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹+人脸识别,
+1141,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,商品参数,operating_system,操作系统,青禾 OS 2.0,
+1142,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1143,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1144,DEV-TB-008,青禾 光屿 Pad 11.5,青禾,平板电脑,商品参数,nfc,NFC,支持,
+1145,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,规格维度,device_color,机身颜色,月岩白 / 星河蓝,
+1146,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,规格维度,ram_capacity,运行内存,12GB / 16GB,
+1147,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,规格维度,storage_capacity,存储容量,256GB / 512GB,
+1148,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+1149,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,商品参数,screen_size,屏幕尺寸,12.4,英寸
+1150,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,商品参数,screen_type,屏幕类型,OLED 显示屏,
+1151,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,商品参数,screen_resolution,屏幕分辨率,3040×1904,
+1152,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,商品参数,refresh_rate,屏幕刷新率,144,Hz
+1153,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,商品参数,processor,处理器型号,凌风 X1,
+1154,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,商品参数,battery_capacity,电池容量,10500,mAh
+1155,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,商品参数,charging_power,充电功率,100,W
+1156,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+1157,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,商品参数,front_camera,前置摄像素,1600,万像素
+1158,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1159,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,商品参数,body_weight,机身重量,624,g
+1160,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1161,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1162,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,商品参数,storage_type,存储类型,UFS 4.1,
+1163,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,商品参数,unlock_method,解锁方式,屏下指纹+人脸识别,
+1164,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,商品参数,operating_system,操作系统,青禾 OS 2.0,
+1165,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1166,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1167,DEV-TB-009,青禾 光屿 Pad 12.4 Pro,青禾,平板电脑,商品参数,nfc,NFC,支持,
+1168,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,规格维度,device_color,机身颜色,月岩白 / 珊瑚橙,
+1169,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,规格维度,ram_capacity,运行内存,8GB / 12GB,
+1170,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,规格维度,storage_capacity,存储容量,128GB / 256GB,
+1171,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,规格维度,network_version,网络版本,Wi-Fi版,
+1172,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,商品参数,screen_size,屏幕尺寸,8.8,英寸
+1173,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,商品参数,screen_type,屏幕类型,LCD 直屏,
+1174,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,商品参数,screen_resolution,屏幕分辨率,1920×1200,
+1175,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,商品参数,refresh_rate,屏幕刷新率,90,Hz
+1176,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,商品参数,processor,处理器型号,凌风 M2,
+1177,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,商品参数,battery_capacity,电池容量,7000,mAh
+1178,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,商品参数,charging_power,充电功率,33,W
+1179,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,商品参数,rear_main_camera,后置主摄像素,1300,万像素
+1180,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,商品参数,front_camera,前置摄像素,500,万像素
+1181,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,商品参数,speaker_count,扬声器数量,2,个
+1182,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,商品参数,body_weight,机身重量,335,g
+1183,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,商品参数,body_material,机身材质,复合材质,
+1184,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,商品参数,memory_type,内存类型,LPDDR5,
+1185,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,商品参数,storage_type,存储类型,UFS 3.1,
+1186,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹,
+1187,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,商品参数,operating_system,操作系统,青禾 OS 2.0,
+1188,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,商品参数,stylus_support,支持手写笔,不支持,
+1189,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,商品参数,keyboard_support,支持外接键盘,不支持,
+1190,DEV-TB-010,青禾 小青柠 Pad 8.8,青禾,平板电脑,商品参数,nfc,NFC,不支持,
+1191,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,规格维度,device_color,机身颜色,月岩白 / 曜石黑,
+1192,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,规格维度,ram_capacity,运行内存,8GB / 12GB,
+1193,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,规格维度,storage_capacity,存储容量,256GB / 512GB,
+1194,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+1195,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,商品参数,screen_size,屏幕尺寸,11,英寸
+1196,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+1197,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+1198,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1199,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,商品参数,processor,处理器型号,磐石 P3,
+1200,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,商品参数,battery_capacity,电池容量,9000,mAh
+1201,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,商品参数,charging_power,充电功率,80,W
+1202,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,商品参数,rear_main_camera,后置主摄像素,1300,万像素
+1203,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,商品参数,front_camera,前置摄像素,1200,万像素
+1204,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1205,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,商品参数,body_weight,机身重量,538,g
+1206,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1207,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1208,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,商品参数,storage_type,存储类型,UFS 4.0,
+1209,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹,
+1210,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,商品参数,operating_system,操作系统,远山 OS 4.0,
+1211,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1212,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1213,DEV-TB-011,远山 行舟 Pad 11,远山,平板电脑,商品参数,nfc,NFC,支持,
+1214,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,规格维度,device_color,机身颜色,月岩白 / 砂砾金,
+1215,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,规格维度,ram_capacity,运行内存,8GB / 12GB,
+1216,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,规格维度,storage_capacity,存储容量,256GB / 512GB,
+1217,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+1218,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,商品参数,screen_size,屏幕尺寸,12,英寸
+1219,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+1220,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,商品参数,screen_resolution,屏幕分辨率,2800×1840,
+1221,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1222,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,商品参数,processor,处理器型号,磐石 P3,
+1223,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,商品参数,battery_capacity,电池容量,8800,mAh
+1224,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,商品参数,charging_power,充电功率,45,W
+1225,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,商品参数,rear_main_camera,后置主摄像素,1300,万像素
+1226,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,商品参数,front_camera,前置摄像素,800,万像素
+1227,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1228,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,商品参数,body_weight,机身重量,574,g
+1229,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1230,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1231,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,商品参数,storage_type,存储类型,UFS 4.0,
+1232,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹+人脸识别,
+1233,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,商品参数,operating_system,操作系统,远山 OS 4.0,
+1234,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1235,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1236,DEV-TB-012,远山 行舟 Pad 12,远山,平板电脑,商品参数,nfc,NFC,支持,
+1237,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,规格维度,device_color,机身颜色,月岩白 / 砂砾金,
+1238,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,规格维度,ram_capacity,运行内存,12GB / 16GB,
+1239,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,规格维度,storage_capacity,存储容量,256GB / 512GB,
+1240,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+1241,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,商品参数,screen_size,屏幕尺寸,11,英寸
+1242,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+1243,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+1244,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1245,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,商品参数,processor,处理器型号,磐石 R5,
+1246,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,商品参数,battery_capacity,电池容量,12000,mAh
+1247,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,商品参数,charging_power,充电功率,33,W
+1248,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,商品参数,rear_main_camera,后置主摄像素,3200,万像素
+1249,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,商品参数,front_camera,前置摄像素,1200,万像素
+1250,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1251,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,商品参数,body_weight,机身重量,752,g
+1252,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,商品参数,body_material,机身材质,镁铝合金机身,
+1253,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1254,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,商品参数,storage_type,存储类型,UFS 4.0,
+1255,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹+人脸识别,
+1256,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,商品参数,operating_system,操作系统,远山 OS 4.0,
+1257,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1258,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1259,DEV-TB-013,远山 磐石 Pad R1,远山,平板电脑,商品参数,nfc,NFC,支持,
+1260,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,规格维度,device_color,机身颜色,月岩白 / 曜石黑,
+1261,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,规格维度,ram_capacity,运行内存,12GB / 16GB,
+1262,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,规格维度,storage_capacity,存储容量,256GB / 512GB,
+1263,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+1264,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,商品参数,screen_size,屏幕尺寸,12,英寸
+1265,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+1266,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+1267,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1268,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,商品参数,processor,处理器型号,磐石 R5,
+1269,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,商品参数,battery_capacity,电池容量,12500,mAh
+1270,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,商品参数,charging_power,充电功率,67,W
+1271,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,商品参数,rear_main_camera,后置主摄像素,3200,万像素
+1272,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,商品参数,front_camera,前置摄像素,1600,万像素
+1273,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1274,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,商品参数,body_weight,机身重量,780,g
+1275,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,商品参数,body_material,机身材质,镁铝合金机身,
+1276,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1277,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,商品参数,storage_type,存储类型,UFS 4.0,
+1278,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹+人脸识别,
+1279,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,商品参数,operating_system,操作系统,远山 OS 4.0,
+1280,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1281,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1282,DEV-TB-014,远山 磐石 Pad R2,远山,平板电脑,商品参数,nfc,NFC,支持,
+1283,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,规格维度,device_color,机身颜色,星河蓝 / 珊瑚橙,
+1284,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,规格维度,ram_capacity,运行内存,12GB / 16GB,
+1285,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,规格维度,storage_capacity,存储容量,512GB / 1TB,
+1286,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+1287,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,商品参数,screen_size,屏幕尺寸,11,英寸
+1288,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,商品参数,screen_type,屏幕类型,OLED 显示屏,
+1289,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,商品参数,screen_resolution,屏幕分辨率,2800×1840,
+1290,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,商品参数,refresh_rate,屏幕刷新率,144,Hz
+1291,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,商品参数,processor,处理器型号,燃影 G3 Ultra,
+1292,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,商品参数,battery_capacity,电池容量,10000,mAh
+1293,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,商品参数,charging_power,充电功率,67,W
+1294,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+1295,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,商品参数,front_camera,前置摄像素,1200,万像素
+1296,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1297,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,商品参数,body_weight,机身重量,622,g
+1298,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1299,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1300,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,商品参数,storage_type,存储类型,UFS 4.1,
+1301,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹,
+1302,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,商品参数,operating_system,操作系统,极昼 OS 1.0,
+1303,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1304,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1305,DEV-TB-015,极昼 燃影 Pad G1,极昼,平板电脑,商品参数,nfc,NFC,支持,
+1306,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,规格维度,device_color,机身颜色,月岩白 / 曜石黑,
+1307,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,规格维度,ram_capacity,运行内存,12GB / 16GB,
+1308,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,规格维度,storage_capacity,存储容量,512GB / 1TB,
+1309,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+1310,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,商品参数,screen_size,屏幕尺寸,12,英寸
+1311,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,商品参数,screen_type,屏幕类型,OLED 显示屏,
+1312,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,商品参数,screen_resolution,屏幕分辨率,3200×2000,
+1313,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,商品参数,refresh_rate,屏幕刷新率,165,Hz
+1314,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,商品参数,processor,处理器型号,燃影 G3 Ultra,
+1315,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,商品参数,battery_capacity,电池容量,10000,mAh
+1316,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,商品参数,charging_power,充电功率,100,W
+1317,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+1318,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,商品参数,front_camera,前置摄像素,1600,万像素
+1319,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1320,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,商品参数,body_weight,机身重量,650,g
+1321,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1322,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1323,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,商品参数,storage_type,存储类型,UFS 4.1,
+1324,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹,
+1325,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,商品参数,operating_system,操作系统,极昼 OS 1.0,
+1326,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1327,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1328,DEV-TB-016,极昼 燃影 Pad G2,极昼,平板电脑,商品参数,nfc,NFC,支持,
+1329,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,规格维度,device_color,机身颜色,月岩白 / 星河蓝,
+1330,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,规格维度,ram_capacity,运行内存,12GB / 16GB,
+1331,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,规格维度,storage_capacity,存储容量,256GB / 512GB,
+1332,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+1333,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,商品参数,screen_size,屏幕尺寸,12.4,英寸
+1334,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,商品参数,screen_type,屏幕类型,OLED 显示屏,
+1335,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,商品参数,screen_resolution,屏幕分辨率,3040×1904,
+1336,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,商品参数,refresh_rate,屏幕刷新率,144,Hz
+1337,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,商品参数,processor,处理器型号,燃影 G3,
+1338,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,商品参数,battery_capacity,电池容量,10000,mAh
+1339,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,商品参数,charging_power,充电功率,100,W
+1340,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+1341,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,商品参数,front_camera,前置摄像素,1200,万像素
+1342,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1343,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,商品参数,body_weight,机身重量,616,g
+1344,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1345,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1346,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,商品参数,storage_type,存储类型,UFS 4.1,
+1347,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,商品参数,unlock_method,解锁方式,屏下指纹+人脸识别,
+1348,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,商品参数,operating_system,操作系统,极昼 OS 1.0,
+1349,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1350,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1351,DEV-TB-017,极昼 光影 Pad L1,极昼,平板电脑,商品参数,nfc,NFC,支持,
+1352,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,规格维度,device_color,机身颜色,月岩白 / 星河蓝,
+1353,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,规格维度,ram_capacity,运行内存,8GB / 12GB,
+1354,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,规格维度,storage_capacity,存储容量,256GB / 512GB,
+1355,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+1356,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,商品参数,screen_size,屏幕尺寸,11,英寸
+1357,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+1358,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+1359,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1360,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,商品参数,processor,处理器型号,燃影 G2,
+1361,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,商品参数,battery_capacity,电池容量,8800,mAh
+1362,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,商品参数,charging_power,充电功率,45,W
+1363,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,商品参数,rear_main_camera,后置主摄像素,1300,万像素
+1364,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,商品参数,front_camera,前置摄像素,800,万像素
+1365,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1366,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,商品参数,body_weight,机身重量,534,g
+1367,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1368,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1369,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,商品参数,storage_type,存储类型,UFS 4.0,
+1370,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹+人脸识别,
+1371,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,商品参数,operating_system,操作系统,极昼 OS 1.0,
+1372,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1373,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1374,DEV-TB-018,极昼 星幕 Pad 11,极昼,平板电脑,商品参数,nfc,NFC,支持,
+1375,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,规格维度,device_color,机身颜色,月岩白 / 星河蓝,
+1376,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,规格维度,ram_capacity,运行内存,8GB / 12GB,
+1377,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,规格维度,storage_capacity,存储容量,128GB / 256GB,
+1378,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,规格维度,network_version,网络版本,Wi-Fi版,
+1379,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,商品参数,screen_size,屏幕尺寸,10.4,英寸
+1380,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,商品参数,screen_type,屏幕类型,LCD 直屏,
+1381,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,商品参数,screen_resolution,屏幕分辨率,1920×1200,
+1382,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,商品参数,refresh_rate,屏幕刷新率,90,Hz
+1383,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,商品参数,processor,处理器型号,流云 S1,
+1384,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,商品参数,battery_capacity,电池容量,7200,mAh
+1385,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,商品参数,charging_power,充电功率,45,W
+1386,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,商品参数,rear_main_camera,后置主摄像素,800,万像素
+1387,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,商品参数,front_camera,前置摄像素,800,万像素
+1388,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1389,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,商品参数,body_weight,机身重量,469,g
+1390,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,商品参数,body_material,机身材质,复合材质,
+1391,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,商品参数,memory_type,内存类型,LPDDR5,
+1392,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,商品参数,storage_type,存储类型,UFS 3.1,
+1393,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹,
+1394,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,商品参数,operating_system,操作系统,云帆 OS 2.0,
+1395,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,商品参数,stylus_support,支持手写笔,不支持,
+1396,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,商品参数,keyboard_support,支持外接键盘,不支持,
+1397,DEV-TB-019,云帆 流云 Pad 10.4,云帆,平板电脑,商品参数,nfc,NFC,不支持,
+1398,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,规格维度,device_color,机身颜色,月岩白 / 星河蓝,
+1399,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,规格维度,ram_capacity,运行内存,8GB / 12GB,
+1400,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,规格维度,storage_capacity,存储容量,256GB / 512GB,
+1401,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+1402,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,商品参数,screen_size,屏幕尺寸,12,英寸
+1403,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+1404,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,商品参数,screen_resolution,屏幕分辨率,2800×1840,
+1405,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1406,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,商品参数,processor,处理器型号,流云 S2,
+1407,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,商品参数,battery_capacity,电池容量,9000,mAh
+1408,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,商品参数,charging_power,充电功率,45,W
+1409,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,商品参数,rear_main_camera,后置主摄像素,1300,万像素
+1410,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,商品参数,front_camera,前置摄像素,1200,万像素
+1411,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1412,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,商品参数,body_weight,机身重量,578,g
+1413,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1414,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1415,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,商品参数,storage_type,存储类型,UFS 4.0,
+1416,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹,
+1417,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,商品参数,operating_system,操作系统,云帆 OS 2.0,
+1418,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1419,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1420,DEV-TB-020,云帆 流云 Pad 12,云帆,平板电脑,商品参数,nfc,NFC,支持,
+1421,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,规格维度,device_color,机身颜色,云雾灰 / 冰川银,
+1422,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,规格维度,ram_capacity,运行内存,12GB / 16GB,
+1423,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,规格维度,storage_capacity,存储容量,256GB / 512GB,
+1424,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+1425,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,商品参数,screen_size,屏幕尺寸,12,英寸
+1426,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,商品参数,screen_type,屏幕类型,OLED 显示屏,
+1427,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,商品参数,screen_resolution,屏幕分辨率,2800×1840,
+1428,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,商品参数,refresh_rate,屏幕刷新率,144,Hz
+1429,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,商品参数,processor,处理器型号,流云 S3,
+1430,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,商品参数,battery_capacity,电池容量,11000,mAh
+1431,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,商品参数,charging_power,充电功率,100,W
+1432,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+1433,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,商品参数,front_camera,前置摄像素,1200,万像素
+1434,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1435,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,商品参数,body_weight,机身重量,612,g
+1436,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1437,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1438,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,商品参数,storage_type,存储类型,UFS 4.1,
+1439,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,商品参数,unlock_method,解锁方式,人脸识别,
+1440,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,商品参数,operating_system,操作系统,云帆 OS 2.0,
+1441,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1442,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1443,DEV-TB-021,云帆 流云 Pad 12 Pro,云帆,平板电脑,商品参数,nfc,NFC,支持,
+1444,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,规格维度,device_color,机身颜色,珊瑚橙 / 冰川银,
+1445,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,规格维度,ram_capacity,运行内存,12GB / 16GB,
+1446,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,规格维度,storage_capacity,存储容量,256GB / 512GB,
+1447,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+1448,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,商品参数,screen_size,屏幕尺寸,14,英寸
+1449,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,商品参数,screen_type,屏幕类型,mini-LED 显示屏,
+1450,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,商品参数,screen_resolution,屏幕分辨率,3072×1920,
+1451,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,商品参数,refresh_rate,屏幕刷新率,144,Hz
+1452,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,商品参数,processor,处理器型号,流云 S3,
+1453,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,商品参数,battery_capacity,电池容量,10500,mAh
+1454,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,商品参数,charging_power,充电功率,100,W
+1455,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+1456,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,商品参数,front_camera,前置摄像素,1600,万像素
+1457,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,商品参数,speaker_count,扬声器数量,6,个
+1458,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,商品参数,body_weight,机身重量,680,g
+1459,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1460,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1461,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,商品参数,storage_type,存储类型,UFS 4.1,
+1462,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,商品参数,unlock_method,解锁方式,屏下指纹+人脸识别,
+1463,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,商品参数,operating_system,操作系统,云帆 OS 2.0,
+1464,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1465,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1466,DEV-TB-022,云帆 画屏 Pad 14,云帆,平板电脑,商品参数,nfc,NFC,支持,
+1467,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,规格维度,device_color,机身颜色,晨雾紫 / 云雾灰,
+1468,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,规格维度,ram_capacity,运行内存,8GB / 12GB,
+1469,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,规格维度,storage_capacity,存储容量,256GB / 512GB,
+1470,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+1471,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,商品参数,screen_size,屏幕尺寸,8.8,英寸
+1472,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+1473,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+1474,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1475,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,商品参数,processor,处理器型号,流云 S2,
+1476,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,商品参数,battery_capacity,电池容量,9000,mAh
+1477,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,商品参数,charging_power,充电功率,67,W
+1478,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,商品参数,rear_main_camera,后置主摄像素,1300,万像素
+1479,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,商品参数,front_camera,前置摄像素,1200,万像素
+1480,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,商品参数,speaker_count,扬声器数量,2,个
+1481,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,商品参数,body_weight,机身重量,339,g
+1482,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1483,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1484,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,商品参数,storage_type,存储类型,UFS 4.0,
+1485,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹,
+1486,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,商品参数,operating_system,操作系统,云帆 OS 2.0,
+1487,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1488,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1489,DEV-TB-023,云帆 星帆 Pad 8.8,云帆,平板电脑,商品参数,nfc,NFC,支持,
+1490,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,规格维度,device_color,机身颜色,星河蓝 / 晨雾紫,
+1491,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,规格维度,ram_capacity,运行内存,8GB / 12GB,
+1492,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,规格维度,storage_capacity,存储容量,128GB / 256GB,
+1493,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,规格维度,network_version,网络版本,Wi-Fi版,
+1494,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,商品参数,screen_size,屏幕尺寸,11,英寸
+1495,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,商品参数,screen_type,屏幕类型,LCD 直屏,
+1496,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,商品参数,screen_resolution,屏幕分辨率,1920×1200,
+1497,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,商品参数,refresh_rate,屏幕刷新率,90,Hz
+1498,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,商品参数,processor,处理器型号,流云 S1,
+1499,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,商品参数,battery_capacity,电池容量,7000,mAh
+1500,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,商品参数,charging_power,充电功率,33,W
+1501,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,商品参数,rear_main_camera,后置主摄像素,1300,万像素
+1502,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,商品参数,front_camera,前置摄像素,500,万像素
+1503,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1504,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,商品参数,body_weight,机身重量,489,g
+1505,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,商品参数,body_material,机身材质,复合材质,
+1506,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,商品参数,memory_type,内存类型,LPDDR5,
+1507,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,商品参数,storage_type,存储类型,UFS 3.1,
+1508,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹,
+1509,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,商品参数,operating_system,操作系统,云帆 OS 2.0,
+1510,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,商品参数,stylus_support,支持手写笔,不支持,
+1511,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,商品参数,keyboard_support,支持外接键盘,不支持,
+1512,DEV-TB-024,云帆 轻舟 Pad 11,云帆,平板电脑,商品参数,nfc,NFC,不支持,
+1513,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,规格维度,device_color,机身颜色,星河蓝 / 松林绿,
+1514,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,规格维度,ram_capacity,运行内存,8GB / 12GB,
+1515,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,规格维度,storage_capacity,存储容量,128GB / 256GB,
+1516,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,规格维度,network_version,网络版本,Wi-Fi版,
+1517,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,商品参数,screen_size,屏幕尺寸,10.1,英寸
+1518,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,商品参数,screen_type,屏幕类型,LCD 直屏,
+1519,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,商品参数,screen_resolution,屏幕分辨率,1920×1200,
+1520,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,商品参数,refresh_rate,屏幕刷新率,90,Hz
+1521,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,商品参数,processor,处理器型号,清风 A1,
+1522,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,商品参数,battery_capacity,电池容量,7200,mAh
+1523,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,商品参数,charging_power,充电功率,45,W
+1524,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,商品参数,rear_main_camera,后置主摄像素,800,万像素
+1525,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,商品参数,front_camera,前置摄像素,800,万像素
+1526,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1527,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,商品参数,body_weight,机身重量,457,g
+1528,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,商品参数,body_material,机身材质,复合材质,
+1529,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,商品参数,memory_type,内存类型,LPDDR5,
+1530,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,商品参数,storage_type,存储类型,UFS 3.1,
+1531,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹,
+1532,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,商品参数,operating_system,操作系统,松间 OS 1.0,
+1533,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,商品参数,stylus_support,支持手写笔,不支持,
+1534,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,商品参数,keyboard_support,支持外接键盘,不支持,
+1535,DEV-TB-025,松间 清晓 Pad 10.1,松间,平板电脑,商品参数,nfc,NFC,不支持,
+1536,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,规格维度,device_color,机身颜色,月岩白 / 曜石黑,
+1537,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,规格维度,ram_capacity,运行内存,8GB / 12GB,
+1538,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,规格维度,storage_capacity,存储容量,128GB / 256GB,
+1539,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,规格维度,network_version,网络版本,Wi-Fi版,
+1540,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,商品参数,screen_size,屏幕尺寸,11,英寸
+1541,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,商品参数,screen_type,屏幕类型,LCD 直屏,
+1542,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,商品参数,screen_resolution,屏幕分辨率,1920×1200,
+1543,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,商品参数,refresh_rate,屏幕刷新率,90,Hz
+1544,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,商品参数,processor,处理器型号,清风 A1,
+1545,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,商品参数,battery_capacity,电池容量,6500,mAh
+1546,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,商品参数,charging_power,充电功率,45,W
+1547,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,商品参数,rear_main_camera,后置主摄像素,800,万像素
+1548,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,商品参数,front_camera,前置摄像素,800,万像素
+1549,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1550,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,商品参数,body_weight,机身重量,485,g
+1551,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,商品参数,body_material,机身材质,复合材质,
+1552,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,商品参数,memory_type,内存类型,LPDDR5,
+1553,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,商品参数,storage_type,存储类型,UFS 3.1,
+1554,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹,
+1555,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,商品参数,operating_system,操作系统,松间 OS 1.0,
+1556,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,商品参数,stylus_support,支持手写笔,不支持,
+1557,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,商品参数,keyboard_support,支持外接键盘,不支持,
+1558,DEV-TB-026,松间 清晓 Pad 11,松间,平板电脑,商品参数,nfc,NFC,不支持,
+1559,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,规格维度,device_color,机身颜色,月岩白 / 冰川银,
+1560,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,规格维度,ram_capacity,运行内存,8GB / 12GB,
+1561,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,规格维度,storage_capacity,存储容量,128GB / 256GB,
+1562,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,规格维度,network_version,网络版本,Wi-Fi版,
+1563,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,商品参数,screen_size,屏幕尺寸,10.3,英寸
+1564,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,商品参数,screen_type,屏幕类型,LCD 直屏,
+1565,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,商品参数,screen_resolution,屏幕分辨率,1920×1200,
+1566,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,商品参数,refresh_rate,屏幕刷新率,90,Hz
+1567,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,商品参数,processor,处理器型号,清风 A1,
+1568,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,商品参数,battery_capacity,电池容量,7000,mAh
+1569,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,商品参数,charging_power,充电功率,33,W
+1570,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,商品参数,rear_main_camera,后置主摄像素,1300,万像素
+1571,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,商品参数,front_camera,前置摄像素,500,万像素
+1572,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1573,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,商品参数,body_weight,机身重量,461,g
+1574,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,商品参数,body_material,机身材质,复合材质,
+1575,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,商品参数,memory_type,内存类型,LPDDR5,
+1576,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,商品参数,storage_type,存储类型,UFS 3.1,
+1577,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹,
+1578,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,商品参数,operating_system,操作系统,松间 OS 1.0,
+1579,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1580,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,商品参数,keyboard_support,支持外接键盘,不支持,
+1581,DEV-TB-027,松间 书香 Pad 10.3,松间,平板电脑,商品参数,nfc,NFC,不支持,
+1582,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,规格维度,device_color,机身颜色,月岩白 / 曜石黑,
+1583,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,规格维度,ram_capacity,运行内存,8GB / 12GB,
+1584,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,规格维度,storage_capacity,存储容量,256GB / 512GB,
+1585,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+1586,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,商品参数,screen_size,屏幕尺寸,11.5,英寸
+1587,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+1588,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+1589,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1590,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,商品参数,processor,处理器型号,清风 A2,
+1591,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,商品参数,battery_capacity,电池容量,9000,mAh
+1592,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,商品参数,charging_power,充电功率,80,W
+1593,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,商品参数,rear_main_camera,后置主摄像素,1300,万像素
+1594,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,商品参数,front_camera,前置摄像素,1200,万像素
+1595,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1596,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,商品参数,body_weight,机身重量,558,g
+1597,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1598,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1599,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,商品参数,storage_type,存储类型,UFS 4.0,
+1600,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹,
+1601,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,商品参数,operating_system,操作系统,松间 OS 1.0,
+1602,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1603,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1604,DEV-TB-028,松间 书香 Pad 11.5,松间,平板电脑,商品参数,nfc,NFC,支持,
+1605,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,规格维度,device_color,机身颜色,松林绿 / 樱花粉,
+1606,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,规格维度,ram_capacity,运行内存,8GB / 12GB,
+1607,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,规格维度,storage_capacity,存储容量,256GB / 512GB,
+1608,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+1609,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,商品参数,screen_size,屏幕尺寸,12,英寸
+1610,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+1611,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,商品参数,screen_resolution,屏幕分辨率,2800×1840,
+1612,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1613,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,商品参数,processor,处理器型号,清风 A2,
+1614,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,商品参数,battery_capacity,电池容量,7800,mAh
+1615,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,商品参数,charging_power,充电功率,45,W
+1616,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,商品参数,rear_main_camera,后置主摄像素,1300,万像素
+1617,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,商品参数,front_camera,前置摄像素,800,万像素
+1618,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1619,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,商品参数,body_weight,机身重量,582,g
+1620,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1621,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1622,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,商品参数,storage_type,存储类型,UFS 4.0,
+1623,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,商品参数,unlock_method,解锁方式,侧边指纹+人脸识别,
+1624,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,商品参数,operating_system,操作系统,松间 OS 1.0,
+1625,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1626,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1627,DEV-TB-029,松间 青松 Pad 12,松间,平板电脑,商品参数,nfc,NFC,支持,
+1628,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,规格维度,device_color,机身颜色,月岩白 / 曜石黑,
+1629,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,规格维度,ram_capacity,运行内存,12GB / 16GB,
+1630,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,规格维度,storage_capacity,存储容量,256GB / 512GB,
+1631,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,规格维度,network_version,网络版本,Wi-Fi版 / 5G版,
+1632,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,商品参数,screen_size,屏幕尺寸,12,英寸
+1633,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,商品参数,screen_type,屏幕类型,OLED 显示屏,
+1634,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,商品参数,screen_resolution,屏幕分辨率,2800×1840,
+1635,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,商品参数,refresh_rate,屏幕刷新率,144,Hz
+1636,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,商品参数,processor,处理器型号,清风 A3,
+1637,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,商品参数,battery_capacity,电池容量,9800,mAh
+1638,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,商品参数,charging_power,充电功率,67,W
+1639,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,商品参数,rear_main_camera,后置主摄像素,5000,万像素
+1640,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,商品参数,front_camera,前置摄像素,1200,万像素
+1641,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,商品参数,speaker_count,扬声器数量,4,个
+1642,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,商品参数,body_weight,机身重量,608,g
+1643,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1644,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1645,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,商品参数,storage_type,存储类型,UFS 4.1,
+1646,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,商品参数,unlock_method,解锁方式,屏下指纹+人脸识别,
+1647,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,商品参数,operating_system,操作系统,松间 OS 1.0,
+1648,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,商品参数,stylus_support,支持手写笔,支持,
+1649,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,商品参数,keyboard_support,支持外接键盘,支持,
+1650,DEV-TB-030,松间 青松 Pad 12 Pro,松间,平板电脑,商品参数,nfc,NFC,支持,
+1651,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,规格维度,device_color,机身颜色,曜石黑 / 冰川银,
+1652,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 24GB,
+1653,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,规格维度,storage_capacity,存储容量,512GB / 1TB,
+1654,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,商品参数,screen_size,屏幕尺寸,13.6,英寸
+1655,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+1656,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+1657,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1658,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,商品参数,processor,处理器型号,星核 PC-7,
+1659,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,商品参数,gpu_model,显卡型号,星核 Graphics G14,
+1660,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+1661,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1662,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+1663,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,商品参数,battery_capacity_wh,电池容量,70,Wh
+1664,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,商品参数,charging_power,充电功率,100,W
+1665,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,商品参数,body_weight_kg,机身重量,1.42,kg
+1666,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1667,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,商品参数,cooling_system,散热系统,双风扇双热管,
+1668,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+1669,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,商品参数,ports,接口配置,USB-C、Thunderbolt 4、USB-A、HDMI 2.1、3.5mm 音频接口,
+1670,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+1671,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+1672,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+1673,DEV-LT-001,星澜 Book Air 13.6,星澜,笔记本电脑,商品参数,operating_system,操作系统,星澜 OS 桌面版 3.0,
+1674,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,规格维度,device_color,机身颜色,冰川银 / 钛空灰,
+1675,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 24GB,
+1676,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,规格维度,storage_capacity,存储容量,512GB / 1TB,
+1677,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,商品参数,screen_size,屏幕尺寸,14,英寸
+1678,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+1679,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+1680,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1681,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,商品参数,processor,处理器型号,星核 PC-7,
+1682,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,商品参数,gpu_model,显卡型号,星核 Graphics G14,
+1683,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+1684,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1685,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+1686,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,商品参数,battery_capacity_wh,电池容量,65,Wh
+1687,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,商品参数,charging_power,充电功率,100,W
+1688,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,商品参数,body_weight_kg,机身重量,1.42,kg
+1689,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1690,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,商品参数,cooling_system,散热系统,双风扇双热管,
+1691,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+1692,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,商品参数,ports,接口配置,USB-C、Thunderbolt 4、USB-A、HDMI 2.1、3.5mm 音频接口,
+1693,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+1694,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+1695,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+1696,DEV-LT-002,星澜 Book Air 14,星澜,笔记本电脑,商品参数,operating_system,操作系统,星澜 OS 桌面版 3.0,
+1697,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,规格维度,device_color,机身颜色,曜石黑 / 冰川银,
+1698,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 32GB,
+1699,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,规格维度,storage_capacity,存储容量,1TB / 2TB,
+1700,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,商品参数,screen_size,屏幕尺寸,14,英寸
+1701,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,商品参数,screen_type,屏幕类型,mini-LED 显示屏,
+1702,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2880×1800,
+1703,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1704,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,商品参数,processor,处理器型号,星核 PC-9,
+1705,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,商品参数,gpu_model,显卡型号,NVIDIA GeForce RTX 5060 笔记本电脑 GPU,
+1706,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,商品参数,vram,显存容量,8GB,
+1707,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1708,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,商品参数,storage_type,存储类型,PCIe 5.0 SSD,
+1709,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,商品参数,battery_capacity_wh,电池容量,85,Wh
+1710,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,商品参数,charging_power,充电功率,140,W
+1711,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,商品参数,body_weight_kg,机身重量,1.52,kg
+1712,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,商品参数,body_material,机身材质,钛金属中框,
+1713,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,商品参数,cooling_system,散热系统,真空腔均热板,
+1714,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+1715,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,商品参数,ports,接口配置,USB-C、Thunderbolt 4、USB-A、HDMI 2.1、3.5mm 音频接口、SD 读卡器,
+1716,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+1717,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+1718,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,商品参数,touchscreen_support,触控屏,支持,
+1719,DEV-LT-003,星澜 Book Pro 14,星澜,笔记本电脑,商品参数,operating_system,操作系统,星澜 OS 桌面版 3.0,
+1720,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,规格维度,device_color,机身颜色,月岩白 / 钛空灰,
+1721,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 32GB,
+1722,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,规格维度,storage_capacity,存储容量,1TB / 2TB,
+1723,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,商品参数,screen_size,屏幕尺寸,16,英寸
+1724,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,商品参数,screen_type,屏幕类型,mini-LED 显示屏,
+1725,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,3072×1920,
+1726,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1727,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,商品参数,processor,处理器型号,星核 PC-9,
+1728,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,商品参数,gpu_model,显卡型号,NVIDIA GeForce RTX 5060 笔记本电脑 GPU,
+1729,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,商品参数,vram,显存容量,8GB,
+1730,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1731,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,商品参数,storage_type,存储类型,PCIe 5.0 SSD,
+1732,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,商品参数,battery_capacity_wh,电池容量,75,Wh
+1733,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,商品参数,charging_power,充电功率,140,W
+1734,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,商品参数,body_weight_kg,机身重量,1.97,kg
+1735,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,商品参数,body_material,机身材质,钛金属中框,
+1736,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,商品参数,cooling_system,散热系统,双风扇三热管,
+1737,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,商品参数,speaker_count,扬声器数量,4,个
+1738,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,商品参数,ports,接口配置,USB-C、Thunderbolt 4、USB-A、HDMI 2.1、3.5mm 音频接口、SD 读卡器,
+1739,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+1740,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+1741,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,商品参数,touchscreen_support,触控屏,支持,
+1742,DEV-LT-004,星澜 Book Pro 16,星澜,笔记本电脑,商品参数,operating_system,操作系统,星澜 OS 桌面版 3.0,
+1743,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,规格维度,device_color,机身颜色,曜石黑 / 冰川银,
+1744,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 32GB,
+1745,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,规格维度,storage_capacity,存储容量,1TB / 2TB,
+1746,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,商品参数,screen_size,屏幕尺寸,16,英寸
+1747,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,商品参数,screen_type,屏幕类型,mini-LED 显示屏,
+1748,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+1749,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,165,Hz
+1750,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,商品参数,processor,处理器型号,星核 PC-9 Max,
+1751,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,商品参数,gpu_model,显卡型号,NVIDIA GeForce RTX 5070 笔记本电脑 GPU,
+1752,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,商品参数,vram,显存容量,12GB,
+1753,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,商品参数,memory_type,内存类型,DDR5,
+1754,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+1755,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,商品参数,battery_capacity_wh,电池容量,99,Wh
+1756,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,商品参数,charging_power,充电功率,240,W
+1757,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,商品参数,body_weight_kg,机身重量,2.4,kg
+1758,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1759,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,商品参数,cooling_system,散热系统,双风扇三热管,
+1760,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,商品参数,speaker_count,扬声器数量,4,个
+1761,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,商品参数,ports,接口配置,USB-C、Thunderbolt 4、USB-A、HDMI 2.1、3.5mm 音频接口、RJ45 网口,
+1762,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+1763,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+1764,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+1765,DEV-LT-005,星澜 星舰 Book 16,星澜,笔记本电脑,商品参数,operating_system,操作系统,星澜 OS 桌面版 3.0,
+1766,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,规格维度,device_color,机身颜色,星河蓝 / 晨雾紫,
+1767,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 24GB,
+1768,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,规格维度,storage_capacity,存储容量,512GB / 1TB,
+1769,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,商品参数,screen_size,屏幕尺寸,14,英寸
+1770,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+1771,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,1920×1200,
+1772,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,60,Hz
+1773,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,商品参数,processor,处理器型号,凌风 H3,
+1774,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,商品参数,gpu_model,显卡型号,凌风 Graphics 720,
+1775,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+1776,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,商品参数,memory_type,内存类型,DDR5,
+1777,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,商品参数,storage_type,存储类型,NVMe SSD,
+1778,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,商品参数,battery_capacity_wh,电池容量,60,Wh
+1779,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,商品参数,charging_power,充电功率,65,W
+1780,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,商品参数,body_weight_kg,机身重量,1.56,kg
+1781,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,商品参数,body_material,机身材质,复合材质,
+1782,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,商品参数,cooling_system,散热系统,单风扇双热管,
+1783,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+1784,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,商品参数,ports,接口配置,USB-C、USB-A、HDMI 2.1、3.5mm 音频接口,
+1785,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,不支持,
+1786,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+1787,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+1788,DEV-LT-006,青禾 青柚 Book 14,青禾,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 家庭版,
+1789,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,规格维度,device_color,机身颜色,月岩白 / 星河蓝,
+1790,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 24GB,
+1791,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,规格维度,storage_capacity,存储容量,512GB / 1TB,
+1792,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,商品参数,screen_size,屏幕尺寸,15.6,英寸
+1793,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+1794,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,1920×1080,
+1795,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,60,Hz
+1796,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,商品参数,processor,处理器型号,凌风 H3,
+1797,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,商品参数,gpu_model,显卡型号,凌风 Graphics 720,
+1798,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+1799,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,商品参数,memory_type,内存类型,DDR5,
+1800,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,商品参数,storage_type,存储类型,NVMe SSD,
+1801,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,商品参数,battery_capacity_wh,电池容量,56,Wh
+1802,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,商品参数,charging_power,充电功率,65,W
+1803,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,商品参数,body_weight_kg,机身重量,1.78,kg
+1804,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,商品参数,body_material,机身材质,复合材质,
+1805,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,商品参数,cooling_system,散热系统,单风扇双热管,
+1806,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+1807,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,商品参数,ports,接口配置,USB-C、USB-A、HDMI 2.1、3.5mm 音频接口,
+1808,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+1809,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+1810,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+1811,DEV-LT-007,青禾 青柚 Book 15.6,青禾,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 家庭版,
+1812,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,规格维度,device_color,机身颜色,星河蓝 / 晨雾紫,
+1813,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 24GB,
+1814,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,规格维度,storage_capacity,存储容量,512GB / 1TB,
+1815,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,商品参数,screen_size,屏幕尺寸,14,英寸
+1816,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+1817,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+1818,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1819,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,商品参数,processor,处理器型号,凌风 H5,
+1820,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,商品参数,gpu_model,显卡型号,凌风 Graphics 720,
+1821,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+1822,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1823,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+1824,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,商品参数,battery_capacity_wh,电池容量,65,Wh
+1825,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,商品参数,charging_power,充电功率,65,W
+1826,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,商品参数,body_weight_kg,机身重量,1.38,kg
+1827,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1828,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,商品参数,cooling_system,散热系统,双风扇双热管,
+1829,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+1830,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,商品参数,ports,接口配置,USB-C、USB-A、HDMI 2.1、3.5mm 音频接口,
+1831,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+1832,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+1833,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+1834,DEV-LT-008,青禾 光屿 Book 14,青禾,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 家庭版,
+1835,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,规格维度,device_color,机身颜色,月岩白 / 冰川银,
+1836,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 24GB,
+1837,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,规格维度,storage_capacity,存储容量,512GB / 1TB,
+1838,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,商品参数,screen_size,屏幕尺寸,16,英寸
+1839,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+1840,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2560×1440,
+1841,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1842,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,商品参数,processor,处理器型号,凌风 H5,
+1843,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,商品参数,gpu_model,显卡型号,凌风 Graphics 720,
+1844,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+1845,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,商品参数,memory_type,内存类型,DDR5,
+1846,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+1847,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,商品参数,battery_capacity_wh,电池容量,65,Wh
+1848,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,商品参数,charging_power,充电功率,100,W
+1849,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,商品参数,body_weight_kg,机身重量,1.7,kg
+1850,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1851,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,商品参数,cooling_system,散热系统,双风扇双热管,
+1852,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,商品参数,speaker_count,扬声器数量,4,个
+1853,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,商品参数,ports,接口配置,USB-C、Thunderbolt 4、USB-A、HDMI 2.1、3.5mm 音频接口,
+1854,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+1855,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+1856,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+1857,DEV-LT-009,青禾 光屿 Book 16,青禾,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 家庭版,
+1858,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,规格维度,device_color,机身颜色,晨雾紫 / 冰川银,
+1859,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 32GB,
+1860,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,规格维度,storage_capacity,存储容量,1TB / 2TB,
+1861,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,商品参数,screen_size,屏幕尺寸,14,英寸
+1862,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,商品参数,screen_type,屏幕类型,OLED 显示屏,
+1863,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2880×1800,
+1864,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1865,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,商品参数,processor,处理器型号,凌风 H7,
+1866,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,商品参数,gpu_model,显卡型号,凌风 Graphics 720,
+1867,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+1868,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1869,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+1870,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,商品参数,battery_capacity_wh,电池容量,90,Wh
+1871,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,商品参数,charging_power,充电功率,100,W
+1872,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,商品参数,body_weight_kg,机身重量,1.48,kg
+1873,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1874,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,商品参数,cooling_system,散热系统,真空腔均热板,
+1875,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+1876,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,商品参数,ports,接口配置,USB-C、Thunderbolt 4、USB-A、HDMI 2.1、3.5mm 音频接口、SD 读卡器,
+1877,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+1878,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+1879,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+1880,DEV-LT-010,青禾 光屿 Book Pro 14,青禾,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 家庭版,
+1881,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,规格维度,device_color,机身颜色,月岩白 / 云雾灰,
+1882,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 24GB,
+1883,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,规格维度,storage_capacity,存储容量,512GB / 1TB,
+1884,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,商品参数,screen_size,屏幕尺寸,14,英寸
+1885,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+1886,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+1887,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1888,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,商品参数,processor,处理器型号,磐石 H3,
+1889,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,商品参数,gpu_model,显卡型号,磐石 Graphics P5,
+1890,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+1891,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1892,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+1893,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,商品参数,battery_capacity_wh,电池容量,70,Wh
+1894,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,商品参数,charging_power,充电功率,100,W
+1895,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,商品参数,body_weight_kg,机身重量,1.36,kg
+1896,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1897,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,商品参数,cooling_system,散热系统,双风扇双热管,
+1898,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+1899,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,商品参数,ports,接口配置,USB-C、Thunderbolt 4、USB-A、HDMI 2.1、3.5mm 音频接口,
+1900,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+1901,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+1902,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+1903,DEV-LT-011,远山 行舟 Book 14,远山,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 专业版,
+1904,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,规格维度,device_color,机身颜色,曜石黑 / 云雾灰,
+1905,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 24GB,
+1906,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,规格维度,storage_capacity,存储容量,512GB / 1TB,
+1907,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,商品参数,screen_size,屏幕尺寸,15.6,英寸
+1908,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+1909,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2560×1440,
+1910,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1911,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,商品参数,processor,处理器型号,磐石 H3,
+1912,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,商品参数,gpu_model,显卡型号,磐石 Graphics P5,
+1913,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+1914,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,商品参数,memory_type,内存类型,DDR5,
+1915,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+1916,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,商品参数,battery_capacity_wh,电池容量,65,Wh
+1917,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,商品参数,charging_power,充电功率,100,W
+1918,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,商品参数,body_weight_kg,机身重量,1.68,kg
+1919,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,商品参数,body_material,机身材质,航空铝合金中框,
+1920,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,商品参数,cooling_system,散热系统,双风扇双热管,
+1921,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+1922,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,商品参数,ports,接口配置,USB-C、Thunderbolt 4、USB-A、HDMI 2.1、3.5mm 音频接口,
+1923,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+1924,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+1925,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+1926,DEV-LT-012,远山 行舟 Book 15.6,远山,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 专业版,
+1927,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,规格维度,device_color,机身颜色,曜石黑 / 云雾灰,
+1928,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 32GB,
+1929,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,规格维度,storage_capacity,存储容量,1TB / 2TB,
+1930,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,商品参数,screen_size,屏幕尺寸,14,英寸
+1931,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,商品参数,screen_type,屏幕类型,OLED 显示屏,
+1932,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2880×1800,
+1933,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1934,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,商品参数,processor,处理器型号,磐石 H5,
+1935,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,商品参数,gpu_model,显卡型号,磐石 Graphics P5,
+1936,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+1937,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1938,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+1939,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,商品参数,battery_capacity_wh,电池容量,80,Wh
+1940,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,商品参数,charging_power,充电功率,100,W
+1941,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,商品参数,body_weight_kg,机身重量,1.48,kg
+1942,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,商品参数,body_material,机身材质,碳纤维机身,
+1943,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,商品参数,cooling_system,散热系统,真空腔均热板,
+1944,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+1945,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,商品参数,ports,接口配置,USB-C、Thunderbolt 4、USB-A、HDMI 2.1、3.5mm 音频接口、SD 读卡器,
+1946,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+1947,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+1948,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+1949,DEV-LT-013,远山 岚峰 Book 14,远山,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 专业版,
+1950,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,规格维度,device_color,机身颜色,月岩白 / 砂砾金,
+1951,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 32GB,
+1952,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,规格维度,storage_capacity,存储容量,1TB / 2TB,
+1953,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,商品参数,screen_size,屏幕尺寸,16,英寸
+1954,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,商品参数,screen_type,屏幕类型,OLED 显示屏,
+1955,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,3072×1920,
+1956,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1957,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,商品参数,processor,处理器型号,磐石 H5,
+1958,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,商品参数,gpu_model,显卡型号,NVIDIA GeForce RTX 5060 笔记本电脑 GPU,
+1959,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,商品参数,vram,显存容量,8GB,
+1960,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,商品参数,memory_type,内存类型,LPDDR5X,
+1961,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+1962,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,商品参数,battery_capacity_wh,电池容量,90,Wh
+1963,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,商品参数,charging_power,充电功率,140,W
+1964,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,商品参数,body_weight_kg,机身重量,1.97,kg
+1965,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,商品参数,body_material,机身材质,碳纤维机身,
+1966,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,商品参数,cooling_system,散热系统,双风扇三热管,
+1967,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,商品参数,speaker_count,扬声器数量,4,个
+1968,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,商品参数,ports,接口配置,USB-C、Thunderbolt 4、USB-A、HDMI 2.1、3.5mm 音频接口、SD 读卡器,
+1969,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+1970,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+1971,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+1972,DEV-LT-014,远山 岚峰 Book 16,远山,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 专业版,
+1973,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,规格维度,device_color,机身颜色,月岩白 / 云雾灰,
+1974,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 32GB,
+1975,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,规格维度,storage_capacity,存储容量,1TB / 2TB,
+1976,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,商品参数,screen_size,屏幕尺寸,14,英寸
+1977,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+1978,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,1920×1200,
+1979,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+1980,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,商品参数,processor,处理器型号,磐石 H5 增强版,
+1981,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,商品参数,gpu_model,显卡型号,NVIDIA GeForce RTX 5060 笔记本电脑 GPU,
+1982,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,商品参数,vram,显存容量,8GB,
+1983,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,商品参数,memory_type,内存类型,DDR5,
+1984,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+1985,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,商品参数,battery_capacity_wh,电池容量,99,Wh
+1986,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,商品参数,charging_power,充电功率,65,W
+1987,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,商品参数,body_weight_kg,机身重量,2.1,kg
+1988,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,商品参数,body_material,机身材质,镁铝合金机身,
+1989,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,商品参数,cooling_system,散热系统,双风扇三热管,
+1990,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+1991,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,商品参数,ports,接口配置,USB-C、Thunderbolt 4、USB-A、HDMI 2.1、3.5mm 音频接口、SD 读卡器、RJ45 网口,
+1992,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+1993,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+1994,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+1995,DEV-LT-015,远山 磐石 Book R1,远山,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 专业版,
+1996,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,规格维度,device_color,机身颜色,月岩白 / 砂砾金,
+1997,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 32GB,
+1998,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,规格维度,storage_capacity,存储容量,1TB / 2TB,
+1999,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,商品参数,screen_size,屏幕尺寸,16,英寸
+2000,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+2001,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+2002,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+2003,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,商品参数,processor,处理器型号,磐石 H5 增强版,
+2004,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,商品参数,gpu_model,显卡型号,NVIDIA GeForce RTX 5070 笔记本电脑 GPU,
+2005,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,商品参数,vram,显存容量,12GB,
+2006,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,商品参数,memory_type,内存类型,DDR5,
+2007,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+2008,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,商品参数,battery_capacity_wh,电池容量,96,Wh
+2009,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,商品参数,charging_power,充电功率,65,W
+2010,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,商品参数,body_weight_kg,机身重量,2.6,kg
+2011,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,商品参数,body_material,机身材质,镁铝合金机身,
+2012,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,商品参数,cooling_system,散热系统,双风扇三热管,
+2013,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+2014,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,商品参数,ports,接口配置,USB-C、Thunderbolt 4、USB-A、HDMI 2.1、3.5mm 音频接口、SD 读卡器、RJ45 网口,
+2015,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+2016,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+2017,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+2018,DEV-LT-016,远山 磐石 Book R2,远山,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 专业版,
+2019,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,规格维度,device_color,机身颜色,星河蓝 / 钛空灰,
+2020,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 24GB,
+2021,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,规格维度,storage_capacity,存储容量,512GB / 1TB,
+2022,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,商品参数,screen_size,屏幕尺寸,14,英寸
+2023,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+2024,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+2025,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+2026,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,商品参数,processor,处理器型号,燃影 H2,
+2027,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,商品参数,gpu_model,显卡型号,燃影 Graphics R7,
+2028,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+2029,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,商品参数,memory_type,内存类型,LPDDR5X,
+2030,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+2031,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,商品参数,battery_capacity_wh,电池容量,75,Wh
+2032,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,商品参数,charging_power,充电功率,65,W
+2033,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,商品参数,body_weight_kg,机身重量,1.36,kg
+2034,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,商品参数,body_material,机身材质,航空铝合金中框,
+2035,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,商品参数,cooling_system,散热系统,双风扇双热管,
+2036,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+2037,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,商品参数,ports,接口配置,USB-C、USB-A、HDMI 2.1、3.5mm 音频接口,
+2038,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+2039,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+2040,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+2041,DEV-LT-017,极昼 星火 Book 14,极昼,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 家庭版,
+2042,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,规格维度,device_color,机身颜色,曜石黑 / 星河蓝,
+2043,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 24GB,
+2044,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,规格维度,storage_capacity,存储容量,512GB / 1TB,
+2045,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,商品参数,screen_size,屏幕尺寸,15.6,英寸
+2046,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+2047,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2560×1440,
+2048,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+2049,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,商品参数,processor,处理器型号,燃影 H2,
+2050,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,商品参数,gpu_model,显卡型号,燃影 Graphics R7,
+2051,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+2052,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,商品参数,memory_type,内存类型,DDR5,
+2053,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+2054,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,商品参数,battery_capacity_wh,电池容量,65,Wh
+2055,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,商品参数,charging_power,充电功率,100,W
+2056,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,商品参数,body_weight_kg,机身重量,1.68,kg
+2057,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,商品参数,body_material,机身材质,航空铝合金中框,
+2058,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,商品参数,cooling_system,散热系统,双风扇双热管,
+2059,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+2060,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,商品参数,ports,接口配置,USB-C、Thunderbolt 4、USB-A、HDMI 2.1、3.5mm 音频接口,
+2061,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+2062,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+2063,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+2064,DEV-LT-018,极昼 星火 Book 15.6,极昼,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 家庭版,
+2065,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,规格维度,device_color,机身颜色,星河蓝 / 钛空灰,
+2066,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 32GB,
+2067,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,规格维度,storage_capacity,存储容量,1TB / 2TB,
+2068,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,商品参数,screen_size,屏幕尺寸,16,英寸
+2069,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+2070,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+2071,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,165,Hz
+2072,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,商品参数,processor,处理器型号,燃影 H5,
+2073,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,商品参数,gpu_model,显卡型号,NVIDIA GeForce RTX 5060 笔记本电脑 GPU,
+2074,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,商品参数,vram,显存容量,8GB,
+2075,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,商品参数,memory_type,内存类型,DDR5,
+2076,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+2077,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,商品参数,battery_capacity_wh,电池容量,82,Wh
+2078,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,商品参数,charging_power,充电功率,180,W
+2079,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,商品参数,body_weight_kg,机身重量,2.4,kg
+2080,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,商品参数,body_material,机身材质,航空铝合金中框,
+2081,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,商品参数,cooling_system,散热系统,双风扇三热管,
+2082,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,商品参数,speaker_count,扬声器数量,4,个
+2083,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,商品参数,ports,接口配置,USB-C、Thunderbolt 4、USB-A、HDMI 2.1、3.5mm 音频接口、RJ45 网口,
+2084,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+2085,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+2086,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+2087,DEV-LT-019,极昼 燃影 Book 16,极昼,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 家庭版,
+2088,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,规格维度,device_color,机身颜色,星河蓝 / 钛空灰,
+2089,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 32GB,
+2090,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,规格维度,storage_capacity,存储容量,1TB / 2TB,
+2091,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,商品参数,screen_size,屏幕尺寸,17.3,英寸
+2092,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+2093,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2560×1440,
+2094,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,240,Hz
+2095,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,商品参数,processor,处理器型号,燃影 H5,
+2096,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,商品参数,gpu_model,显卡型号,NVIDIA GeForce RTX 5070 笔记本电脑 GPU,
+2097,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,商品参数,vram,显存容量,12GB,
+2098,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,商品参数,memory_type,内存类型,DDR5,
+2099,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+2100,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,商品参数,battery_capacity_wh,电池容量,82,Wh
+2101,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,商品参数,charging_power,充电功率,240,W
+2102,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,商品参数,body_weight_kg,机身重量,2.72,kg
+2103,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,商品参数,body_material,机身材质,航空铝合金中框,
+2104,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,商品参数,cooling_system,散热系统,双风扇三热管,
+2105,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,商品参数,speaker_count,扬声器数量,4,个
+2106,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,商品参数,ports,接口配置,USB-C、Thunderbolt 4、USB-A、HDMI 2.1、3.5mm 音频接口、SD 读卡器、RJ45 网口,
+2107,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+2108,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+2109,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+2110,DEV-LT-020,极昼 燃影 Book 17.3,极昼,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 专业版,
+2111,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,规格维度,device_color,机身颜色,曜石黑 / 星河蓝,
+2112,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 32GB,
+2113,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,规格维度,storage_capacity,存储容量,1TB / 2TB,
+2114,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,商品参数,screen_size,屏幕尺寸,16,英寸
+2115,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+2116,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+2117,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,240,Hz
+2118,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,商品参数,processor,处理器型号,燃影 H5,
+2119,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,商品参数,gpu_model,显卡型号,NVIDIA GeForce RTX 5080 笔记本电脑 GPU,
+2120,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,商品参数,vram,显存容量,16GB,
+2121,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,商品参数,memory_type,内存类型,DDR5,
+2122,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,商品参数,storage_type,存储类型,PCIe 5.0 SSD,
+2123,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,商品参数,battery_capacity_wh,电池容量,99,Wh
+2124,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,商品参数,charging_power,充电功率,330,W
+2125,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,商品参数,body_weight_kg,机身重量,2.38,kg
+2126,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,商品参数,body_material,机身材质,航空铝合金中框,
+2127,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,商品参数,cooling_system,散热系统,三风扇五热管,
+2128,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,商品参数,speaker_count,扬声器数量,4,个
+2129,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,商品参数,ports,接口配置,USB-C、Thunderbolt 4、USB-A、HDMI 2.1、3.5mm 音频接口、RJ45 网口,
+2130,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+2131,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+2132,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+2133,DEV-LT-021,极昼 燃影 Book 16 Pro,极昼,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 专业版,
+2134,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,规格维度,device_color,机身颜色,月岩白 / 冰川银,
+2135,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 24GB,
+2136,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,规格维度,storage_capacity,存储容量,512GB / 1TB,
+2137,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,商品参数,screen_size,屏幕尺寸,14,英寸
+2138,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+2139,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,1920×1200,
+2140,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,60,Hz
+2141,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,商品参数,processor,处理器型号,流云 H1,
+2142,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,商品参数,gpu_model,显卡型号,流云 Graphics S5,
+2143,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+2144,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,商品参数,memory_type,内存类型,DDR5,
+2145,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,商品参数,storage_type,存储类型,NVMe SSD,
+2146,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,商品参数,battery_capacity_wh,电池容量,56,Wh
+2147,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,商品参数,charging_power,充电功率,65,W
+2148,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,商品参数,body_weight_kg,机身重量,1.6,kg
+2149,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,商品参数,body_material,机身材质,复合材质,
+2150,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,商品参数,cooling_system,散热系统,单风扇双热管,
+2151,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+2152,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,商品参数,ports,接口配置,USB-C、USB-A、HDMI 2.1、3.5mm 音频接口,
+2153,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+2154,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,商品参数,backlit_keyboard,背光键盘,不支持,
+2155,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+2156,DEV-LT-022,云帆 轻舟 Book 14,云帆,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 家庭版,
+2157,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,规格维度,device_color,机身颜色,月岩白 / 冰川银,
+2158,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 24GB,
+2159,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,规格维度,storage_capacity,存储容量,512GB / 1TB,
+2160,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,商品参数,screen_size,屏幕尺寸,14,英寸
+2161,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+2162,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+2163,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+2164,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,商品参数,processor,处理器型号,流云 H3,
+2165,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,商品参数,gpu_model,显卡型号,流云 Graphics S5,
+2166,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+2167,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,商品参数,memory_type,内存类型,LPDDR5X,
+2168,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+2169,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,商品参数,battery_capacity_wh,电池容量,70,Wh
+2170,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,商品参数,charging_power,充电功率,65,W
+2171,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,商品参数,body_weight_kg,机身重量,1.38,kg
+2172,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,商品参数,body_material,机身材质,航空铝合金中框,
+2173,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,商品参数,cooling_system,散热系统,双风扇双热管,
+2174,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+2175,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,商品参数,ports,接口配置,USB-C、USB-A、HDMI 2.1、3.5mm 音频接口,
+2176,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+2177,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+2178,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+2179,DEV-LT-023,云帆 流云 Book 14,云帆,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 家庭版,
+2180,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,规格维度,device_color,机身颜色,星河蓝 / 冰川银,
+2181,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 24GB,
+2182,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,规格维度,storage_capacity,存储容量,512GB / 1TB,
+2183,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,商品参数,screen_size,屏幕尺寸,15.6,英寸
+2184,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+2185,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2560×1440,
+2186,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+2187,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,商品参数,processor,处理器型号,流云 H3,
+2188,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,商品参数,gpu_model,显卡型号,流云 Graphics S5,
+2189,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+2190,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,商品参数,memory_type,内存类型,DDR5,
+2191,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+2192,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,商品参数,battery_capacity_wh,电池容量,75,Wh
+2193,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,商品参数,charging_power,充电功率,100,W
+2194,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,商品参数,body_weight_kg,机身重量,1.7,kg
+2195,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,商品参数,body_material,机身材质,航空铝合金中框,
+2196,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,商品参数,cooling_system,散热系统,双风扇双热管,
+2197,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+2198,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,商品参数,ports,接口配置,USB-C、Thunderbolt 4、USB-A、HDMI 2.1、3.5mm 音频接口,
+2199,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+2200,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+2201,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+2202,DEV-LT-024,云帆 流云 Book 15.6,云帆,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 家庭版,
+2203,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,规格维度,device_color,机身颜色,星河蓝 / 云雾灰,
+2204,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 32GB,
+2205,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,规格维度,storage_capacity,存储容量,1TB / 2TB,
+2206,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,商品参数,screen_size,屏幕尺寸,16,英寸
+2207,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,商品参数,screen_type,屏幕类型,mini-LED 显示屏,
+2208,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,3072×1920,
+2209,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+2210,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,商品参数,processor,处理器型号,流云 H5,
+2211,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,商品参数,gpu_model,显卡型号,流云 Graphics S5,
+2212,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+2213,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,商品参数,memory_type,内存类型,LPDDR5X,
+2214,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+2215,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,商品参数,battery_capacity_wh,电池容量,90,Wh
+2216,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,商品参数,charging_power,充电功率,100,W
+2217,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,商品参数,body_weight_kg,机身重量,1.83,kg
+2218,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,商品参数,body_material,机身材质,航空铝合金中框,
+2219,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,商品参数,cooling_system,散热系统,双风扇三热管,
+2220,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,商品参数,speaker_count,扬声器数量,4,个
+2221,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,商品参数,ports,接口配置,USB-C、Thunderbolt 4、USB-A、HDMI 2.1、3.5mm 音频接口、SD 读卡器,
+2222,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+2223,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+2224,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,商品参数,touchscreen_support,触控屏,支持,
+2225,DEV-LT-025,云帆 画屏 Book 16,云帆,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 家庭版,
+2226,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,规格维度,device_color,机身颜色,月岩白 / 云雾灰,
+2227,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 24GB,
+2228,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,规格维度,storage_capacity,存储容量,512GB / 1TB,
+2229,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,商品参数,screen_size,屏幕尺寸,13.3,英寸
+2230,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+2231,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+2232,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+2233,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,商品参数,processor,处理器型号,流云 H3,
+2234,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,商品参数,gpu_model,显卡型号,流云 Graphics S5,
+2235,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+2236,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,商品参数,memory_type,内存类型,LPDDR5X,
+2237,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+2238,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,商品参数,battery_capacity_wh,电池容量,65,Wh
+2239,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,商品参数,charging_power,充电功率,65,W
+2240,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,商品参数,body_weight_kg,机身重量,1.3,kg
+2241,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,商品参数,body_material,机身材质,航空铝合金中框,
+2242,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,商品参数,cooling_system,散热系统,双风扇双热管,
+2243,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+2244,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,商品参数,ports,接口配置,USB-C、USB-A、HDMI 2.1、3.5mm 音频接口,
+2245,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+2246,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+2247,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+2248,DEV-LT-026,云帆 星帆 Book 13.3,云帆,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 家庭版,
+2249,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,规格维度,device_color,机身颜色,月岩白 / 冰川银,
+2250,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 24GB,
+2251,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,规格维度,storage_capacity,存储容量,512GB / 1TB,
+2252,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,商品参数,screen_size,屏幕尺寸,14,英寸
+2253,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+2254,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,1920×1200,
+2255,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,60,Hz
+2256,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,商品参数,processor,处理器型号,清风 H1,
+2257,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,商品参数,gpu_model,显卡型号,清风 Graphics A5,
+2258,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+2259,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,商品参数,memory_type,内存类型,DDR5,
+2260,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,商品参数,storage_type,存储类型,NVMe SSD,
+2261,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,商品参数,battery_capacity_wh,电池容量,52,Wh
+2262,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,商品参数,charging_power,充电功率,65,W
+2263,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,商品参数,body_weight_kg,机身重量,1.58,kg
+2264,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,商品参数,body_material,机身材质,复合材质,
+2265,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,商品参数,cooling_system,散热系统,单风扇双热管,
+2266,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+2267,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,商品参数,ports,接口配置,USB-C、USB-A、HDMI 2.1、3.5mm 音频接口,
+2268,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,不支持,
+2269,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,商品参数,backlit_keyboard,背光键盘,不支持,
+2270,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+2271,DEV-LT-027,松间 清晓 Book 14,松间,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 家庭版,
+2272,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,规格维度,device_color,机身颜色,曜石黑 / 松林绿,
+2273,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 24GB,
+2274,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,规格维度,storage_capacity,存储容量,512GB / 1TB,
+2275,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,商品参数,screen_size,屏幕尺寸,15.6,英寸
+2276,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+2277,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,1920×1080,
+2278,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,60,Hz
+2279,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,商品参数,processor,处理器型号,清风 H1,
+2280,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,商品参数,gpu_model,显卡型号,清风 Graphics A5,
+2281,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+2282,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,商品参数,memory_type,内存类型,DDR5,
+2283,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,商品参数,storage_type,存储类型,NVMe SSD,
+2284,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,商品参数,battery_capacity_wh,电池容量,60,Wh
+2285,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,商品参数,charging_power,充电功率,65,W
+2286,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,商品参数,body_weight_kg,机身重量,1.86,kg
+2287,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,商品参数,body_material,机身材质,复合材质,
+2288,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,商品参数,cooling_system,散热系统,单风扇双热管,
+2289,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+2290,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,商品参数,ports,接口配置,USB-C、USB-A、HDMI 2.1、3.5mm 音频接口,
+2291,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,不支持,
+2292,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+2293,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+2294,DEV-LT-028,松间 书香 Book 15.6,松间,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 家庭版,
+2295,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,规格维度,device_color,机身颜色,月岩白 / 冰川银,
+2296,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 24GB,
+2297,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,规格维度,storage_capacity,存储容量,512GB / 1TB,
+2298,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,商品参数,screen_size,屏幕尺寸,14,英寸
+2299,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+2300,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2560×1600,
+2301,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+2302,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,商品参数,processor,处理器型号,清风 H3,
+2303,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,商品参数,gpu_model,显卡型号,清风 Graphics A5,
+2304,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+2305,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,商品参数,memory_type,内存类型,LPDDR5X,
+2306,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+2307,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,商品参数,battery_capacity_wh,电池容量,70,Wh
+2308,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,商品参数,charging_power,充电功率,65,W
+2309,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,商品参数,body_weight_kg,机身重量,1.4,kg
+2310,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,商品参数,body_material,机身材质,航空铝合金中框,
+2311,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,商品参数,cooling_system,散热系统,双风扇双热管,
+2312,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,商品参数,speaker_count,扬声器数量,2,个
+2313,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,商品参数,ports,接口配置,USB-C、USB-A、HDMI 2.1、3.5mm 音频接口,
+2314,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+2315,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+2316,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+2317,DEV-LT-029,松间 青松 Book 14,松间,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 家庭版,
+2318,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,规格维度,device_color,机身颜色,曜石黑 / 松林绿,
+2319,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,规格维度,ram_capacity,运行内存,16GB / 24GB,
+2320,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,规格维度,storage_capacity,存储容量,512GB / 1TB,
+2321,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,商品参数,screen_size,屏幕尺寸,16,英寸
+2322,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,商品参数,screen_type,屏幕类型,IPS 雾面屏,
+2323,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,商品参数,screen_resolution,屏幕分辨率,2560×1440,
+2324,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,商品参数,refresh_rate,屏幕刷新率,120,Hz
+2325,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,商品参数,processor,处理器型号,清风 H3,
+2326,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,商品参数,gpu_model,显卡型号,清风 Graphics A5,
+2327,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,商品参数,vram,显存容量,核显共享显存,
+2328,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,商品参数,memory_type,内存类型,DDR5,
+2329,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,商品参数,storage_type,存储类型,PCIe 4.0 SSD,
+2330,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,商品参数,battery_capacity_wh,电池容量,65,Wh
+2331,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,商品参数,charging_power,充电功率,65,W
+2332,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,商品参数,body_weight_kg,机身重量,1.7,kg
+2333,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,商品参数,body_material,机身材质,航空铝合金中框,
+2334,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,商品参数,cooling_system,散热系统,双风扇双热管,
+2335,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,商品参数,speaker_count,扬声器数量,4,个
+2336,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,商品参数,ports,接口配置,USB-C、USB-A、HDMI 2.1、3.5mm 音频接口,
+2337,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,商品参数,fingerprint_unlock,指纹识别,支持,
+2338,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,商品参数,backlit_keyboard,背光键盘,支持,
+2339,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,商品参数,touchscreen_support,触控屏,不支持,
+2340,DEV-LT-030,松间 青松 Book 16,松间,笔记本电脑,商品参数,operating_system,操作系统,Windows 11 家庭版,

@@ -19,6 +19,7 @@ export default defineConfig({
     'CODEOWNERS',
     '.nitro',
     '.output',
+    'datasets',
     '**/*.svg',
     '**/*.sh',
     'public',
