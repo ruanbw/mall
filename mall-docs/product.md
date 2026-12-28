@@ -108,7 +108,7 @@
 - S3（RustFS）浏览器直传需要桶 CORS 配置，由 `storage:init` 写入允许来源（`RUSTFS_CORS_ALLOWED_ORIGINS`，默认 `http://localhost:5666,http://127.0.0.1:5666`，同时覆盖 `localhost` 与 `127.0.0.1` 访问管理端）。
 - fs 读取路由直接以流式响应返回文件并设置长度/类型/缓存头，不再泄漏文件描述符；fs 上传在读取请求体前校验 `Content-Length` 与签名一致并拒绝 chunked 请求；全局 API 另有 11MB 请求体上限。
 - `storage:init`：初始化桶/公开读策略/CORS（S3 驱动）或本地目录；CORS 设置失败现在会抛错并以非零退出，不再静默成功。
-- `storage:gc [--dry-run] [--grace-hours=N]`：列出 `public/` 下对象，挑出未被商品图/SKU 图/品牌 Logo/分类图标/商品详情 HTML（`<img data-key>`）引用且超过宽限期（默认 24h，`STORAGE_GC_GRACE_HOURS` 可配）的孤儿对象并删除（`--dry-run` 仅打印）。`--grace-hours` 必须是 > 0 的有限数，非法值报错退出；S3 批量删除会检查逐键 `Errors`。
+- `storage:gc [--dry-run] [--grace-hours=N]`：列出 `public/` 下对象，挑出未被商品图/SKU 图/品牌 Logo/分类图标/商品详情 HTML（`<img data-key>`）引用且超过宽限期（默认 24h，`STORAGE_GC_GRACE_HOURS` 可配）的孤儿对象并删除（`--dry-run` 仅打印）。`--grace-hours` 必须是 > 0 的有限数，非法值报错退出；S3 批量删除会检查逐键 `Errors`，OSS 批量删除会核对响应中的 `Deleted` 列表并对未确认删除的键报错。
 - fs 密钥：`STORAGE_FS_SECRET` 必须显式 ≥32 位；仓库内已知开发密钥仅非生产且 `ALLOW_INSECURE_DEV_SECRETS=true` 可用，生产始终拒绝。OSS V1 预签名 PUT 不绑定 `Content-Length`，超大对象仍由业务保存前 `verifyUploadedObject` 校验拒绝，属于已知限制。
 - 就绪探测：`/api/health/ready` 的 storage 检查调用驱动 `checkReady()`：fs 校验根目录可访问且为目录、S3 执行 `HeadBucket`、OSS 查询桶信息，桶/目录缺失返回 503。
 

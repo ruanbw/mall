@@ -125,7 +125,19 @@ export class OssStorage implements ObjectStorage {
       if (batch.length === 0) {
         continue;
       }
-      await this.client.deleteMulti(batch, { quiet: true });
+      // ali-oss deleteMulti 只返回响应中的 Deleted 列表，会丢弃逐键 Error；
+      // 关闭 quiet 让 OSS 返回全部成功删除的键，再与请求对比找出未删除的键。
+      const result = await this.client.deleteMulti(batch, { quiet: false });
+      const deleted = new Set((result.deleted ?? []).map((item) => item.Key));
+      const failed = batch.filter((key) => !deleted.has(key));
+      if (failed.length > 0) {
+        const detail = failed.slice(0, 10).join(', ');
+        const more =
+          failed.length > 10 ? `; ... 共 ${failed.length} 个失败` : '';
+        throw new Error(
+          `OSS 批量删除部分失败（${failed.length} 个）：${detail}${more}`,
+        );
+      }
     }
   }
 

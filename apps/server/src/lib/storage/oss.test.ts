@@ -94,6 +94,38 @@ describe('ossStorage offline urls', () => {
   });
 });
 
+describe('ossStorage batch delete', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('throws when OSS omits keys from the deleted result', async () => {
+    const storage = new OssStorage(
+      ossConfig({ STORAGE_OSS_REGION: 'oss-cn-hangzhou' }),
+    );
+    const deleteMulti = vi
+      .spyOn(OSS.prototype, 'deleteMulti')
+      .mockResolvedValueOnce({
+        deleted: [{ Key: 'public/a.jpg' }],
+        res: undefined as never,
+      });
+    await expect(
+      storage.deleteObjects(['public/a.jpg', 'public/b.jpg']),
+    ).rejects.toThrow('OSS 批量删除部分失败（1 个）：public/b.jpg');
+    expect(deleteMulti).toHaveBeenCalledWith(['public/a.jpg', 'public/b.jpg'], {
+      quiet: false,
+    });
+
+    deleteMulti.mockResolvedValueOnce({
+      deleted: [{ Key: 'public/a.jpg' }, { Key: 'public/b.jpg' }],
+      res: undefined as never,
+    });
+    await expect(
+      storage.deleteObjects(['public/a.jpg', 'public/b.jpg']),
+    ).resolves.toBeUndefined();
+  });
+});
+
 describe('ossStorage readiness', () => {
   afterEach(() => {
     vi.restoreAllMocks();
