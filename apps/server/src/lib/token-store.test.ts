@@ -274,6 +274,85 @@ describe('parseRotateResult', () => {
   });
 });
 
+describe('issueRefreshToken', () => {
+  function createMultiRedis(
+    exec: () => Promise<[Error | null, unknown][] | null>,
+  ) {
+    const queued: unknown[][] = [];
+    const chain = {
+      exec,
+      expire: (...args: unknown[]) => {
+        queued.push(['expire', ...args]);
+        return chain;
+      },
+      sadd: (...args: unknown[]) => {
+        queued.push(['sadd', ...args]);
+        return chain;
+      },
+      set: (...args: unknown[]) => {
+        queued.push(['set', ...args]);
+        return chain;
+      },
+    };
+    const redis = { multi: () => chain } as unknown as Pick<Redis, 'multi'>;
+    return { queued, redis };
+  }
+
+  it('queues the session record and indexes in one transaction', async () => {
+    const { queued, redis } = createMultiRedis(async () =>
+      queued.map(() => [null, 'OK']),
+    );
+
+    const issued = await store.issueRefreshToken(redis, 'admin', 'user-1', 3);
+    expect(issued.expiresIn).toBe(120);
+    expect(issued.token.length).toBeGreaterThanOrEqual(32);
+
+    expect(queued.map(([command]) => command)).toEqual([
+      'set',
+      'sadd',
+      'expire',
+      'sadd',
+      'expire',
+    ]);
+    expect(queued[0]?.[1]).toBe(`mall:auth:admin:rt:${sha256(issued.token)}`);
+    const record = JSON.parse(String(queued[0]?.[2])) as {
+      familyId: string;
+      userId: string;
+    };
+    expect(record.userId).toBe('user-1');
+    expect(record.familyId.length).toBeGreaterThan(0);
+    expect(queued[0]?.[3]).toBe('EX');
+    expect(queued[0]?.[4]).toBe(120);
+    expect(queued[1]).toEqual([
+      'sadd',
+      `mall:auth:admin:fam:${record.familyId}`,
+      sha256(issued.token),
+    ]);
+    expect(queued[3]).toEqual([
+      'sadd',
+      'mall:auth:admin:userfams:user-1',
+      record.familyId,
+    ]);
+  });
+
+  it('throws when the transaction aborts', async () => {
+    const { redis } = createMultiRedis(async () => null);
+    await expect(
+      store.issueRefreshToken(redis, 'admin', 'user-1', 0),
+    ).rejects.toThrow('Failed to issue refresh token');
+  });
+
+  it('throws when any queued command fails', async () => {
+    const { redis } = createMultiRedis(async () => [
+      [null, 'OK'],
+      [new Error('WRONGTYPE'), null],
+    ]);
+    await expect(
+      store.issueRefreshToken(redis, 'admin', 'user-1', 0),
+    ).rejects.toThrow('WRONGTYPE');
+  });
+});
+
 describe('script invocation wiring', () => {
   it('rotateRefreshToken passes both old-token keys, hashes, TTL and grace window', async () => {
     const calls: EvalArgs[] = [];

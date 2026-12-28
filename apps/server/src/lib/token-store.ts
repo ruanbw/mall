@@ -244,7 +244,7 @@ return #familyIds
 
 /** 登录成功后签发新的 refresh token（开启一个新的会话族） */
 export async function issueRefreshToken(
-  redis: Redis,
+  redis: Pick<Redis, 'multi'>,
   realm: AuthRealm,
   userId: string,
   tokenVersion: number,
@@ -262,7 +262,14 @@ export async function issueRefreshToken(
   multi.expire(`${prefix}fam:${familyId}`, ttl);
   multi.sadd(`${prefix}userfams:${userId}`, familyId);
   multi.expire(`${prefix}userfams:${userId}`, ttl);
-  await multi.exec();
+  const results = await multi.exec();
+  if (results === null) {
+    throw new Error('Failed to issue refresh token: transaction aborted');
+  }
+  const failed = results.find(([error]) => error);
+  if (failed?.[0]) {
+    throw failed[0];
+  }
 
   return { expiresIn: ttl, token };
 }
