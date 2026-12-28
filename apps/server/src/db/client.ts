@@ -16,6 +16,12 @@ export const pool = new Pool({
   connectionTimeoutMillis: 5000,
 });
 
+pool.on('error', (error) => {
+  // 空闲连接被数据库或网络中断时 pg-pool 会 emit 'error'，
+  // 未监听的 error 事件会直接终止进程；丢弃该连接后交给池按需重建
+  console.error('[db]', error);
+});
+
 export const db = drizzle({ client: pool, schema });
 
 export type AppDatabase = typeof db;
