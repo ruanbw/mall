@@ -303,6 +303,32 @@ describe('category move planning', () => {
     });
   });
 
+  it('handles very large subtrees without overflowing the call stack', () => {
+    const count = 140_000;
+    const descendants = Array.from({ length: count }, (_, index) => ({
+      id: `child-${index}`,
+      parentId: n.id,
+      level: 4,
+      ancestorIds: [`child-${index}`, n.id, p.id, r1.id],
+    }));
+    const plan = planCategoryMove({
+      node: n,
+      newParent: null,
+      categories: [r1, r2, p, n, ...descendants],
+    });
+    expect(plan.ok).toBe(true);
+    if (!plan.ok || !plan.changed) {
+      throw new Error('expected changed plan');
+    }
+    expect(plan.descendants).toHaveLength(count);
+    expect(plan.descendants[0]).toEqual({
+      id: 'child-0',
+      parentId: n.id,
+      level: 2,
+      ancestorIds: ['child-0', n.id],
+    });
+  });
+
   it('rejects moves that push the subtree beyond max level', () => {
     const m = {
       id: 'm',

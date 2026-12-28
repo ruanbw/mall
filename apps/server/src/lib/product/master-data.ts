@@ -196,10 +196,12 @@ export function planCategoryMove(params: {
   }
 
   const newLevel = newParent ? newParent.level + 1 : 1;
-  const maxSubtreeLevel = Math.max(
-    node.level,
-    ...subtree.map((category) => category.level),
-  );
+  let maxSubtreeLevel = node.level;
+  for (const category of subtree) {
+    if (category.level > maxSubtreeLevel) {
+      maxSubtreeLevel = category.level;
+    }
+  }
   if (newLevel + (maxSubtreeLevel - node.level) > maxLevel) {
     return {
       ok: false,
