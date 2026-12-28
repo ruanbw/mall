@@ -13,6 +13,8 @@ export interface SeedConfig {
 }
 
 export const MIN_SEED_PASSWORD_LENGTH = 8;
+/** 与登录接口的口令长度上限保持一致，避免种入无法登录的口令 */
+export const MAX_SEED_PASSWORD_LENGTH = 128;
 
 /**
  * 仓库文档与 .env 中长期使用的开发默认口令。
@@ -32,7 +34,8 @@ function isProduction(env: SeedEnv): boolean {
 /**
  * 校验种子账号口令（纯函数）：
  * - 生产：必须显式提供、至少 8 个非空白字符、且不是仓库默认开发口令；
- * - 非生产：未提供时回退到开发默认口令，保持本地一键 seed 体验。
+ * - 非生产：未提供时回退到开发默认口令，保持本地一键 seed 体验；
+ * - 所有环境都限制口令不超过登录接口上限，避免写入后无法登录。
  * 错误信息只包含变量名，不包含口令值。
  */
 export function validateSeedPassword(
@@ -41,7 +44,13 @@ export function validateSeedPassword(
   production: boolean,
 ): string {
   if (!production) {
-    return raw && raw.length > 0 ? raw : DEV_DEFAULT_SEED_PASSWORD;
+    const password = raw && raw.length > 0 ? raw : DEV_DEFAULT_SEED_PASSWORD;
+    if (password.length > MAX_SEED_PASSWORD_LENGTH) {
+      throw new Error(
+        `${name} must be at most ${MAX_SEED_PASSWORD_LENGTH} characters`,
+      );
+    }
+    return password;
   }
   if (!raw) {
     throw new Error(`${name} must be set explicitly in production`);
@@ -57,6 +66,11 @@ export function validateSeedPassword(
   if (raw.trim().length < MIN_SEED_PASSWORD_LENGTH) {
     throw new Error(
       `${name} must be at least ${MIN_SEED_PASSWORD_LENGTH} non-whitespace characters in production`,
+    );
+  }
+  if (raw.length > MAX_SEED_PASSWORD_LENGTH) {
+    throw new Error(
+      `${name} must be at most ${MAX_SEED_PASSWORD_LENGTH} characters`,
     );
   }
   return raw;

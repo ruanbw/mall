@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   DEV_DEFAULT_SEED_PASSWORD,
+  MAX_SEED_PASSWORD_LENGTH,
   MIN_SEED_PASSWORD_LENGTH,
   resolveSeedConfig,
   validateSeedPassword,
@@ -46,6 +47,27 @@ describe('resolveSeedConfig outside production', () => {
       username: 'demo',
     });
   });
+
+  it('rejects explicit passwords longer than the login limit', () => {
+    const overlong = 'x'.repeat(MAX_SEED_PASSWORD_LENGTH + 1);
+    expect(() =>
+      resolveSeedConfig({
+        NODE_ENV: 'development',
+        SEED_ADMIN_PASSWORD: overlong,
+      }),
+    ).toThrow(/SEED_ADMIN_PASSWORD/);
+    expect(() =>
+      resolveSeedConfig({
+        NODE_ENV: 'development',
+        SEED_CLIENT_PASSWORD: overlong,
+        SEED_CLIENT_USERNAME: 'demo',
+      }),
+    ).toThrow(/SEED_CLIENT_PASSWORD/);
+    const atLimit = 'x'.repeat(MAX_SEED_PASSWORD_LENGTH);
+    expect(validateSeedPassword('SEED_ADMIN_PASSWORD', atLimit, false)).toBe(
+      atLimit,
+    );
+  });
 });
 
 describe('resolveSeedConfig in production', () => {
@@ -76,6 +98,25 @@ describe('resolveSeedConfig in production', () => {
     }
   });
 
+  it('rejects passwords longer than the login limit', () => {
+    const overlong = 'x'.repeat(MAX_SEED_PASSWORD_LENGTH + 1);
+    expect(() =>
+      validateSeedPassword('SEED_ADMIN_PASSWORD', overlong, true),
+    ).toThrow(/SEED_ADMIN_PASSWORD/);
+    const atLimit = 'x'.repeat(MAX_SEED_PASSWORD_LENGTH);
+    expect(validateSeedPassword('SEED_ADMIN_PASSWORD', atLimit, true)).toBe(
+      atLimit,
+    );
+    expect(() =>
+      resolveSeedConfig({
+        NODE_ENV: 'production',
+        SEED_ADMIN_PASSWORD: strongPassword,
+        SEED_CLIENT_PASSWORD: overlong,
+        SEED_CLIENT_USERNAME: 'demo',
+      }),
+    ).toThrow(/SEED_CLIENT_PASSWORD/);
+  });
+
   it('does not leak the password value in error messages', () => {
     const attempt = (password: string) => {
       try {
@@ -89,6 +130,7 @@ describe('resolveSeedConfig in production', () => {
       'short',
       DEV_DEFAULT_SEED_PASSWORD,
       'x'.repeat(MIN_SEED_PASSWORD_LENGTH - 1),
+      `overlong-${'x'.repeat(MAX_SEED_PASSWORD_LENGTH)}`,
     ]) {
       const message = attempt(password);
       expect(message).not.toBeNull();

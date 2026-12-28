@@ -24,7 +24,7 @@ pnpm -F @vben/server dev
 - `AUTH_LOGIN_IP_RATE_LIMIT_PER_MIN` / `AUTH_REGISTER_IP_RATE_LIMIT_PER_MIN`：登录 / 注册按客户端 IP 的每分钟请求上限，默认 `60` / `10`
 - `TRUST_PROXY_HOPS`：可信反向代理层数，默认 `0`。只有服务部署在可信代理后才增大该值，才会读取 `X-Forwarded-For` 并从右向左跳过受信代理解析客户端 IP；直连部署置 `0`
 - `ALLOW_INSECURE_DEV_SECRETS`：仅本地开发使用，设为 `true` 时允许仓库内的占位 JWT 密钥和已知开发存储密钥；`NODE_ENV=production` 下该开关不能绕过校验
-- `SEED_ADMIN_USERNAME` / `SEED_ADMIN_PASSWORD`：`db:seed` 创建的管理员账号。开发环境允许默认回退；**生产环境必须显式设置 `NODE_ENV=production`、长度 ≥ 8 且非仓库默认值的 `SEED_ADMIN_PASSWORD`**，否则 `db:seed` 在写库前失败
+- `SEED_ADMIN_USERNAME` / `SEED_ADMIN_PASSWORD`：`db:seed` 创建的管理员账号。开发环境允许默认回退；**生产环境必须显式设置 `NODE_ENV=production`、长度 8–128 且非仓库默认值的 `SEED_ADMIN_PASSWORD`**，否则 `db:seed` 在写库前失败
 - `SEED_CLIENT_USERNAME` / `SEED_CLIENT_PASSWORD`：`db:seed` 创建的演示客户端用户（留空则不创建）；生产环境启用时同样要求显式强口令
 - 存储相关环境变量：`STORAGE_FS_SECRET` 必须显式提供 ≥ 32 位强密钥，生产环境拒绝仓库内已知开发值；`STORAGE_OSS_CNAME=true` 仅用于 `STORAGE_OSS_ENDPOINT` 为绑定 Bucket 的自定义域名，须与公开的 `STORAGE_OSS_PUBLIC_BASE_URL` 分开配置；`STORAGE_OSS_REGION` 支持自动补全 `oss-` 前缀；`STORAGE_GC_GRACE_HOURS` 为 GC 宽限期（默认 24 小时）
 - 搜索相关环境变量：`MEILI_MASTER_KEY` 供 worker、初始化/重建脚本及运维状态接口使用；公开搜索和健康检查只使用 `MEILI_SEARCH_KEY`（生产环境必填，缺失不会回退 master）；`SEARCH_MAX_TOTAL_HITS` 控制分页上限，默认 `10000`

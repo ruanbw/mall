@@ -114,7 +114,7 @@ JWT payload：`{ sub: userId, typ: 'admin' | 'client', ver: tokenVersion, iat, e
 - refresh token 目前仅 HttpOnly Cookie（浏览器应用）；若后续原生 App 需要，可在不破坏现有逻辑的前提下让刷新接口兼容请求体 `refreshToken`、登录响应按客户端类型返回 refreshToken。
 - 系统用户与客户端用户的 CRUD 接口及管理端页面已提供；角色/权限本身的 CRUD 仍未提供（角色仅作为系统用户分配选项）。
 - 无服务端验证码/异地登录提醒/审计日志，需要时再加。
-- 生产部署务必覆盖 `AUTH_ADMIN_JWT_SECRET`、`AUTH_CLIENT_JWT_SECRET`（≥32 字符），确保 `NODE_ENV=production`（`pnpm -F @vben/server start` 已自动设置）；此时仓库占位/短 JWT 密钥始终拒绝，`ALLOW_INSECURE_DEV_SECRETS=true` 不能作为生产旁路。`AUTH_COOKIE_SECURE` 生产默认开启。生产执行 `db:seed` 必须显式提供 `SEED_ADMIN_PASSWORD`（≥8 且非仓库默认值）；启用 `SEED_CLIENT_USERNAME` 时同样要求显式 `SEED_CLIENT_PASSWORD`。
+- 生产部署务必覆盖 `AUTH_ADMIN_JWT_SECRET`、`AUTH_CLIENT_JWT_SECRET`（≥32 字符），确保 `NODE_ENV=production`（`pnpm -F @vben/server start` 已自动设置）；此时仓库占位/短 JWT 密钥始终拒绝，`ALLOW_INSECURE_DEV_SECRETS=true` 不能作为生产旁路。`AUTH_COOKIE_SECURE` 生产默认开启。生产执行 `db:seed` 必须显式提供 `SEED_ADMIN_PASSWORD`（8–128 且非仓库默认值）；启用 `SEED_CLIENT_USERNAME` 时同样要求显式 `SEED_CLIENT_PASSWORD`。
 
 ## 7. 手工验证速查
 
