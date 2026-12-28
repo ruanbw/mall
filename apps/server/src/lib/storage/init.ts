@@ -5,7 +5,7 @@ import { mkdir } from 'node:fs/promises';
 import { initS3Bucket } from './s3.js';
 
 export interface StorageInitOptions {
-  /** 浏览器直传来源（CORS），默认 http://localhost:5666 */
+  /** 浏览器直传来源（CORS），默认 http://localhost:5666 与 http://127.0.0.1:5666 */
   corsOrigins?: string[];
 }
 
@@ -37,7 +37,10 @@ export async function initStorage(
     }
     case 's3': {
       const messages = await initS3Bucket(config, {
-        corsOrigins: options.corsOrigins ?? ['http://localhost:5666'],
+        corsOrigins: options.corsOrigins ?? [
+          'http://localhost:5666',
+          'http://127.0.0.1:5666',
+        ],
       });
       return { driver: 's3', messages };
     }

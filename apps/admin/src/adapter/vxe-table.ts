@@ -49,7 +49,12 @@ setupVbenVxeTable({
       renderTableDefault(renderOpts, params) {
         const { props } = renderOpts;
         const { column, row } = params;
-        return h(Image, { src: row[column.field], ...props });
+        const src = row[column.field];
+        // 未配置图片时显示占位符，避免 antd Image 以空 src 渲染出破图图标
+        if (typeof src !== 'string' || src.trim().length === 0) {
+          return h('span', { class: 'text-muted-foreground' }, '-');
+        }
+        return h(Image, { ...props, src });
       },
     });
 

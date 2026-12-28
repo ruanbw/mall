@@ -105,7 +105,7 @@
 其他约定：
 
 - `public/` 前缀为公开读（`getUrl` 返回 `STORAGE_PUBLIC_BASE_URL` 拼接地址）；非 `public/` 返回限时签名地址。
-- S3（RustFS）浏览器直传需要桶 CORS 配置，由 `storage:init` 写入允许来源（`RUSTFS_CORS_ALLOWED_ORIGINS`，默认 `http://localhost:5666`）。
+- S3（RustFS）浏览器直传需要桶 CORS 配置，由 `storage:init` 写入允许来源（`RUSTFS_CORS_ALLOWED_ORIGINS`，默认 `http://localhost:5666,http://127.0.0.1:5666`，同时覆盖 `localhost` 与 `127.0.0.1` 访问管理端）。
 - fs 读取路由直接以流式响应返回文件并设置长度/类型/缓存头，不再泄漏文件描述符；fs 上传在读取请求体前校验 `Content-Length` 与签名一致并拒绝 chunked 请求；全局 API 另有 11MB 请求体上限。
 - `storage:init`：初始化桶/公开读策略/CORS（S3 驱动）或本地目录；CORS 设置失败现在会抛错并以非零退出，不再静默成功。
 - `storage:gc [--dry-run] [--grace-hours=N]`：列出 `public/` 下对象，挑出未被商品图/SKU 图/品牌 Logo/分类图标/商品详情 HTML（`<img data-key>`）引用且超过宽限期（默认 24h，`STORAGE_GC_GRACE_HOURS` 可配）的孤儿对象并删除（`--dry-run` 仅打印）。`--grace-hours` 必须是 > 0 的有限数，非法值报错退出；S3 批量删除会检查逐键 `Errors`。
@@ -190,7 +190,7 @@
   - s3：`STORAGE_S3_ENDPOINT`、`STORAGE_S3_PUBLIC_ENDPOINT`（浏览器可达地址）、`STORAGE_S3_REGION`、`STORAGE_S3_BUCKET`、`STORAGE_S3_ACCESS_KEY_ID`、`STORAGE_S3_SECRET_ACCESS_KEY`、`STORAGE_S3_FORCE_PATH_STYLE`（false 且未显式配置公开基址时默认使用 virtual-host 形式）；
   - fs：`STORAGE_FS_ROOT`、`STORAGE_FS_SECRET`（必须显式 ≥32 位强密钥，生产拒绝仓库已知开发值）、`STORAGE_FS_PUBLIC_BASE_URL`；
   - oss：`STORAGE_OSS_REGION`（缺失 `oss-` 前缀时自动补全）、`STORAGE_OSS_BUCKET`、`STORAGE_OSS_ACCESS_KEY_ID`、`STORAGE_OSS_ACCESS_KEY_SECRET`、`STORAGE_OSS_ENDPOINT`、`STORAGE_OSS_PUBLIC_BASE_URL`（仅用于公开读 URL）、`STORAGE_OSS_CNAME`（默认 false；为 true 时 endpoint 必须是绑定 Bucket 的自定义域名）、`STORAGE_OSS_SECURE`；
-  - 运维：`RUSTFS_CORS_ALLOWED_ORIGINS`（compose 与 `storage:init` 读取，默认 `http://localhost:5666`）、`STORAGE_GC_GRACE_HOURS`（默认 24）。
+  - 运维：`RUSTFS_CORS_ALLOWED_ORIGINS`（compose 与 `storage:init` 读取，默认 `http://localhost:5666,http://127.0.0.1:5666`）、`STORAGE_GC_GRACE_HOURS`（默认 24）。
 - 搜索：`MEILI_HOST`（默认 `http://127.0.0.1:7700`）、`MEILI_MASTER_KEY`（worker/脚本/运维状态需要，生产 ≥16 位）、`MEILI_SEARCH_KEY`（公开搜索与健康检查使用；生产必填，非生产缺失时回退 master）、`SEARCH_RATE_LIMIT_PER_MIN`（120）、`SEARCH_MAX_TOTAL_HITS`（10000）、`SEARCH_WORKER_INTERVAL_MS`（1000）、`SEARCH_OUTBOX_BATCH_SIZE`（100）。
 
 ## 本地启动与运维脚本

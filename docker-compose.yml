@@ -18,7 +18,7 @@ services:
       RUSTFS_ACCESS_KEY: ${STORAGE_S3_ACCESS_KEY_ID:?set STORAGE_S3_ACCESS_KEY_ID in apps/server/.env}
       RUSTFS_SECRET_KEY: ${STORAGE_S3_SECRET_ACCESS_KEY:?set STORAGE_S3_SECRET_ACCESS_KEY in apps/server/.env}
       # 浏览器直传需要 CORS：默认放行管理后台开发源，多个用逗号分隔
-      RUSTFS_CORS_ALLOWED_ORIGINS: ${RUSTFS_CORS_ALLOWED_ORIGINS:-http://localhost:5666}
+      RUSTFS_CORS_ALLOWED_ORIGINS: ${RUSTFS_CORS_ALLOWED_ORIGINS:-http://localhost:5666,http://127.0.0.1:5666}
     volumes:
       - rustfs-data:/data
     healthcheck:
