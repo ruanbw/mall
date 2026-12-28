@@ -95,22 +95,25 @@ function isSearchSort(value: string): value is SearchSort {
   return (SORT_VALUES as readonly string[]).includes(value);
 }
 
-function parseNonNegativeNumber(raw: string): null | number {
-  const trimmed = raw.trim();
-  if (trimmed.length === 0) {
-    return null;
-  }
-  const value = Number(trimmed);
-  return Number.isFinite(value) && value >= 0 ? value : null;
-}
+const DECIMAL_NUMBER_PATTERN =
+  /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 
-function parseFiniteNumber(raw: string): null | number {
+function parseDecimalNumber(raw: string): null | number {
   const trimmed = raw.trim();
-  if (trimmed.length === 0) {
+  if (trimmed.length === 0 || !DECIMAL_NUMBER_PATTERN.test(trimmed)) {
     return null;
   }
   const value = Number(trimmed);
   return Number.isFinite(value) ? value : null;
+}
+
+function parseNonNegativeNumber(raw: string): null | number {
+  const value = parseDecimalNumber(raw);
+  return value !== null && value >= 0 ? value : null;
+}
+
+function parseFiniteNumber(raw: string): null | number {
+  return parseDecimalNumber(raw);
 }
 
 /**
