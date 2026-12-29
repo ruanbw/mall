@@ -666,47 +666,34 @@ attributeRoutes.delete(
     }
     const id = idParsed.data;
 
-    const [existing] = await c.var.db
-      .select({ id: productAttribute.id })
-      .from(productAttribute)
-      .where(eq(productAttribute.id, id))
-      .limit(1);
-    if (!existing) {
-      return fail(c, 404, NOT_FOUND);
-    }
-
-    const [[templateRef], [attributeRelRef], [skuSpecRef]] = await Promise.all([
-      c.var.db
-        .select({ categoryId: productCategoryAttribute.categoryId })
-        .from(productCategoryAttribute)
-        .where(eq(productCategoryAttribute.attributeId, id))
-        .limit(1),
-      c.var.db
-        .select({ id: productAttributeValueRel.id })
-        .from(productAttributeValueRel)
-        .where(eq(productAttributeValueRel.attributeId, id))
-        .limit(1),
-      c.var.db
-        .select({ id: productSkuSpecValue.id })
-        .from(productSkuSpecValue)
-        .where(eq(productSkuSpecValue.attributeId, id))
-        .limit(1),
-    ]);
-    if (templateRef || attributeRelRef || skuSpecRef) {
-      return fail(c, 409, ATTRIBUTE_REFERENCED);
-    }
-
     try {
-      await c.var.db
-        .delete(productAttribute)
-        .where(eq(productAttribute.id, id));
+      await c.var.db.transaction(async (tx) => {
+        await lockAttributeFieldNames(tx);
+        // 锁定属性行，与模板绑定（FOR SHARE）、预设值新增及属性更新互斥
+        const [existing] = await tx
+          .select({ id: productAttribute.id })
+          .from(productAttribute)
+          .where(eq(productAttribute.id, id))
+          .for('update');
+        if (!existing) {
+          throw new HttpFail(404, NOT_FOUND);
+        }
+        const refs = await loadAttributeReferences(tx, id);
+        if (hasAnyAttributeReference(refs)) {
+          throw new HttpFail(409, ATTRIBUTE_REFERENCED);
+        }
+        await tx.delete(productAttribute).where(eq(productAttribute.id, id));
+      });
+      return ok(c, { id });
     } catch (error) {
+      if (error instanceof HttpFail) {
+        return fail(c, error.status, error.message);
+      }
       if (isForeignKeyViolation(error)) {
         return fail(c, 409, ATTRIBUTE_REFERENCED);
       }
       throw error;
     }
-    return ok(c, { id });
   },
 );
 
@@ -965,52 +952,55 @@ attributeRoutes.delete(
     const id = idParsed.data;
     const valueId = valueIdParsed.data;
 
-    const [existing] = await c.var.db
-      .select({ id: productAttributeValue.id })
-      .from(productAttributeValue)
-      .where(
-        and(
-          eq(productAttributeValue.id, valueId),
-          eq(productAttributeValue.attributeId, id),
-        ),
-      )
-      .limit(1);
-    if (!existing) {
-      return fail(c, 404, VALUE_NOT_FOUND);
-    }
-
-    const [[attributeRelRef], [skuSpecRef]] = await Promise.all([
-      c.var.db
-        .select({ id: productAttributeValueRel.id })
-        .from(productAttributeValueRel)
-        .where(eq(productAttributeValueRel.valueId, valueId))
-        .limit(1),
-      c.var.db
-        .select({ id: productSkuSpecValue.id })
-        .from(productSkuSpecValue)
-        .where(eq(productSkuSpecValue.attributeValueId, valueId))
-        .limit(1),
-    ]);
-    if (attributeRelRef || skuSpecRef) {
-      return fail(c, 409, VALUE_REFERENCED);
-    }
-
     try {
-      await c.var.db
-        .delete(productAttributeValue)
-        .where(
-          and(
-            eq(productAttributeValue.id, valueId),
-            eq(productAttributeValue.attributeId, id),
-          ),
-        );
+      await c.var.db.transaction(async (tx) => {
+        // 保持与预设值新增/更新一致的加锁顺序：先锁属性行，再锁预设值行（与商品写入的 FOR SHARE 互斥）
+        const [attribute] = await tx
+          .select({ id: productAttribute.id })
+          .from(productAttribute)
+          .where(eq(productAttribute.id, id))
+          .for('update');
+        if (!attribute) {
+          throw new HttpFail(404, VALUE_NOT_FOUND);
+        }
+        const [existing] = await tx
+          .select({ id: productAttributeValue.id })
+          .from(productAttributeValue)
+          .where(
+            and(
+              eq(productAttributeValue.id, valueId),
+              eq(productAttributeValue.attributeId, id),
+            ),
+          )
+          .for('update');
+        if (!existing) {
+          throw new HttpFail(404, VALUE_NOT_FOUND);
+        }
+
+        const refs = await loadValueReferences(tx, valueId);
+        if (refs.attributeRel || refs.skuSpec) {
+          throw new HttpFail(409, VALUE_REFERENCED);
+        }
+
+        await tx
+          .delete(productAttributeValue)
+          .where(
+            and(
+              eq(productAttributeValue.id, valueId),
+              eq(productAttributeValue.attributeId, id),
+            ),
+          );
+      });
+      return ok(c, { id: valueId });
     } catch (error) {
+      if (error instanceof HttpFail) {
+        return fail(c, error.status, error.message);
+      }
       if (isForeignKeyViolation(error)) {
         return fail(c, 409, VALUE_REFERENCED);
       }
       throw error;
     }
-    return ok(c, { id: valueId });
   },
 );
 
