@@ -197,9 +197,10 @@ export function renderDetailHtml(
     if (!url) {
       return tag;
     }
+    const escapedUrl = escapeHtmlAttribute(url);
     return tag
       .replace(SRC_ATTRIBUTE_PATTERN, '')
-      .replace(/^<img\b/i, `<img src="${escapeHtmlAttribute(url)}"`);
+      .replace(/^<img\b/i, () => `<img src="${escapedUrl}"`);
   });
 }
 

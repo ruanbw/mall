@@ -173,4 +173,12 @@ describe('renderDetailHtml', () => {
       `<img data-key="${KEY_A}">`,
     );
   });
+
+  it('inserts resolved urls literally without expanding dollar replacement patterns', () => {
+    const html = `<img data-key="${KEY_A}" alt="图">`;
+    const url = `https://cdn.example/img?sig=a$&b$$c$'d$\`e`;
+    expect(renderDetailHtml(html, () => url)).toBe(
+      `<img src="https://cdn.example/img?sig=a$&amp;b$$c$'d$\`e" data-key="${KEY_A}" alt="图">`,
+    );
+  });
 });
