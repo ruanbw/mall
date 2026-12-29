@@ -406,4 +406,19 @@ describe('fsStorage', () => {
       verifyUploadedObject(stubStorage, key, ['product']),
     ).rejects.toThrow('对象大小不合法');
   });
+
+  it('accepts uppercase or parameterized image Content-Type from storage metadata', async () => {
+    const key = 'public/products/meta.jpg';
+    const stubStorage = {
+      headObject: () =>
+        Promise.resolve({
+          contentType: 'IMAGE/JPEG; charset=binary',
+          key,
+          size: 128,
+        }),
+    } as ObjectStorage;
+    await expect(
+      verifyUploadedObject(stubStorage, key, ['product']),
+    ).resolves.toMatchObject({ key, size: 128 });
+  });
 });

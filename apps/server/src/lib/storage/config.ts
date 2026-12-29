@@ -147,7 +147,7 @@ export function readStorageConfig(
     case 'oss': {
       const publicBaseUrl = env.STORAGE_OSS_PUBLIC_BASE_URL?.trim();
       const endpoint = env.STORAGE_OSS_ENDPOINT?.trim() || undefined;
-      const cname = env.STORAGE_OSS_CNAME?.trim() === 'true';
+      const cname = env.STORAGE_OSS_CNAME?.trim().toLowerCase() === 'true';
       if (cname && !endpoint) {
         throw new Error(
           'STORAGE_OSS_CNAME=true requires STORAGE_OSS_ENDPOINT to be a custom domain bound to the bucket',
@@ -164,7 +164,7 @@ export function readStorageConfig(
         publicBaseUrl: publicBaseUrl
           ? stripTrailingSlash(publicBaseUrl)
           : undefined,
-        secure: env.STORAGE_OSS_SECURE?.trim() !== 'false',
+        secure: env.STORAGE_OSS_SECURE?.trim().toLowerCase() !== 'false',
         presignTtl,
       };
     }
@@ -177,7 +177,7 @@ export function readStorageConfig(
       );
       const bucket = env.STORAGE_S3_BUCKET?.trim() || 'mall';
       const forcePathStyle =
-        env.STORAGE_S3_FORCE_PATH_STYLE?.trim() !== 'false';
+        env.STORAGE_S3_FORCE_PATH_STYLE?.trim().toLowerCase() !== 'false';
       const explicitPublicBaseUrl = env.STORAGE_PUBLIC_BASE_URL?.trim();
       const publicBaseUrl = stripTrailingSlash(
         explicitPublicBaseUrl ||

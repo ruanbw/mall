@@ -171,6 +171,19 @@ describe('readStorageConfig (s3)', () => {
     }
     expect(config.publicBaseUrl).toBe('https://cdn.example.com/assets');
   });
+
+  it('parses S3 boolean env flags case-insensitively', () => {
+    const config = readStorageConfig({
+      ...BASE_S3_ENV,
+      STORAGE_S3_FORCE_PATH_STYLE: 'FALSE',
+      STORAGE_S3_PUBLIC_ENDPOINT: 'https://s3.example.com',
+    });
+    expect(config.driver).toBe('s3');
+    if (config.driver !== 's3') {
+      throw new Error('expected s3 config');
+    }
+    expect(config.forcePathStyle).toBe(false);
+  });
 });
 
 describe('readStorageConfig (oss)', () => {
@@ -229,6 +242,19 @@ describe('readStorageConfig (oss)', () => {
     }
     expect(config.cname).toBe(true);
     expect(config.endpoint).toBe('https://assets.example.com');
+
+    const uppercase = readStorageConfig({
+      ...BASE_OSS_ENV,
+      STORAGE_OSS_CNAME: 'TRUE',
+      STORAGE_OSS_ENDPOINT: 'https://assets.example.com',
+      STORAGE_OSS_REGION: 'oss-cn-hangzhou',
+      STORAGE_OSS_SECURE: 'FALSE',
+    });
+    if (uppercase.driver !== 'oss') {
+      throw new Error('expected oss config');
+    }
+    expect(uppercase.cname).toBe(true);
+    expect(uppercase.secure).toBe(false);
   });
 
   it('requires region, bucket and credentials', () => {

@@ -161,7 +161,9 @@ export async function verifyUploadedObject(
   if (!meta) {
     throw new StorageValidationError('对象不存在，请先完成上传');
   }
-  if (!isImageContentType(meta.contentType)) {
+  const normalizedContentType =
+    meta.contentType.split(';')[0]?.trim().toLowerCase() ?? '';
+  if (!isImageContentType(normalizedContentType)) {
     throw new StorageValidationError('对象类型不是允许的图片类型');
   }
   if (
