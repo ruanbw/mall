@@ -11,12 +11,14 @@ import type {
 } from './types.js';
 
 import { randomUUID } from 'node:crypto';
-import { createWriteStream } from 'node:fs';
+import { createWriteStream, constants as fsConstants } from 'node:fs';
 import {
   link,
+  lstat,
   mkdir,
   open,
   readdir,
+  realpath,
   rm,
   stat,
   writeFile,
@@ -42,11 +44,19 @@ export interface FsStorageOptions {
 }
 
 function isNotFoundError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null || !('code' in error)) {
+    return false;
+  }
+  const code = (error as NodeJS.ErrnoException).code;
+  return code === 'ENOENT' || code === 'ENOTDIR';
+}
+
+function isSymlinkOpenError(error: unknown): boolean {
   return (
     typeof error === 'object' &&
     error !== null &&
     'code' in error &&
-    (error as NodeJS.ErrnoException).code === 'ENOENT'
+    (error as NodeJS.ErrnoException).code === 'ELOOP'
   );
 }
 
@@ -192,7 +202,10 @@ export class FsStorage implements ObjectStorage {
       return null;
     }
     try {
-      const info = await stat(full);
+      if (!(await this.isParentWithinRoot(full))) {
+        return null;
+      }
+      const info = await lstat(full);
       if (!info.isFile()) {
         return null;
       }
@@ -219,16 +232,27 @@ export class FsStorage implements ObjectStorage {
     return result.toSorted(compareKeys);
   }
 
-  /** 供 fs 读取路由使用：返回文件流（对象不存在时返回 null） */
-  async openReadStream(key: string): Promise<null | Readable> {
+  /**
+   * 供 fs 读取路由使用：单次打开文件并基于同一文件句柄读取元数据与流，
+   * 避免 headObject + openReadStream 之间的 TOCTOU 不一致，同时拒绝符号链接。
+   */
+  async openRead(
+    key: string,
+  ): Promise<null | { meta: ObjectMeta; stream: Readable }> {
     const full = resolveFsObjectPath(this.root, key);
     if (!full) {
       return null;
     }
     try {
-      // 先显式 open 让 ENOENT/EISDIR 等错误在返回流之前暴露；文件句柄交给
-      // createReadStream 管理（autoClose），消费结束或销毁时自动关闭，避免 fd 泄漏。
-      const handle = await open(full, 'r');
+      if (!(await this.isParentWithinRoot(full))) {
+        return null;
+      }
+      // 先显式 open（禁用跟随符号链接）让 ENOENT/ELOOP 等错误在返回流之前暴露；
+      // 文件句柄交给 createReadStream 管理（autoClose），消费结束或销毁时自动关闭，避免 fd 泄漏。
+      const handle = await open(
+        full,
+        fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW,
+      );
       let info;
       try {
         info = await handle.stat();
@@ -240,13 +264,27 @@ export class FsStorage implements ObjectStorage {
         await handle.close();
         return null;
       }
-      return handle.createReadStream({ autoClose: true });
+      return {
+        meta: {
+          contentType: contentTypeForKey(key),
+          key,
+          lastModified: info.mtime,
+          size: info.size,
+        },
+        stream: handle.createReadStream({ autoClose: true }),
+      };
     } catch (error) {
-      if (isNotFoundError(error)) {
+      if (isNotFoundError(error) || isSymlinkOpenError(error)) {
         return null;
       }
       throw error;
     }
+  }
+
+  /** 供 fs 读取路由使用：返回文件流（对象不存在时返回 null） */
+  async openReadStream(key: string): Promise<null | Readable> {
+    const opened = await this.openRead(key);
+    return opened?.stream ?? null;
   }
 
   async putObject(
@@ -277,6 +315,16 @@ export class FsStorage implements ObjectStorage {
       throw error;
     }
     await rm(temp, { force: true }).catch(() => undefined);
+  }
+
+  private async isParentWithinRoot(full: string): Promise<boolean> {
+    const [realRoot, realParent] = await Promise.all([
+      realpath(this.root),
+      realpath(path.dirname(full)),
+    ]);
+    return (
+      realParent === realRoot || realParent.startsWith(`${realRoot}${path.sep}`)
+    );
   }
 
   private async walk(

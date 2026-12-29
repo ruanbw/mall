@@ -28,6 +28,11 @@ import { requirePermission } from '../middleware/permission.js';
 
 const CACHE_IMMUTABLE = 'public, max-age=31536000, immutable';
 
+function parseUnsignedIntParam(raw: string | undefined): number {
+  const trimmed = raw?.trim() ?? '';
+  return /^\d+$/.test(trimmed) ? Number(trimmed) : Number.NaN;
+}
+
 const presignSchema = z.object({
   scene: z.enum([
     'attribute',
@@ -87,9 +92,9 @@ storageRoutes.put('/fs/upload', async (c) => {
   }
   const query = c.req.query();
   const key = query.key ?? '';
-  const expiresAt = Number(query.exp);
+  const expiresAt = parseUnsignedIntParam(query.exp);
   const contentType = query.ct ?? '';
-  const contentLength = Number(query.len);
+  const contentLength = parseUnsignedIntParam(query.len);
   const signature = query.sig ?? '';
 
   if (
@@ -139,6 +144,9 @@ storageRoutes.put('/fs/upload', async (c) => {
   }
 
   const storage = getStorage();
+  if (!(storage instanceof FsStorage)) {
+    return fail(c, 404, '当前对象存储驱动不支持该接口');
+  }
   if (await storage.headObject(key)) {
     return fail(c, 409, '对象已存在');
   }
@@ -189,7 +197,7 @@ storageRoutes.get('/fs/:key{.+}', async (c) => {
   }
   const isPublic = isPublicObjectKey(key);
   if (!isPublic) {
-    const expiresAt = Number(c.req.query('exp'));
+    const expiresAt = parseUnsignedIntParam(c.req.query('exp'));
     const signature = c.req.query('sig') ?? '';
     if (
       !isNotExpired(expiresAt) ||
@@ -203,19 +211,15 @@ storageRoutes.get('/fs/:key{.+}', async (c) => {
   if (!(storage instanceof FsStorage)) {
     return fail(c, 404, '当前对象存储驱动不支持该接口');
   }
-  const meta = await storage.headObject(key);
-  if (!meta) {
+  const opened = await storage.openRead(key);
+  if (!opened) {
     return fail(c, 404, '对象不存在');
   }
-  const stream = await storage.openReadStream(key);
-  if (!stream) {
-    return fail(c, 404, '对象不存在');
-  }
-  c.header('Content-Type', meta.contentType);
-  c.header('Content-Length', String(meta.size));
+  c.header('Content-Type', opened.meta.contentType);
+  c.header('Content-Length', String(opened.meta.size));
   c.header('Cache-Control', isPublic ? CACHE_IMMUTABLE : 'private, max-age=0');
   c.header('X-Content-Type-Options', 'nosniff');
   // 流式返回，避免整文件读入内存；Readable.toWeb 交给 Hono/Node 适配器消费。
   // 消费结束、取消或出错时底层 FileHandle 会随 autoClose 关闭。
-  return c.body(Readable.toWeb(stream) as unknown as ReadableStream);
+  return c.body(Readable.toWeb(opened.stream) as unknown as ReadableStream);
 });

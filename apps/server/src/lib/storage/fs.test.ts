@@ -4,7 +4,7 @@ import type { ReadStream } from 'node:fs';
 import type { ObjectStorage } from './types.js';
 
 import { Buffer } from 'node:buffer';
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -324,6 +324,28 @@ describe('fsStorage', () => {
       }),
     ).rejects.toThrow('invalid object key');
     expect(root).not.toBe('');
+  });
+
+  it('rejects file and parent directory symlinks in headObject and openRead', async () => {
+    const outsideDir = await mkdtemp(path.join(tmpdir(), 'mall-fs-outside-'));
+    const outsideFile = path.join(outsideDir, 'secret.jpg');
+    await writeFile(outsideFile, new Uint8Array([7, 7, 7]));
+
+    await mkdir(path.join(root, 'public', 'products'), { recursive: true });
+    await symlink(
+      outsideFile,
+      path.join(root, 'public', 'products', 'linked-file.jpg'),
+    );
+    await symlink(outsideDir, path.join(root, 'public', 'linked-dir'));
+
+    expect(
+      await storage.headObject('public/products/linked-file.jpg'),
+    ).toBeNull();
+    expect(
+      await storage.openRead('public/products/linked-file.jpg'),
+    ).toBeNull();
+    expect(await storage.headObject('public/linked-dir/secret.jpg')).toBeNull();
+    expect(await storage.openRead('public/linked-dir/secret.jpg')).toBeNull();
   });
 
   it('creates a signed upload ticket that matches the upload payload', async () => {

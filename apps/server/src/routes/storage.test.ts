@@ -212,6 +212,19 @@ describe('storageRoutes (fs driver)', () => {
     );
     expect(tamperedResponse.status).toBe(403);
 
+    // 非十进制数字参数（如十六进制）必须拒绝
+    const nonDecimalLen = new URL(url.toString());
+    nonDecimalLen.searchParams.set('len', '0x3');
+    const nonDecimalResponse = await app.request(
+      `${nonDecimalLen.pathname}${nonDecimalLen.search}`,
+      {
+        method: 'PUT',
+        headers: { 'Content-Length': '3', 'Content-Type': 'image/jpeg' },
+        body: new Uint8Array([1, 2, 3]),
+      },
+    );
+    expect(nonDecimalResponse.status).toBe(400);
+
     const expiredTicket = await getStorage().createUploadTicket(
       'public/products/route-expired.jpg',
       { contentType: 'image/jpeg', contentLength: 3, expiresIn: -10 },
