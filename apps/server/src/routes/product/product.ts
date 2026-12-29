@@ -155,9 +155,13 @@ const updateSkuInputSchema = skuBaseSchema.extend({
   id: z.string({ error: 'SKU ID 格式不正确' }).optional(),
 });
 
+const MAX_PRODUCT_ATTRIBUTES = 500;
+const MAX_PRODUCT_SKUS = 500;
+
 const productBaseShape = {
   attributes: z
     .array(attributeInputSchema, { error: '属性列表格式不正确' })
+    .max(MAX_PRODUCT_ATTRIBUTES, `商品属性最多 ${MAX_PRODUCT_ATTRIBUTES} 条`)
     .optional(),
   brandId: z.string({ error: '品牌 ID 格式不正确' }).min(1, '品牌 ID 不能为空'),
   categoryId: z
@@ -194,7 +198,10 @@ const productBaseShape = {
 const createProductSchema = z.object(
   {
     ...productBaseShape,
-    skus: z.array(skuBaseSchema, { error: 'SKU 列表格式不正确' }).optional(),
+    skus: z
+      .array(skuBaseSchema, { error: 'SKU 列表格式不正确' })
+      .max(MAX_PRODUCT_SKUS, `商品 SKU 最多 ${MAX_PRODUCT_SKUS} 个`)
+      .optional(),
   },
   { error: '请求参数格式不正确' },
 );
@@ -204,6 +211,7 @@ const updateProductSchema = z.object(
     ...productBaseShape,
     skus: z
       .array(updateSkuInputSchema, { error: 'SKU 列表格式不正确' })
+      .max(MAX_PRODUCT_SKUS, `商品 SKU 最多 ${MAX_PRODUCT_SKUS} 个`)
       .optional(),
     version: z
       .number({ error: '版本号格式不正确' })

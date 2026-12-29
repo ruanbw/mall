@@ -5,6 +5,7 @@ import type { AppEnv } from '../../types.js';
 import { Hono } from 'hono';
 import { describe, expect, it, vi } from 'vitest';
 
+import { attributeRoutes } from './attribute.js';
 import { productItemRoutes } from './product.js';
 
 vi.mock('../../middleware/auth.js', () => ({
@@ -29,6 +30,7 @@ function createApp() {
     c.set('redis', {} as never);
     await next();
   });
+  app.route('/attributes', attributeRoutes);
   app.route('/products', productItemRoutes);
   return app;
 }
@@ -76,6 +78,71 @@ describe('product description length validation', () => {
     expect(await response.json()).toMatchObject({
       code: 400,
       message: '商品描述不能超过 10000 个字符',
+    });
+  });
+
+  it('rejects oversized attribute and SKU lists on product writes', async () => {
+    const app = createApp();
+    const tooManyAttributes = Array.from({ length: 501 }, (_, index) => ({
+      attributeId: `attr-${index}`,
+      valueText: 'x',
+    }));
+    const attrResponse = await app.request('/products', {
+      body: JSON.stringify({
+        ...BASE_PRODUCT,
+        attributes: tooManyAttributes,
+      }),
+      headers: { 'Content-Type': 'application/json' },
+      method: 'POST',
+    });
+    expect(attrResponse.status).toBe(400);
+    expect(await attrResponse.json()).toMatchObject({
+      code: 400,
+      message: '商品属性最多 500 条',
+    });
+
+    const tooManySkus = Array.from({ length: 501 }, (_, index) => ({
+      price: '10.00',
+      skuCode: `SKU-${index}`,
+    }));
+    const skuResponse = await app.request(
+      '/products/11111111-1111-4111-8111-111111111111',
+      {
+        body: JSON.stringify({
+          ...BASE_PRODUCT,
+          skus: tooManySkus,
+          version: 1,
+        }),
+        headers: { 'Content-Type': 'application/json' },
+        method: 'PUT',
+      },
+    );
+    expect(skuResponse.status).toBe(400);
+    expect(await skuResponse.json()).toMatchObject({
+      code: 400,
+      message: '商品 SKU 最多 500 个',
+    });
+  });
+
+  it('rejects oversized preset value lists when creating an attribute', async () => {
+    const response = await createApp().request('/attributes', {
+      body: JSON.stringify({
+        code: 'color',
+        inputType: 'enum',
+        name: '颜色',
+        valueSource: 'preset',
+        values: Array.from({ length: 501 }, (_, index) => ({
+          valueText: `颜色${index}`,
+        })),
+      }),
+      headers: { 'Content-Type': 'application/json' },
+      method: 'POST',
+    });
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({
+      code: 400,
+      message: '属性值最多 500 个',
     });
   });
 });

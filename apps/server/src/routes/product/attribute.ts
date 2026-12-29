@@ -126,6 +126,8 @@ const valueInputSchema = z.object(
   { error: '属性值格式不合法' },
 );
 
+const MAX_ATTRIBUTE_CREATE_VALUES = 500;
+
 const createBodySchema = z.object({
   code: z
     .string({ error: CODE_FORMAT_MESSAGE })
@@ -146,6 +148,9 @@ const createBodySchema = z.object({
   status: statusSchema.default(1),
   values: z
     .array(valueInputSchema, { error: '属性值列表格式不合法' })
+    .max(MAX_ATTRIBUTE_CREATE_VALUES, {
+      error: `属性值最多 ${MAX_ATTRIBUTE_CREATE_VALUES} 个`,
+    })
     .default([]),
 });
 
