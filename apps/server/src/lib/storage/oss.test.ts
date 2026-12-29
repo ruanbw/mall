@@ -175,6 +175,46 @@ describe('ossStorage list pagination', () => {
     expect(list.mock.calls[0]?.[0]?.marker).toBeUndefined();
     expect(list.mock.calls[1]?.[0]?.marker).toBe('public/b.jpg');
   });
+
+  it('fails fast when a truncated page has neither NextMarker nor objects', async () => {
+    const storage = new OssStorage(
+      ossConfig({ STORAGE_OSS_REGION: 'oss-cn-hangzhou' }),
+    );
+    vi.spyOn(OSS.prototype, 'list').mockResolvedValueOnce({
+      isTruncated: true,
+      nextMarker: '',
+      objects: undefined as unknown as never[],
+      prefixes: [],
+      res: undefined as never,
+    });
+
+    await expect(storage.listObjects('public/')).rejects.toThrow(
+      /分页被截断但缺少下一页 marker/,
+    );
+  });
+
+  it('fails fast when a truncated page repeats the same marker', async () => {
+    const storage = new OssStorage(
+      ossConfig({ STORAGE_OSS_REGION: 'oss-cn-hangzhou' }),
+    );
+    vi.spyOn(OSS.prototype, 'list')
+      .mockResolvedValueOnce({
+        isTruncated: true,
+        nextMarker: 'public/a.jpg',
+        objects: [],
+        prefixes: [],
+        res: undefined as never,
+      })
+      .mockResolvedValueOnce({
+        isTruncated: true,
+        nextMarker: 'public/a.jpg',
+        objects: [],
+        prefixes: [],
+        res: undefined as never,
+      });
+
+    await expect(storage.listObjects('public/')).rejects.toThrow(/分页未推进/);
+  });
 });
 
 describe('ossStorage readiness', () => {

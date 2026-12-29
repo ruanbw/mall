@@ -127,6 +127,16 @@ describe('s3Storage readiness and batch delete', () => {
       /分页被截断但缺少 NextContinuationToken/,
     );
   });
+
+  it('throws when a truncated page repeats the same continuation token', async () => {
+    spyS3Send(async () => ({
+      Contents: [{ Key: 'public/a.jpg', Size: 1 }],
+      IsTruncated: true,
+      NextContinuationToken: 'stuck-token',
+    }));
+    const storage = new S3Storage(s3Config());
+    await expect(storage.listObjects('public/')).rejects.toThrow(/分页未推进/);
+  });
 });
 
 describe('initS3Bucket', () => {
@@ -208,7 +218,7 @@ describe('initS3Bucket', () => {
     expect(created.join('\n')).toContain('bucket mall 已创建');
     const createCommand = missingCommands.find(
       (command) => command instanceof CreateBucketCommand,
-    ) as CreateBucketCommand | undefined;
+    );
     expect(createCommand).toBeInstanceOf(CreateBucketCommand);
     expect(createCommand?.input.Bucket).toBe('mall');
     expect(createCommand?.input.CreateBucketConfiguration).toBeUndefined();
@@ -233,7 +243,7 @@ describe('initS3Bucket', () => {
     });
     const createCommand = missingCommands.find(
       (command) => command instanceof CreateBucketCommand,
-    ) as CreateBucketCommand | undefined;
+    );
     expect(createCommand?.input.CreateBucketConfiguration).toEqual({
       LocationConstraint: 'ap-southeast-1',
     });

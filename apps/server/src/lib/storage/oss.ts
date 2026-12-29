@@ -189,7 +189,8 @@ export class OssStorage implements ObjectStorage {
         },
         {},
       );
-      for (const object of response.objects ?? []) {
+      const objects = response.objects ?? [];
+      for (const object of objects) {
         result.push({
           key: object.name,
           size: object.size ?? 0,
@@ -200,11 +201,23 @@ export class OssStorage implements ObjectStorage {
             : undefined,
         });
       }
-      // OSS ListObjects V1 仅在指定 delimiter 时返回 NextMarker；
-      // 未指定时需用本页最后一个 key 作为下一页 marker，否则会停在第一页。
-      marker = response.isTruncated
-        ? response.nextMarker || response.objects.at(-1)?.name || undefined
-        : undefined;
+      if (response.isTruncated) {
+        // OSS ListObjects V1 仅在指定 delimiter 时返回 NextMarker；
+        // 未指定时需用本页最后一个 key 作为下一页 marker，缺失或未推进时立即失败，
+        // 避免静默截断（GC 漏扫对象）或死循环。
+        const nextMarker = response.nextMarker || objects.at(-1)?.name;
+        if (!nextMarker) {
+          throw new Error(
+            `OSS 对象列表分页被截断但缺少下一页 marker: ${prefix}`,
+          );
+        }
+        if (nextMarker === marker) {
+          throw new Error(`OSS 对象列表分页未推进: ${prefix}`);
+        }
+        marker = nextMarker;
+      } else {
+        marker = undefined;
+      }
     } while (marker);
     return result;
   }

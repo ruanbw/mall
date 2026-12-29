@@ -1,3 +1,5 @@
+import type { BucketLocationConstraint } from '@aws-sdk/client-s3';
+
 import type { S3StorageConfig } from './config.js';
 import type {
   GetUrlOptions,
@@ -10,7 +12,6 @@ import type {
 } from './types.js';
 
 import {
-  type BucketLocationConstraint,
   CreateBucketCommand,
   DeleteObjectCommand,
   DeleteObjectsCommand,
@@ -246,12 +247,15 @@ export class S3Storage implements ObjectStorage {
         });
       }
       if (response.IsTruncated) {
-        // 截断页必须带续页 token；缺失时若静默停止会漏扫对象，导致 GC 漏清理孤儿对象
+        // 截断页必须带续页 token 且必须推进；缺失或重复时立即失败，避免漏扫对象或死循环
         const nextToken = response.NextContinuationToken;
         if (!nextToken) {
           throw new Error(
             `S3 对象列表分页被截断但缺少 NextContinuationToken: ${prefix}`,
           );
+        }
+        if (nextToken === continuationToken) {
+          throw new Error(`S3 对象列表分页未推进: ${prefix}`);
         }
         continuationToken = nextToken;
       } else {
