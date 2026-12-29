@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEV_DEFAULT_SEED_PASSWORD,
   MAX_SEED_PASSWORD_LENGTH,
+  MAX_SEED_USERNAME_LENGTH,
   MIN_SEED_PASSWORD_LENGTH,
   resolveSeedConfig,
   validateSeedPassword,
@@ -67,6 +68,31 @@ describe('resolveSeedConfig outside production', () => {
     expect(validateSeedPassword('SEED_ADMIN_PASSWORD', atLimit, false)).toBe(
       atLimit,
     );
+  });
+
+  it('rejects usernames longer than the database and login limit', () => {
+    const overlong = 'u'.repeat(MAX_SEED_USERNAME_LENGTH + 1);
+    expect(() =>
+      resolveSeedConfig({
+        NODE_ENV: 'development',
+        SEED_ADMIN_USERNAME: overlong,
+      }),
+    ).toThrow(/SEED_ADMIN_USERNAME/);
+    expect(() =>
+      resolveSeedConfig({
+        NODE_ENV: 'development',
+        SEED_CLIENT_USERNAME: overlong,
+      }),
+    ).toThrow(/SEED_CLIENT_USERNAME/);
+
+    const atLimit = 'u'.repeat(MAX_SEED_USERNAME_LENGTH);
+    const config = resolveSeedConfig({
+      NODE_ENV: 'development',
+      SEED_ADMIN_USERNAME: atLimit,
+      SEED_CLIENT_USERNAME: atLimit,
+    });
+    expect(config.admin.username).toBe(atLimit);
+    expect(config.client?.username).toBe(atLimit);
   });
 });
 

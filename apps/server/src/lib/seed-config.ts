@@ -15,6 +15,8 @@ export interface SeedConfig {
 export const MIN_SEED_PASSWORD_LENGTH = 8;
 /** 与登录接口的口令长度上限保持一致，避免种入无法登录的口令 */
 export const MAX_SEED_PASSWORD_LENGTH = 128;
+/** 与数据库 varchar(64) 及登录接口的用户名长度上限保持一致 */
+export const MAX_SEED_USERNAME_LENGTH = 64;
 
 /**
  * 仓库文档与 .env 中长期使用的开发默认口令。
@@ -76,18 +78,33 @@ export function validateSeedPassword(
   return raw;
 }
 
+function validateSeedUsername(name: string, username: string): string {
+  if (username.length > MAX_SEED_USERNAME_LENGTH) {
+    throw new Error(
+      `${name} must be at most ${MAX_SEED_USERNAME_LENGTH} characters`,
+    );
+  }
+  return username;
+}
+
 /** 纯函数：解析 seed 所需账号；不修改 process.env，也不输出任何口令 */
 export function resolveSeedConfig(env: SeedEnv = process.env): SeedConfig {
   const production = isProduction(env);
 
-  const adminUsername = env.SEED_ADMIN_USERNAME?.trim() || 'admin';
+  const adminUsername = validateSeedUsername(
+    'SEED_ADMIN_USERNAME',
+    env.SEED_ADMIN_USERNAME?.trim() || 'admin',
+  );
   const adminPassword = validateSeedPassword(
     'SEED_ADMIN_PASSWORD',
     env.SEED_ADMIN_PASSWORD,
     production,
   );
 
-  const clientUsername = env.SEED_CLIENT_USERNAME?.trim() || '';
+  const rawClientUsername = env.SEED_CLIENT_USERNAME?.trim() || '';
+  const clientUsername = rawClientUsername
+    ? validateSeedUsername('SEED_CLIENT_USERNAME', rawClientUsername)
+    : '';
   const client = clientUsername
     ? {
         password: validateSeedPassword(
