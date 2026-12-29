@@ -5,6 +5,7 @@ import type { AppEnv } from '../../types.js';
 import { Hono } from 'hono';
 import { describe, expect, it, vi } from 'vitest';
 
+import { sysPermission } from '../../db/schema.js';
 import { revokeAllUserSessions } from '../../lib/token-store.js';
 import { systemUserRoutes } from './users.js';
 
@@ -13,10 +14,15 @@ vi.mock('../../lib/token-store.js', () => ({
 }));
 
 const OPERATOR_ID = '99999999-9999-4999-8999-99999999999a';
+const OPERATOR_TOKEN_VERSION = 2;
 
 vi.mock('../../middleware/auth.js', () => ({
   requireAuth: () => async (c: any, next: () => Promise<void>) => {
-    c.set('adminUser', { id: OPERATOR_ID });
+    c.set('adminUser', {
+      id: OPERATOR_ID,
+      status: 1,
+      tokenVersion: OPERATOR_TOKEN_VERSION,
+    });
     await next();
   },
 }));
@@ -35,21 +41,53 @@ interface TxSelection {
   [key: string]: unknown;
 }
 
-function createApp() {
+interface OperatorScenario {
+  codes?: string[];
+  freshOperator?: null | { id: string; status: number; tokenVersion: number };
+  roles?: string[];
+}
+
+function createCreateApp(scenario: OperatorScenario = {}) {
   // 操作者权限必须在事务内读取：外层 db 故意不提供 select
   let selectCalls = 0;
+  const freshOperator =
+    scenario.freshOperator === undefined
+      ? {
+          id: OPERATOR_ID,
+          status: 1,
+          tokenVersion: OPERATOR_TOKEN_VERSION,
+        }
+      : scenario.freshOperator;
+  const roles = scenario.roles ?? ['admin'];
+  const codes = scenario.codes ?? ['system:user:create'];
+
   const tx = {
     select: (selection: TxSelection) => {
       selectCalls += 1;
       const keys = Object.keys(selection).toSorted();
-      if (keys.length === 1 && keys[0] === 'code') {
-        // getAdminAccess：操作者已不再拥有 super 角色
+      if (keys.join(',') === 'id,status,tokenVersion') {
         return {
           from: () => ({
-            innerJoin: () => ({
-              where: () => Promise.resolve([]),
+            where: () => ({
+              limit: () =>
+                Promise.resolve(freshOperator ? [freshOperator] : []),
             }),
           }),
+        };
+      }
+      if (keys.length === 1 && keys[0] === 'code') {
+        // getAdminAccess：角色查询或 super 权限查询
+        return {
+          from: (table: unknown) => {
+            if (table === sysPermission) {
+              return Promise.resolve(codes.map((code) => ({ code })));
+            }
+            return {
+              innerJoin: () => ({
+                where: () => Promise.resolve(roles.map((code) => ({ code }))),
+              }),
+            };
+          },
         };
       }
       if (keys.length === 1 && keys[0] === 'id') {
@@ -73,6 +111,17 @@ function createApp() {
       };
       return chain;
     },
+    selectDistinct: () => ({
+      from: () => ({
+        innerJoin: () => ({
+          innerJoin: () => ({
+            innerJoin: () => ({
+              where: () => Promise.resolve(codes.map((code) => ({ code }))),
+            }),
+          }),
+        }),
+      }),
+    }),
   };
   const db = {
     transaction: async <T>(callback: (tx: unknown) => Promise<T>): Promise<T> =>
@@ -93,7 +142,10 @@ function createApp() {
 
 describe('system user super privilege check', () => {
   it('resolves operator super access inside the transaction after locking the super role', async () => {
-    const { app, getSelectCalls } = createApp();
+    const { app, getSelectCalls } = createCreateApp({
+      codes: ['system:user:create'],
+      roles: ['admin'],
+    });
     const response = await app.request('/system/users', {
       body: JSON.stringify({
         password: 'password123',
@@ -109,7 +161,58 @@ describe('system user super privilege check', () => {
       code: 403,
       message: '只有超级管理员可以分配 super 角色',
     });
-    expect(getSelectCalls()).toBe(3);
+    expect(getSelectCalls()).toBe(4);
+  });
+
+  it('rejects a concurrently disabled or session-invalidated operator inside the write transaction', async () => {
+    for (const freshOperator of [
+      null,
+      { id: OPERATOR_ID, status: 0, tokenVersion: OPERATOR_TOKEN_VERSION },
+      { id: OPERATOR_ID, status: 1, tokenVersion: OPERATOR_TOKEN_VERSION + 1 },
+    ]) {
+      const { app } = createCreateApp({
+        codes: ['system:user:create'],
+        freshOperator,
+        roles: ['super'],
+      });
+      const response = await app.request('/system/users', {
+        body: JSON.stringify({
+          password: 'password123',
+          roleIds: [SUPER_ROLE_ID],
+          username: 'new_super',
+        }),
+        headers: { 'Content-Type': 'application/json' },
+        method: 'POST',
+      });
+
+      expect(response.status).toBe(401);
+      expect(await response.json()).toMatchObject({
+        code: 401,
+        message: '未登录或登录已过期',
+      });
+    }
+  });
+
+  it('rejects an operator whose required permission was revoked concurrently', async () => {
+    const { app } = createCreateApp({
+      codes: ['system:user:list'],
+      roles: ['admin'],
+    });
+    const response = await app.request('/system/users', {
+      body: JSON.stringify({
+        password: 'password123',
+        roleIds: [SUPER_ROLE_ID],
+        username: 'new_user',
+      }),
+      headers: { 'Content-Type': 'application/json' },
+      method: 'POST',
+    });
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({
+      code: 403,
+      message: '没有访问权限',
+    });
   });
 
   it('normalizes uppercase user ids so self-delete protection and session revocation still apply', async () => {
@@ -132,6 +235,23 @@ describe('system user super privilege check', () => {
             return chain;
           }
           if (selectIndex === 2) {
+            // verifyOperatorInTx: fresh operator status/tokenVersion
+            return {
+              from: () => ({
+                where: () => ({
+                  limit: () =>
+                    Promise.resolve([
+                      {
+                        id: OPERATOR_ID,
+                        status: 1,
+                        tokenVersion: OPERATOR_TOKEN_VERSION,
+                      },
+                    ]),
+                }),
+              }),
+            };
+          }
+          if (selectIndex === 3) {
             // getAdminAccess: super 角色
             return {
               from: () => ({
@@ -141,13 +261,13 @@ describe('system user super privilege check', () => {
               }),
             };
           }
-          if (selectIndex === 3) {
+          if (selectIndex === 4) {
             // getAdminAccess: all permissions for super
             return {
-              from: () => Promise.resolve([]),
+              from: () => Promise.resolve([{ code: 'system:user:delete' }]),
             };
           }
-          if (selectIndex === 4) {
+          if (selectIndex === 5) {
             // load target sysUser FOR UPDATE
             const chain: Chain = {
               for: () => Promise.resolve([{ id: targetId, status: 1 }]),

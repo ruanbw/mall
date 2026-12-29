@@ -1,6 +1,7 @@
 import type { PgUpdateSetSource } from 'drizzle-orm/pg-core';
 
 import type { AppDatabase } from '../../db/client.js';
+import type { SysUser } from '../../db/schema.js';
 import type { RoleBrief, SystemUserItem } from '../../lib/system-user.js';
 import type { AppEnv } from '../../types.js';
 
@@ -53,7 +54,7 @@ import { requireAuth } from '../../middleware/auth.js';
 import { requirePermission } from '../../middleware/permission.js';
 
 type DbTx = Parameters<Parameters<AppDatabase['transaction']>[0]>[0];
-type RouteErrorStatus = 400 | 403 | 404 | 409;
+type RouteErrorStatus = 400 | 401 | 403 | 404 | 409;
 
 /** 路由内可预期的失败（事务内抛出以回滚，外层转成 fail 响应） */
 class HttpFail extends Error {
@@ -66,6 +67,8 @@ class HttpFail extends Error {
   }
 }
 
+const UNAUTHORIZED_MESSAGE = '未登录或登录已过期';
+const FORBIDDEN_MESSAGE = '没有访问权限';
 const NO_ASSIGN_SUPER = '只有超级管理员可以分配 super 角色';
 const NO_MODIFY_SUPER = '只有超级管理员可以修改超级管理员用户';
 const NO_DELETE_SUPER = '只有超级管理员可以删除超级管理员用户';
@@ -158,13 +161,36 @@ async function loadActiveSuperUserIds(tx: DbTx): Promise<string[]> {
   return rows.map((row) => row.id);
 }
 
-/** 解析操作者是否为 super（以 getAdminAccess 返回的启用角色为准） */
-async function resolveOperatorIsSuper(
-  db: DbTx,
-  operatorId: string,
-): Promise<boolean> {
-  const access = await getAdminAccess(db, operatorId);
-  return isSuperOperator(access.roles);
+/**
+ * 在拿到 super 角色行锁后重新校验操作者账号状态、tokenVersion 与当前权限，
+ * 避免并发禁用、改密、删号或撤销角色/权限后仍按锁前鉴权结果完成写入。
+ */
+async function verifyOperatorInTx(
+  tx: DbTx,
+  operator: Pick<SysUser, 'id' | 'tokenVersion'>,
+  requiredPermission: string,
+): Promise<{ isSuper: boolean }> {
+  const [freshOperator] = await tx
+    .select({
+      id: sysUser.id,
+      status: sysUser.status,
+      tokenVersion: sysUser.tokenVersion,
+    })
+    .from(sysUser)
+    .where(eq(sysUser.id, operator.id))
+    .limit(1);
+  if (
+    !freshOperator ||
+    freshOperator.status !== 1 ||
+    freshOperator.tokenVersion !== operator.tokenVersion
+  ) {
+    throw new HttpFail(401, UNAUTHORIZED_MESSAGE);
+  }
+  const access = await getAdminAccess(tx, operator.id);
+  if (!access.codes.includes(requiredPermission)) {
+    throw new HttpFail(403, FORBIDDEN_MESSAGE);
+  }
+  return { isSuper: isSuperOperator(access.roles) };
 }
 
 function handleRouteError(c: Parameters<typeof fail>[0], error: unknown) {
@@ -315,8 +341,12 @@ systemUserRoutes.post(
     try {
       const created = await c.var.db.transaction(async (tx) => {
         await lockSuperRole(tx);
-        // 在拿到 super 角色行锁后读取操作者权限，避免并发撤销 super 后仍按旧权限放行
-        const operatorIsSuper = await resolveOperatorIsSuper(tx, operator.id);
+        // 在拿到 super 角色行锁后重新校验操作者状态、会话版本与权限
+        const { isSuper: operatorIsSuper } = await verifyOperatorInTx(
+          tx,
+          operator,
+          'system:user:create',
+        );
         const roles = await lockRequestedRoles(tx, requestedRoleIds);
         if (roles.length !== requestedRoleIds.length) {
           throw new HttpFail(400, ROLE_NOT_FOUND_MESSAGE);
@@ -396,8 +426,12 @@ systemUserRoutes.put(
     try {
       const updated = await c.var.db.transaction(async (tx) => {
         await lockSuperRole(tx);
-        // 在拿到 super 角色行锁后读取操作者权限，避免并发撤销 super 后仍按旧权限放行
-        const operatorIsSuper = await resolveOperatorIsSuper(tx, operator.id);
+        // 在拿到 super 角色行锁后重新校验操作者状态、会话版本与权限
+        const { isSuper: operatorIsSuper } = await verifyOperatorInTx(
+          tx,
+          operator,
+          'system:user:update',
+        );
         const [existing] = await tx
           .select({ id: sysUser.id, status: sysUser.status })
           .from(sysUser)
@@ -521,8 +555,12 @@ systemUserRoutes.delete(
     try {
       const deleted = await c.var.db.transaction(async (tx) => {
         await lockSuperRole(tx);
-        // 在拿到 super 角色行锁后读取操作者权限，避免并发撤销 super 后仍按旧权限放行
-        const operatorIsSuper = await resolveOperatorIsSuper(tx, operator.id);
+        // 在拿到 super 角色行锁后重新校验操作者状态、会话版本与权限
+        const { isSuper: operatorIsSuper } = await verifyOperatorInTx(
+          tx,
+          operator,
+          'system:user:delete',
+        );
         const [existing] = await tx
           .select({ id: sysUser.id, status: sysUser.status })
           .from(sysUser)
