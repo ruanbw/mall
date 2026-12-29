@@ -1,4 +1,9 @@
-import { attrFieldName, attrRangeFieldNames } from '../product/spec.js';
+import {
+  attrFieldName,
+  attrRangeFieldNames,
+  parseFiniteNumericInput,
+  RESERVED_ATTRIBUTE_SEARCH_FIELDS,
+} from '../product/spec.js';
 
 export interface SpuDocCategory {
   id: string;
@@ -66,14 +71,18 @@ function buildCategoryFields(input: SpuDocInput): {
   categorySlugs: string[];
 } {
   const resolveName = (id: string): string => {
-    const fromMap = input.categoryNameById[id];
+    const fromMap = Object.hasOwn(input.categoryNameById, id)
+      ? input.categoryNameById[id]
+      : undefined;
     if (fromMap !== undefined && fromMap.length > 0) {
       return fromMap;
     }
     return id === input.category.id ? input.category.name : '';
   };
   const resolveSlug = (id: string): string => {
-    const fromMap = input.categorySlugById[id];
+    const fromMap = Object.hasOwn(input.categorySlugById, id)
+      ? input.categorySlugById[id]
+      : undefined;
     if (fromMap !== undefined && fromMap.length > 0) {
       return fromMap;
     }
@@ -115,15 +124,6 @@ function buildAttrText(values: SpuDocAttributeValue[]): string {
   return texts.join(' ');
 }
 
-function parseFiniteNumber(value: string): null | number {
-  const trimmed = value.trim();
-  if (trimmed.length === 0) {
-    return null;
-  }
-  const parsed = Number(trimmed);
-  return Number.isFinite(parsed) ? parsed : null;
-}
-
 function buildDynamicAttributeFields(
   values: SpuDocAttributeValue[],
 ): Record<string, unknown> {
@@ -157,8 +157,9 @@ function buildDynamicAttributeFields(
         seen.add(text);
         texts.push(text);
       }
-      if (texts.length > 0) {
-        fields[attrFieldName(code)] = texts;
+      const field = attrFieldName(code);
+      if (texts.length > 0 && !RESERVED_ATTRIBUTE_SEARCH_FIELDS.has(field)) {
+        fields[field] = texts;
       }
       continue;
     }
@@ -169,7 +170,7 @@ function buildDynamicAttributeFields(
           typeof entry.numericValue === 'number' &&
           Number.isFinite(entry.numericValue)
             ? entry.numericValue
-            : parseFiniteNumber(entry.valueText);
+            : parseFiniteNumericInput(entry.valueText);
         if (numeric !== null) {
           numbers.push(numeric);
         }
@@ -186,8 +187,12 @@ function buildDynamicAttributeFields(
             max = numeric;
           }
         }
-        fields[rangeFields.min] = min;
-        fields[rangeFields.max] = max;
+        if (!RESERVED_ATTRIBUTE_SEARCH_FIELDS.has(rangeFields.min)) {
+          fields[rangeFields.min] = min;
+        }
+        if (!RESERVED_ATTRIBUTE_SEARCH_FIELDS.has(rangeFields.max)) {
+          fields[rangeFields.max] = max;
+        }
       }
     }
     // text 属性不生成动态字段，仅参与 attr_text
@@ -229,6 +234,7 @@ export function buildSpuSearchDocument(
 
   const dynamicFields = buildDynamicAttributeFields(input.attributeValues);
   return {
+    ...dynamicFields,
     id: input.product.id,
     spu_code: input.product.spuCode,
     slug: input.product.slug,
@@ -254,6 +260,5 @@ export function buildSpuSearchDocument(
     created_at: input.product.createdAt.getTime(),
     updated_at: input.product.updatedAt.getTime(),
     main_image_key: input.mainImageKey ?? '',
-    ...dynamicFields,
   };
 }

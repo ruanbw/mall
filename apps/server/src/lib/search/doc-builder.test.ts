@@ -305,4 +305,42 @@ describe('buildSpuSearchDocument', () => {
     expect(doc.total_stock).toBe(count);
     expect(doc.sku_count).toBe(count);
   });
+
+  it('never lets dynamic attributes overwrite attr_text and ignores non-decimal numbers or prototype lookups', () => {
+    const doc = buildDoc(
+      makeInput({
+        attributeValues: [
+          {
+            attributeId: 'attr-reserved',
+            code: 'text',
+            name: '文本枚举',
+            inputType: 'enum',
+            valueText: '示例值',
+          },
+          {
+            attributeId: 'attr-hex',
+            code: 'capacity',
+            name: '容量',
+            inputType: 'number',
+            numericValue: null,
+            valueText: '0x10',
+          },
+        ],
+        category: {
+          ancestorIds: ['toString'],
+          id: 'cat-leaf',
+          name: 'T恤',
+          slug: 'tshirt',
+        },
+        categoryNameById: {},
+        categorySlugById: {},
+      }),
+    );
+
+    expect(doc.attr_text).toBe('示例值 0x10');
+    expect(doc.attr_capacity_min).toBeUndefined();
+    expect(doc.attr_capacity_max).toBeUndefined();
+    expect(doc.category_names).toEqual(['T恤', '']);
+    expect(doc.category_slugs).toEqual(['tshirt', '']);
+  });
 });
