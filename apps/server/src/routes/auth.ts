@@ -1,6 +1,6 @@
 import type { AppEnv } from '../types.js';
 
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 
 import { sysUser } from '../db/schema.js';
@@ -87,13 +87,25 @@ authRoutes.post('/login', async (c) => {
     return fail(c, 403, '账号已被禁用');
   }
 
-  await clearLoginFailures(redis, 'admin', username);
-  // 先写入登录时间再创建会话/下发 Cookie，避免 DB 写入失败时仍返回可用会话
+  // 条件更新登录时间（校验仍启用且 tokenVersion 未变化），防止并发禁用/改密/删号后仍签发会话，
+  // 且先完成写库再清除失败计数与签发令牌。
   const now = new Date();
-  await db
+  const [updated] = await db
     .update(sysUser)
     .set({ lastLoginAt: now, updatedAt: now })
-    .where(eq(sysUser.id, user.id));
+    .where(
+      and(
+        eq(sysUser.id, user.id),
+        eq(sysUser.status, 1),
+        eq(sysUser.tokenVersion, user.tokenVersion),
+      ),
+    )
+    .returning({ id: sysUser.id });
+  if (!updated) {
+    return fail(c, 403, '账号状态已变更，请重新登录');
+  }
+
+  await clearLoginFailures(redis, 'admin', username);
 
   const refresh = await issueRefreshToken(
     redis,

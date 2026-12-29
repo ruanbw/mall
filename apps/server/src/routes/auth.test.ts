@@ -121,7 +121,11 @@ function throwingDb(calls: string[]) {
 function resultDb(
   calls: string[],
   rows: unknown[],
-  options: { onUpdate?: () => void; updateError?: Error } = {},
+  options: {
+    onUpdate?: () => void;
+    updateError?: Error;
+    updateReturning?: unknown[];
+  } = {},
 ) {
   const selectChain = {
     from: () => selectChain,
@@ -132,15 +136,19 @@ function resultDb(
     where: () => selectChain,
   };
   const updateChain = {
-    set: () => updateChain,
-    where: async () => {
+    returning: async () => {
       calls.push('db.update');
       options.onUpdate?.();
       if (options.updateError) {
         throw options.updateError;
       }
-      return [];
+      if (options.updateReturning !== undefined) {
+        return options.updateReturning;
+      }
+      return rows.map((row) => ({ id: (row as { id?: string }).id }));
     },
+    set: () => updateChain,
+    where: () => updateChain,
   };
   return {
     select: () => selectChain,
@@ -387,6 +395,39 @@ describe('admin login hardening', () => {
     });
 
     expect(response.status).toBe(500);
+    expect(mocks.clearLoginFailures).not.toHaveBeenCalled();
+    expect(mocks.issueRefreshToken).not.toHaveBeenCalled();
+    expect(response.headers.get('set-cookie')).toBeNull();
+  });
+
+  it('rejects login without issuing a session when user state changed concurrently before lastLoginAt update', async () => {
+    const calls: string[] = [];
+    const db = resultDb(
+      calls,
+      [
+        {
+          id: 'admin-1',
+          passwordHash,
+          status: 1,
+          tokenVersion: 7,
+          username: 'admin',
+        },
+      ],
+      { updateReturning: [] },
+    );
+    const app = createApp(db);
+
+    const response = await postJson(app, '/api/auth/login', {
+      password: TEST_PASSWORD,
+      username: 'admin',
+    });
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({
+      code: 403,
+      message: '账号状态已变更，请重新登录',
+    });
+    expect(mocks.clearLoginFailures).not.toHaveBeenCalled();
     expect(mocks.issueRefreshToken).not.toHaveBeenCalled();
     expect(response.headers.get('set-cookie')).toBeNull();
   });
@@ -829,6 +870,39 @@ describe('client login success ordering', () => {
     });
 
     expect(response.status).toBe(500);
+    expect(mocks.clearLoginFailures).not.toHaveBeenCalled();
+    expect(mocks.issueRefreshToken).not.toHaveBeenCalled();
+    expect(response.headers.get('set-cookie')).toBeNull();
+  });
+
+  it('rejects client login without issuing a session when user state changed concurrently', async () => {
+    const calls: string[] = [];
+    const db = resultDb(
+      calls,
+      [
+        {
+          id: 'client-1',
+          passwordHash,
+          status: 1,
+          tokenVersion: 4,
+          username: 'alice',
+        },
+      ],
+      { updateReturning: [] },
+    );
+    const app = createApp(db);
+
+    const response = await postJson(app, '/api/client/auth/login', {
+      password: TEST_PASSWORD,
+      username: 'alice',
+    });
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({
+      code: 403,
+      message: '账号状态已变更，请重新登录',
+    });
+    expect(mocks.clearLoginFailures).not.toHaveBeenCalled();
     expect(mocks.issueRefreshToken).not.toHaveBeenCalled();
     expect(response.headers.get('set-cookie')).toBeNull();
   });
