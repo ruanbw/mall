@@ -1,9 +1,21 @@
 // @vitest-environment node
+import type { AppDatabase } from '../../db/client.js';
 import type { ObjectMeta } from './types.js';
 
 import { describe, expect, it, vi } from 'vitest';
 
-import { findOrphanObjects, runStorageGc } from './gc.js';
+import {
+  product,
+  productBrand,
+  productCategory,
+  productImage,
+  productSku,
+} from '../../db/schema.js';
+import {
+  collectReferencedStorageKeys,
+  findOrphanObjects,
+  runStorageGc,
+} from './gc.js';
 
 function objectMeta(key: string, lastModified?: Date): ObjectMeta {
   return {
@@ -93,6 +105,84 @@ describe('storage GC ordering and orphan selection', () => {
     );
     expect(orphans.map((item) => item.key)).toEqual([
       'public/products/old.jpg',
+    ]);
+  });
+
+  it('rejects non-positive or non-finite graceHours before touching storage', async () => {
+    const listObjects = vi.fn(async () => []);
+    const deleteObjects = vi.fn(async () => {});
+    for (const graceHours of [
+      0,
+      -1,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      Number.NEGATIVE_INFINITY,
+    ]) {
+      await expect(
+        runStorageGc({
+          collectReferencedKeys: async () => new Set(),
+          dryRun: false,
+          graceHours,
+          nowMs,
+          storage: { deleteObjects, listObjects },
+        }),
+      ).rejects.toBeInstanceOf(RangeError);
+    }
+    expect(listObjects).not.toHaveBeenCalled();
+    expect(deleteObjects).not.toHaveBeenCalled();
+  });
+
+  it('reads all reference tables in a single read-only repeatable-read snapshot', async () => {
+    let txOptions: unknown;
+    const tx = {
+      select: () => ({
+        from: async (table: unknown) => {
+          if (table === productImage) {
+            return [{ key: 'public/products/a.jpg' }, { key: '' }];
+          }
+          if (table === productSku) {
+            return [{ key: 'public/skus/b.jpg' }];
+          }
+          if (table === productBrand) {
+            return [{ key: 'public/brands/c.jpg' }];
+          }
+          if (table === productCategory) {
+            return [{ key: 'public/categories/d.jpg' }];
+          }
+          if (table === product) {
+            return [
+              {
+                detailHtml:
+                  '<p><img data-key="public/product-details/e.webp"></p>',
+              },
+            ];
+          }
+          throw new Error('unexpected table');
+        },
+      }),
+    };
+    const db = {
+      transaction: async <T>(
+        callback: (client: unknown) => Promise<T>,
+        config?: unknown,
+      ): Promise<T> => {
+        txOptions = config;
+        return callback(tx);
+      },
+    } as unknown as AppDatabase;
+
+    const keys = await collectReferencedStorageKeys(db);
+
+    expect(txOptions).toEqual({
+      accessMode: 'read only',
+      isolationLevel: 'repeatable read',
+    });
+    expect([...keys].toSorted()).toEqual([
+      'public/brands/c.jpg',
+      'public/categories/d.jpg',
+      'public/product-details/e.webp',
+      'public/products/a.jpg',
+      'public/skus/b.jpg',
     ]);
   });
 });

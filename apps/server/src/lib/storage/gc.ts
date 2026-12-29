@@ -33,37 +33,45 @@ export interface RunStorageGcParams {
 export async function collectReferencedStorageKeys(
   db: AppDatabase,
 ): Promise<Set<string>> {
-  return db.transaction(async (tx) => {
-    const referenced = new Set<string>();
-    const addKeyRows = (rows: ReadonlyArray<{ key: string }>) => {
-      for (const row of rows) {
-        if (row.key) {
-          referenced.add(row.key);
+  return db.transaction(
+    async (tx) => {
+      const referenced = new Set<string>();
+      const addKeyRows = (rows: ReadonlyArray<{ key: string }>) => {
+        for (const row of rows) {
+          if (row.key) {
+            referenced.add(row.key);
+          }
+        }
+      };
+
+      addKeyRows(
+        await tx.select({ key: productImage.objectKey }).from(productImage),
+      );
+      addKeyRows(
+        await tx.select({ key: productSku.imageKey }).from(productSku),
+      );
+      addKeyRows(
+        await tx.select({ key: productBrand.logoKey }).from(productBrand),
+      );
+      addKeyRows(
+        await tx.select({ key: productCategory.iconKey }).from(productCategory),
+      );
+
+      const detailRows = await tx
+        .select({ detailHtml: product.detailHtml })
+        .from(product);
+      for (const row of detailRows) {
+        for (const key of extractDetailImageKeys(row.detailHtml)) {
+          referenced.add(key);
         }
       }
-    };
-
-    addKeyRows(
-      await tx.select({ key: productImage.objectKey }).from(productImage),
-    );
-    addKeyRows(await tx.select({ key: productSku.imageKey }).from(productSku));
-    addKeyRows(
-      await tx.select({ key: productBrand.logoKey }).from(productBrand),
-    );
-    addKeyRows(
-      await tx.select({ key: productCategory.iconKey }).from(productCategory),
-    );
-
-    const detailRows = await tx
-      .select({ detailHtml: product.detailHtml })
-      .from(product);
-    for (const row of detailRows) {
-      for (const key of extractDetailImageKeys(row.detailHtml)) {
-        referenced.add(key);
-      }
-    }
-    return referenced;
-  });
+      return referenced;
+    },
+    {
+      accessMode: 'read only',
+      isolationLevel: 'repeatable read',
+    },
+  );
 }
 
 /** 挑选出未被引用且超过宽限期的公开对象 */
@@ -92,6 +100,11 @@ export function findOrphanObjects(
 export async function runStorageGc(
   params: RunStorageGcParams,
 ): Promise<StorageGcResult> {
+  if (!Number.isFinite(params.graceHours) || params.graceHours <= 0) {
+    throw new RangeError(
+      `graceHours must be a finite number greater than 0 (got: ${params.graceHours})`,
+    );
+  }
   const nowMs = params.nowMs ?? Date.now();
   const cutoffMs = nowMs - params.graceHours * 60 * 60 * 1000;
   const objects = await params.storage.listObjects('public/');
