@@ -238,6 +238,30 @@ describe('parseSearchQuery', () => {
     );
     expect(withTextSuffix.extraFilters).toEqual({ capacity: ['min:64'] });
   });
+
+  it('handles prototype property names as numeric attribute codes without crashing', () => {
+    const attributes = [{ code: 'constructor', inputType: 'number' }];
+    const value = parseValue(
+      [
+        ['attr_constructor_min', '10'],
+        ['attr_constructor_max', '20'],
+      ],
+      attributes,
+    );
+    expect(value.extraFilters.constructor).toEqual(['min:10', 'max:20']);
+    expect(buildMeiliSearchParams(value, attributes).filter).toEqual([
+      'attr_constructor_max >= 10',
+      'attr_constructor_min <= 20',
+    ]);
+  });
+
+  it('handles large attribute filter value lists without stack overflow', () => {
+    const many = Array.from({ length: 150_000 }, (_, i) =>
+      i % 2 === 0 ? 'a' : 'b',
+    ).join(',');
+    const value = parseValue([['attr_color', many]]);
+    expect(value.extraFilters.color).toEqual(['a', 'b']);
+  });
 });
 
 describe('buildMeiliSearchParams', () => {

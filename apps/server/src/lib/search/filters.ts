@@ -377,7 +377,10 @@ export function parseSearchQuery(
         }
         const prefix =
           resolved.bound === 'min' ? RANGE_MIN_PREFIX : RANGE_MAX_PREFIX;
-        const existing = extraFilters[resolved.code] ?? [];
+        // 避免属性编码与 Object.prototype 属性（如 constructor）重名时读到原型函数
+        const existing = Object.hasOwn(extraFilters, resolved.code)
+          ? (extraFilters[resolved.code] ?? [])
+          : [];
         existing.push(`${prefix}${String(value)}`);
         extraFilters[resolved.code] = existing;
         continue;
@@ -385,7 +388,9 @@ export function parseSearchQuery(
 
       const tokens: string[] = [];
       for (const raw of searchParams.getAll(key)) {
-        tokens.push(...splitAttributeFilterValues(raw));
+        for (const token of splitAttributeFilterValues(raw)) {
+          tokens.push(token);
+        }
       }
       if (tokens.length === 0) {
         return { message: '参数错误', ok: false };
