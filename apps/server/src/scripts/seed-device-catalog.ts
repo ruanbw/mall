@@ -908,7 +908,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  const username = process.env.SEED_ADMIN_USERNAME;
+  const username = process.env.SEED_ADMIN_USERNAME?.trim();
   const password = process.env.SEED_ADMIN_PASSWORD;
   if (!username || !password) {
     throw new Error(

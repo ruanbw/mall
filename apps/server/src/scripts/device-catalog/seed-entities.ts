@@ -323,9 +323,13 @@ export async function ensureCategories(
     '/product/categories/tree',
   );
   const flattened = flattenCategoryTree(tree);
-  const digitalRoot = flattened.find(
+  const digitalRoots = flattened.filter(
     (node) => node.name === '数码' && node.parentId === null,
   );
+  if (digitalRoots.length > 1) {
+    throw new Error('存在多个顶级分类「数码」，无法确定导入目标');
+  }
+  const digitalRoot = digitalRoots[0];
   if (!digitalRoot) {
     throw new Error('未找到顶级分类「数码」，请先初始化类目数据');
   }

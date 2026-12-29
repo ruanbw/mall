@@ -337,6 +337,39 @@ describe('ensureCategories', () => {
     );
     expect(calls.some((call) => call.method === 'POST')).toBe(false);
   });
+
+  it('rejects duplicate top-level 数码 categories instead of picking one arbitrarily', async () => {
+    const { api, calls } = createFakeApi(({ method, path }) => {
+      if (method === 'GET' && path === '/product/categories/tree') {
+        return [
+          {
+            children: [],
+            id: 'digital-1',
+            isLeaf: false,
+            name: '数码',
+            parentId: null,
+            slug: 'digital',
+            status: 1,
+          },
+          {
+            children: [],
+            id: 'digital-2',
+            isLeaf: false,
+            name: '数码',
+            parentId: null,
+            slug: 'digital-2',
+            status: 1,
+          },
+        ];
+      }
+      throw new Error(`unexpected request ${method} ${path}`);
+    });
+
+    await expect(ensureCategories(api)).rejects.toThrow(
+      '存在多个顶级分类「数码」，无法确定导入目标',
+    );
+    expect(calls.some((call) => call.method === 'POST')).toBe(false);
+  });
 });
 
 describe('fetchAllPages', () => {
