@@ -107,7 +107,7 @@ describe('processOutboxBatch reclaim', () => {
     expect(lock?.text).toContain('pg_try_advisory_lock');
     expect(lock?.params).toEqual([SEARCH_LOCK_NAMESPACE, OUTBOX_LOCK_ID]);
 
-    const reclaimSql = reclaim?.text.replace(/\s+/g, ' ') ?? '';
+    const reclaimSql = reclaim?.text.replaceAll(/\s+/g, ' ') ?? '';
     expect(reclaimSql).toContain(
       'SET status = CASE WHEN retry_count + 1 >= $2 THEN 4 ELSE 3 END',
     );
@@ -118,6 +118,7 @@ describe('processOutboxBatch reclaim', () => {
     expect(reclaimSql).toMatch(/LEAST\(POWER\(2, retry_count \+ 1\), 300\)/);
     expect(reclaimSql).toContain("interval '1 second'");
     expect(reclaimSql).toContain('WHERE status = 1');
+    expect(reclaimSql).toContain('COALESCE(locked_at, created_at)');
     expect(reclaimSql).not.toMatch(/SET status = 0/);
     expect(reclaim?.params).toEqual([
       CONFIG.lockTimeoutMinutes,
@@ -164,6 +165,53 @@ describe('processOutboxBatch reclaim', () => {
     expect(processed).toBe(0);
     expect(fake.queries).toHaveLength(1);
     expect(fake.getReleaseCount()).toBe(1);
+  });
+
+  it('skips DB document loading when processing delete outbox events', async () => {
+    const deleteDocument = vi.fn(async () => ({ taskUid: 11 }));
+    const waitForTask = vi.fn(async (taskUid: number) => ({
+      status: 'succeeded',
+      taskUid,
+    }));
+    const fake = createFakePool((text) => {
+      if (text.includes('pg_try_advisory_lock')) {
+        return { rows: [{ locked: true }] };
+      }
+      if (text.includes('FOR UPDATE SKIP LOCKED')) {
+        return {
+          rows: [
+            {
+              id: 7,
+              op: 'delete',
+              product_id: '11111111-1111-4111-8111-111111111111',
+              retry_count: 0,
+            },
+          ],
+        };
+      }
+      return { rows: [] };
+    });
+    const throwingDb = {
+      select: () => {
+        throw new Error('delete op should not query product tables');
+      },
+    } as unknown as AppDatabase;
+
+    const processed = await processOutboxBatch({
+      client: {
+        index: () => ({ deleteDocument }),
+        tasks: { waitForTask },
+      } as unknown as Meilisearch,
+      config: CONFIG,
+      db: throwingDb,
+      pool: fake.pool,
+    });
+
+    expect(processed).toBe(1);
+    expect(deleteDocument).toHaveBeenCalledWith(
+      '11111111-1111-4111-8111-111111111111',
+    );
+    expect(waitForTask).toHaveBeenCalledWith(11, expect.any(Object));
   });
 });
 

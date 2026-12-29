@@ -345,7 +345,8 @@ export async function processOutboxBatch(
              LEAST(POWER(2, retry_count + 1), 300)::double precision
              * interval '1 second'
            )
-       WHERE status = 1 AND locked_at < now() - ($1 * interval '1 minute')`,
+       WHERE status = 1
+         AND COALESCE(locked_at, created_at) < now() - ($1 * interval '1 minute')`,
       [deps.config.lockTimeoutMinutes, deps.config.maxRetries, timeoutMessage],
     );
 
@@ -374,7 +375,10 @@ export async function processOutboxBatch(
     let processed = 0;
     for (const row of claimResult.rows) {
       try {
-        const doc = await loadSearchDocument(deps.db, row.product_id);
+        const doc =
+          row.op === 'delete'
+            ? null
+            : await loadSearchDocument(deps.db, row.product_id);
         await applyProductToIndex(
           deps.client,
           index,
@@ -398,7 +402,9 @@ export async function processOutboxBatch(
           },
           error,
         );
-        const message = error instanceof Error ? error.message : String(error);
+        const message = (
+          error instanceof Error ? error.message : String(error)
+        ).slice(0, REINDEX_JOB_ERROR_MAX_LENGTH);
         const nextRetry = row.retry_count + 1;
         const status = nextRetry >= deps.config.maxRetries ? 4 : 3;
         const backoffSeconds = Math.min(2 ** nextRetry, 300);
@@ -545,7 +551,10 @@ export async function catchUpOutboxToIndex(
   const applyDocument =
     options.applyDocument ??
     (async (row: OutboxCatchupRow) => {
-      const doc = await loadSearchDocument(db, row.productId);
+      const doc =
+        row.op === 'delete'
+          ? null
+          : await loadSearchDocument(db, row.productId);
       await applyProductToIndex(
         client,
         targetHandle,
@@ -607,7 +616,7 @@ export async function runReindex(
     const settingsTask = await targetHandle.updateSettings(settings);
     await waitTask(client, settingsTask.taskUid);
 
-    let lastId = '00000000-0000-0000-0000-000000000000';
+    let lastId: null | string = null;
     let indexed = 0;
     let hasMore = true;
     while (hasMore) {
@@ -618,7 +627,7 @@ export async function runReindex(
           and(
             eq(product.status, 1),
             sql`EXISTS (SELECT 1 FROM product_sku s WHERE s.product_id = product.id AND s.status = 1)`,
-            gt(product.id, lastId),
+            lastId === null ? undefined : gt(product.id, lastId),
           ),
         )
         .orderBy(asc(product.id))
