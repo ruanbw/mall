@@ -906,26 +906,31 @@ attributeRoutes.put(
           throw new HttpFail(404, VALUE_NOT_FOUND);
         }
 
-        // 同步商品 SPU 属性快照与 SKU 规格快照，保证详情与搜索读到最新展示值/数值
-        await tx
-          .update(productAttributeValueRel)
-          .set({
-            numericValue: row.numericValue,
-            valueText: row.valueText,
-            updatedAt: now,
-          })
-          .where(eq(productAttributeValueRel.valueId, valueId));
-        await tx
-          .update(productSkuSpecValue)
-          .set({
-            numericValue: row.numericValue,
-            valueText: row.valueText,
-            updatedAt: now,
-          })
-          .where(eq(productSkuSpecValue.attributeValueId, valueId));
+        const affectsSnapshots =
+          row.valueText !== existing.valueText ||
+          row.numericValue !== existing.numericValue;
+        if (affectsSnapshots) {
+          // 同步商品 SPU 属性快照与 SKU 规格快照，保证详情与搜索读到最新展示值/数值
+          await tx
+            .update(productAttributeValueRel)
+            .set({
+              numericValue: row.numericValue,
+              valueText: row.valueText,
+              updatedAt: now,
+            })
+            .where(eq(productAttributeValueRel.valueId, valueId));
+          await tx
+            .update(productSkuSpecValue)
+            .set({
+              numericValue: row.numericValue,
+              valueText: row.valueText,
+              updatedAt: now,
+            })
+            .where(eq(productSkuSpecValue.attributeValueId, valueId));
 
-        // 同事务入队受影响商品的搜索重建
-        await enqueueProductsByAttribute(tx, id);
+          // 同事务入队受影响商品的搜索重建
+          await enqueueProductsByAttribute(tx, id);
+        }
         return row;
       });
       return ok(c, updated);

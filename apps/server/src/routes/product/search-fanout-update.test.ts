@@ -5,6 +5,7 @@ import type { AppEnv } from '../../types.js';
 import { Hono } from 'hono';
 import { describe, expect, it, vi } from 'vitest';
 
+import { attributeRoutes } from './attribute.js';
 import { brandRoutes } from './brand.js';
 import { categoryRoutes } from './category.js';
 
@@ -170,5 +171,117 @@ describe('search fan-out on brand/category updates', () => {
     expect(state.executeQueries[0]).toContain('742002');
     expect(state.executeQueries[1]).toContain('search_outbox');
     expect(state.executeQueries[1]).toContain('category_id');
+  });
+
+  it('skips snapshot updates and search fan-out when preset value text and number are unchanged', async () => {
+    const VALUE_ID = '22222222-2222-4222-8222-222222222222';
+    const makeAttrApp = (nextValueText: string) => {
+      const state = {
+        executeQueries: [] as string[],
+        selectIndex: 0,
+        updateCount: 0,
+      };
+      const tx = {
+        execute: async (query: unknown) => {
+          state.executeQueries.push(sqlText(query));
+        },
+        select: () => {
+          state.selectIndex += 1;
+          if (state.selectIndex === 1) {
+            return {
+              from: () => ({
+                where: () => ({
+                  for: () => Promise.resolve([{ id: ID, inputType: 'enum' }]),
+                }),
+              }),
+            };
+          }
+          if (state.selectIndex === 2) {
+            return {
+              from: () => ({
+                where: () => ({
+                  for: () =>
+                    Promise.resolve([
+                      {
+                        id: VALUE_ID,
+                        numericValue: null,
+                        status: 1,
+                        valueText: '红色',
+                      },
+                    ]),
+                }),
+              }),
+            };
+          }
+          return {
+            from: () => ({
+              where: () => ({
+                limit: () => Promise.resolve([]),
+              }),
+            }),
+          };
+        },
+        update: () => {
+          state.updateCount += 1;
+          return {
+            set: () => ({
+              where: () => {
+                const promise = Promise.resolve([]) as Promise<unknown[]> & {
+                  returning: () => Promise<unknown[]>;
+                };
+                promise.returning = () =>
+                  Promise.resolve([
+                    {
+                      attributeId: ID,
+                      id: VALUE_ID,
+                      numericValue: null,
+                      sort: 5,
+                      status: 1,
+                      valueText: nextValueText,
+                    },
+                  ]);
+                return promise;
+              },
+            }),
+          };
+        },
+      };
+      const db = {
+        transaction: async <T>(
+          callback: (tx: unknown) => Promise<T>,
+        ): Promise<T> => callback(tx),
+      };
+      return {
+        app: createApp('/attributes', attributeRoutes, db),
+        state,
+      };
+    };
+
+    const sortOnly = makeAttrApp('红色');
+    const sortResp = await sortOnly.app.request(
+      `/attributes/${ID}/values/${VALUE_ID}`,
+      {
+        body: JSON.stringify({ sort: 5 }),
+        headers: { 'Content-Type': 'application/json' },
+        method: 'PUT',
+      },
+    );
+    expect(sortResp.status).toBe(200);
+    expect(sortOnly.state.updateCount).toBe(1);
+    expect(sortOnly.state.executeQueries).toEqual([]);
+
+    const renamed = makeAttrApp('深红');
+    const renameResp = await renamed.app.request(
+      `/attributes/${ID}/values/${VALUE_ID}`,
+      {
+        body: JSON.stringify({ valueText: '深红' }),
+        headers: { 'Content-Type': 'application/json' },
+        method: 'PUT',
+      },
+    );
+    expect(renameResp.status).toBe(200);
+    expect(renamed.state.updateCount).toBe(3);
+    expect(renamed.state.executeQueries).toHaveLength(1);
+    expect(renamed.state.executeQueries[0]).toContain('search_outbox');
   });
 });
