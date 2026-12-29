@@ -8,7 +8,7 @@ import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import {
   isNotExpired,
@@ -24,6 +24,26 @@ import {
   validateUploadMeta,
   verifyUploadedObject,
 } from './policy.js';
+
+const fsHooks = vi.hoisted(() => ({
+  onReaddir: undefined as ((dir: string) => void) | undefined,
+  onStat: undefined as ((target: string) => Promise<void> | void) | undefined,
+}));
+
+vi.mock('node:fs/promises', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs/promises')>();
+  return {
+    ...actual,
+    readdir: (async (...args: Parameters<typeof actual.readdir>) => {
+      fsHooks.onReaddir?.(String(args[0]));
+      return actual.readdir(...args);
+    }) as typeof actual.readdir,
+    stat: (async (...args: Parameters<typeof actual.stat>) => {
+      await fsHooks.onStat?.(String(args[0]));
+      return actual.stat(...args);
+    }) as typeof actual.stat,
+  };
+});
 
 const SECRET = 'test-secret-0123456789abcdefghijklmnop';
 
@@ -164,6 +184,48 @@ describe('fsStorage', () => {
     expect(await storage.headObject(key)).toBeNull();
     await storage.deleteObjects(['public/brands/logo.png', 'missing']);
     expect(await storage.listObjects('public/')).toEqual([]);
+  });
+
+  it('skips files that disappear between readdir and stat and prunes unrelated directories', async () => {
+    const isolatedRoot = await mkdtemp(path.join(tmpdir(), 'mall-fs-walk-'));
+    const isolated = new FsStorage({
+      fsRoot: isolatedRoot,
+      fsSecret: SECRET,
+      presignTtl: 300,
+      publicBaseUrl: '/api/storage/fs',
+    });
+    const bytes = new Uint8Array([1, 2]);
+    await isolated.putObject('public/products/keep.jpg', bytes, {
+      contentType: 'image/jpeg',
+    });
+    await isolated.putObject('public/products/vanish.jpg', bytes, {
+      contentType: 'image/jpeg',
+    });
+    await isolated.putObject('private/secret.txt', bytes, {
+      contentType: 'text/plain',
+    });
+
+    const visitedDirs: string[] = [];
+    fsHooks.onReaddir = (dir) => {
+      visitedDirs.push(dir);
+    };
+    fsHooks.onStat = async (target) => {
+      if (target.endsWith('vanish.jpg')) {
+        await isolated.deleteObject('public/products/vanish.jpg');
+      }
+    };
+    try {
+      const listed = await isolated.listObjects('public/');
+      expect(listed.map((item) => item.key)).toEqual([
+        'public/products/keep.jpg',
+      ]);
+      expect(
+        visitedDirs.some((dir) => dir.endsWith(`${path.sep}private`)),
+      ).toBe(false);
+    } finally {
+      fsHooks.onReaddir = undefined;
+      fsHooks.onStat = undefined;
+    }
   });
 
   it('rejects overwriting an existing key atomically under concurrent writes', async () => {

@@ -59,6 +59,28 @@ function isAlreadyExistsError(error: unknown): boolean {
   );
 }
 
+function shouldDescendDirectory(
+  childRelative: string,
+  prefix: string,
+): boolean {
+  if (prefix.length === 0) {
+    return true;
+  }
+  return (
+    childRelative.startsWith(prefix) || prefix.startsWith(`${childRelative}/`)
+  );
+}
+
+function compareKeys(left: ObjectMeta, right: ObjectMeta): number {
+  if (left.key < right.key) {
+    return -1;
+  }
+  if (left.key > right.key) {
+    return 1;
+  }
+  return 0;
+}
+
 /** fs 对象写入冲突：目标 key 已存在（并发上传时也由原子 link 兜底拒绝覆盖） */
 export class FsObjectExistsError extends Error {
   readonly key: string;
@@ -194,7 +216,7 @@ export class FsStorage implements ObjectStorage {
     }
     const result: ObjectMeta[] = [];
     await this.walk(this.root, '', prefix, result);
-    return result.toSorted((left, right) => left.key.localeCompare(right.key));
+    return result.toSorted(compareKeys);
   }
 
   /** 供 fs 读取路由使用：返回文件流（对象不存在时返回 null） */
@@ -278,9 +300,24 @@ export class FsStorage implements ObjectStorage {
         continue;
       }
       if (entry.isDirectory()) {
+        if (!shouldDescendDirectory(childRelative, prefix)) {
+          continue;
+        }
         await this.walk(path.join(dir, entry.name), childRelative, prefix, out);
       } else if (entry.isFile() && childRelative.startsWith(prefix)) {
-        const info = await stat(path.join(dir, entry.name));
+        let info;
+        try {
+          info = await stat(path.join(dir, entry.name));
+        } catch (error) {
+          // 并发上传清理 .tmp 或并发删除会导致文件在 readdir 与 stat 之间消失
+          if (isNotFoundError(error)) {
+            continue;
+          }
+          throw error;
+        }
+        if (!info.isFile()) {
+          continue;
+        }
         out.push({
           key: childRelative,
           size: info.size,
