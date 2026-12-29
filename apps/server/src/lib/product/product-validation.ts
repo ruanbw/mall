@@ -282,9 +282,9 @@ function normalizeSpuAttribute(
 }
 
 /**
- * 校验 SPU 普通属性值：未知属性、重复属性、预设/自由填写规则、必填属性。
- * 仅 status=1 的模板绑定参与校验；multi_enum 允许同一属性多条不同取值，
- * 其余 inputType 的同一属性只能出现一次。
+ * 校验 SPU 普通属性值：未知属性、SKU 规格维度属性、重复属性、预设/自由填写规则、必填属性。
+ * 仅 status=1 且非 isVariantSpec 的模板绑定参与 SPU 普通属性校验；
+ * multi_enum 允许同一属性多条不同取值，其余 inputType 的同一属性只能出现一次。
  */
 export function validateSpuAttributes(
   attributes: SpuAttributeInput[],
@@ -293,6 +293,7 @@ export function validateSpuAttributes(
   attributeNames?: Map<string, string>,
 ): ValidationResult<NormalizedSpuAttribute[]> {
   const activeBindings = new Map<string, TemplateBindingLike>();
+  const variantSpecIds = new Set<string>();
   const displayNames = new Map<string, string>();
   for (const binding of template) {
     const bindingAttrId = normalizeUuid(binding.attributeId);
@@ -301,7 +302,11 @@ export function validateSpuAttributes(
       binding.attribute.name || binding.attribute.code || bindingAttrId,
     );
     if (binding.attribute.status === 1) {
-      activeBindings.set(bindingAttrId, binding);
+      if (binding.isVariantSpec) {
+        variantSpecIds.add(bindingAttrId);
+      } else {
+        activeBindings.set(bindingAttrId, binding);
+      }
     }
   }
 
@@ -311,6 +316,13 @@ export function validateSpuAttributes(
   const normalized: NormalizedSpuAttribute[] = [];
   for (const [index, attribute] of attributes.entries()) {
     const attributeId = normalizeUuid(attribute.attributeId);
+    if (variantSpecIds.has(attributeId)) {
+      const name =
+        displayNames.get(attributeId) ??
+        attributeNames?.get(attributeId) ??
+        attribute.attributeId;
+      return errorResult(`SKU 规格维度不能作为普通属性提交：${name}`);
+    }
     const binding = activeBindings.get(attributeId);
     if (!binding) {
       const name =

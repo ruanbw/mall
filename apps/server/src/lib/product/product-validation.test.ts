@@ -751,6 +751,48 @@ describe('validateSpuAttributes', () => {
       ),
     ).toEqual({ error: '属性重复', ok: false });
   });
+
+  it('rejects variant spec attributes submitted as SPU attributes', () => {
+    const specTemplate = [
+      makeBinding('color', {
+        isRequired: true,
+        isVariantSpec: true,
+        name: '颜色',
+      }),
+      makeBinding('gender', { isRequired: true, name: '性别' }),
+    ];
+    expect(
+      validateSpuAttributes(
+        [
+          { attributeId: 'gender', valueId: 'gender-women' },
+          { attributeId: 'color', valueId: 'color-red' },
+        ],
+        specTemplate,
+        presets,
+      ),
+    ).toEqual({
+      error: 'SKU 规格维度不能作为普通属性提交：颜色',
+      ok: false,
+    });
+    expect(
+      validateSpuAttributes(
+        [{ attributeId: 'gender', valueId: 'gender-women' }],
+        specTemplate,
+        presets,
+      ),
+    ).toEqual({
+      ok: true,
+      value: [
+        {
+          attributeId: 'gender',
+          numericValue: null,
+          sort: 0,
+          valueId: 'gender-women',
+          valueText: '女士',
+        },
+      ],
+    });
+  });
 });
 
 describe('validateSkus', () => {
