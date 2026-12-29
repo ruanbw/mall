@@ -262,6 +262,58 @@ describe('parseSearchQuery', () => {
     const value = parseValue([['attr_color', many]]);
     expect(value.extraFilters.color).toEqual(['a', 'b']);
   });
+
+  it('rejects duplicate single-value parameters instead of silently ignoring extra values', () => {
+    const duplicateCases: Array<Array<[string, string]>> = [
+      [
+        ['q', 'phone'],
+        ['q', 'tablet'],
+      ],
+      [
+        ['brandId', BRAND_ID],
+        ['brandId', CATEGORY_ID],
+      ],
+      [
+        ['categoryId', CATEGORY_ID],
+        ['categoryId', 'not-a-uuid'],
+      ],
+      [
+        ['priceMin', '10'],
+        ['priceMin', '20'],
+      ],
+      [
+        ['priceMax', '100'],
+        ['priceMax', 'abc'],
+      ],
+      [
+        ['inStock', 'true'],
+        ['inStock', 'false'],
+      ],
+      [
+        ['sort', 'price_asc'],
+        ['sort', 'newest'],
+      ],
+      [
+        ['page', '1'],
+        ['page', '2'],
+      ],
+      [
+        ['pageSize', '10'],
+        ['pageSize', '20'],
+      ],
+      [
+        ['attr_capacity_min', '64'],
+        ['attr_capacity_min', '128'],
+      ],
+      [
+        ['attr_capacity_max', '256'],
+        ['attr_capacity_max', '512'],
+      ],
+    ];
+    for (const entries of duplicateCases) {
+      expect(parseError(entries)).toBe('参数错误');
+    }
+  });
 });
 
 describe('buildMeiliSearchParams', () => {

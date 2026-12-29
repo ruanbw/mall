@@ -255,6 +255,14 @@ export function exceedsMaxTotalHits(
   return !Number.isSafeInteger(end) || end > maxTotalHits;
 }
 
+function readSingleParam(
+  searchParams: URLSearchParams,
+  key: string,
+): null | string {
+  const values = searchParams.getAll(key);
+  return values.length === 1 ? (values[0] ?? '') : null;
+}
+
 /**
  * 解析公开搜索接口 query 参数（严格白名单）。
  */
@@ -280,7 +288,11 @@ export function parseSearchQuery(
   const keys = [...new Set(searchParams.keys())];
   for (const key of keys) {
     if (key === 'q') {
-      const value = searchParams.get('q')?.trim() ?? '';
+      const raw = readSingleParam(searchParams, 'q');
+      if (raw === null) {
+        return { message: '参数错误', ok: false };
+      }
+      const value = raw.trim();
       if (value.length > MAX_QUERY_LENGTH) {
         return { message: '参数错误', ok: false };
       }
@@ -290,23 +302,26 @@ export function parseSearchQuery(
       continue;
     }
     if (key === 'brandId') {
-      const value = searchParams.get('brandId')?.trim() ?? '';
-      if (!UUID_RE.test(value)) {
+      const raw = readSingleParam(searchParams, 'brandId');
+      const value = raw?.trim() ?? '';
+      if (raw === null || !UUID_RE.test(value)) {
         return { message: '参数错误', ok: false };
       }
       brandId = value.toLowerCase();
       continue;
     }
     if (key === 'categoryId') {
-      const value = searchParams.get('categoryId')?.trim() ?? '';
-      if (!UUID_RE.test(value)) {
+      const raw = readSingleParam(searchParams, 'categoryId');
+      const value = raw?.trim() ?? '';
+      if (raw === null || !UUID_RE.test(value)) {
         return { message: '参数错误', ok: false };
       }
       categoryId = value.toLowerCase();
       continue;
     }
     if (key === 'priceMin') {
-      const value = parseNonNegativeNumber(searchParams.get('priceMin') ?? '');
+      const raw = readSingleParam(searchParams, 'priceMin');
+      const value = raw === null ? null : parseNonNegativeNumber(raw);
       if (value === null) {
         return { message: '参数错误', ok: false };
       }
@@ -314,7 +329,8 @@ export function parseSearchQuery(
       continue;
     }
     if (key === 'priceMax') {
-      const value = parseNonNegativeNumber(searchParams.get('priceMax') ?? '');
+      const raw = readSingleParam(searchParams, 'priceMax');
+      const value = raw === null ? null : parseNonNegativeNumber(raw);
       if (value === null) {
         return { message: '参数错误', ok: false };
       }
@@ -322,7 +338,11 @@ export function parseSearchQuery(
       continue;
     }
     if (key === 'inStock') {
-      const value = searchParams.get('inStock')?.trim() ?? '';
+      const raw = readSingleParam(searchParams, 'inStock');
+      if (raw === null) {
+        return { message: '参数错误', ok: false };
+      }
+      const value = raw.trim();
       if (value === 'true' || value === '1') {
         inStock = true;
       } else if (value === 'false' || value === '0') {
@@ -333,19 +353,17 @@ export function parseSearchQuery(
       continue;
     }
     if (key === 'sort') {
-      const value = searchParams.get('sort')?.trim() ?? '';
-      if (!isSearchSort(value)) {
+      const raw = readSingleParam(searchParams, 'sort');
+      const value = raw?.trim() ?? '';
+      if (raw === null || !isSearchSort(value)) {
         return { message: '参数错误', ok: false };
       }
       sort = value;
       continue;
     }
     if (key === 'page') {
-      const value = parseIntInRange(
-        searchParams.get('page') ?? '',
-        1,
-        undefined,
-      );
+      const raw = readSingleParam(searchParams, 'page');
+      const value = raw === null ? null : parseIntInRange(raw, 1, undefined);
       if (value === null) {
         return { message: '参数错误', ok: false };
       }
@@ -353,11 +371,9 @@ export function parseSearchQuery(
       continue;
     }
     if (key === 'pageSize') {
-      const value = parseIntInRange(
-        searchParams.get('pageSize') ?? '',
-        1,
-        MAX_PAGE_SIZE,
-      );
+      const raw = readSingleParam(searchParams, 'pageSize');
+      const value =
+        raw === null ? null : parseIntInRange(raw, 1, MAX_PAGE_SIZE);
       if (value === null) {
         return { message: '参数错误', ok: false };
       }
@@ -371,7 +387,8 @@ export function parseSearchQuery(
         return { message: `不支持的筛选条件: ${key}`, ok: false };
       }
       if (resolved.kind === 'range') {
-        const value = parseFiniteNumber(searchParams.get(key) ?? '');
+        const raw = readSingleParam(searchParams, key);
+        const value = raw === null ? null : parseFiniteNumber(raw);
         if (value === null) {
           return { message: '参数错误', ok: false };
         }
