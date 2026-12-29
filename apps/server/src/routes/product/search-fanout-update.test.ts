@@ -165,8 +165,10 @@ describe('search fan-out on brand/category updates', () => {
 
     expect(response.status).toBe(200);
     expect(state.lockedForUpdate).toBe(true);
-    expect(state.executeQueries).toHaveLength(1);
-    expect(state.executeQueries[0]).toContain('search_outbox');
-    expect(state.executeQueries[0]).toContain('category_id');
+    expect(state.executeQueries).toHaveLength(2);
+    expect(state.executeQueries[0]).toContain('pg_advisory_xact_lock');
+    expect(state.executeQueries[0]).toContain('742002');
+    expect(state.executeQueries[1]).toContain('search_outbox');
+    expect(state.executeQueries[1]).toContain('category_id');
   });
 });

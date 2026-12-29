@@ -496,6 +496,8 @@ categoryRoutes.put(
 
     try {
       const updated = await c.var.db.transaction(async (tx) => {
+        // 与分类移动/结构变更串行化，避免改名/改 slug 时的搜索 fan-out 漏掉并发移入该子树的商品
+        await lockCategoryTree(tx);
         // 以锁内读取的当前值为准判断是否影响搜索，避免并发更新导致漏发 outbox
         const [locked] = await tx
           .select({
