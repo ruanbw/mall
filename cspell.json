@@ -67,6 +67,7 @@
     "pinia",
     "prefixs",
     "presign",
+    "pttl",
     "publint",
     "qinghe",
     "qrcode",
@@ -89,6 +90,7 @@
     "tabler",
     "taze",
     "tdesign",
+    "toctou",
     "tsdown",
     "tsgolint",
     "turborepo",
@@ -106,6 +108,7 @@
     "vitest",
     "vnode",
     "vueuse",
+    "xact",
     "xinglan",
     "yunfan",
     "yxxx"
