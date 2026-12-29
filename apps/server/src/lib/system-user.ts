@@ -39,7 +39,9 @@ const statusSchema = z.union([z.literal(0), z.literal(1)], {
   error: '状态值只能为 0 或 1',
 });
 
-export const idSchema = z.uuid('ID 格式不合法');
+export const idSchema = z
+  .uuid('ID 格式不合法')
+  .transform((value) => value.toLowerCase());
 
 const usernameSchema = z
   .string({ error: '用户名格式不合法' })
@@ -236,13 +238,15 @@ export function wouldRemoveLastActiveSuper(input: {
 }): boolean {
   const { activeSuperUserIds, keepsSuperRole, nextStatus, targetUserId } =
     input;
-  if (!activeSuperUserIds.includes(targetUserId)) {
+  const target = targetUserId.toLowerCase();
+  const normalizedActive = activeSuperUserIds.map((id) => id.toLowerCase());
+  if (!normalizedActive.includes(target)) {
     return false;
   }
   if (nextStatus === 1 && keepsSuperRole) {
     return false;
   }
-  return !activeSuperUserIds.some((id) => id !== targetUserId);
+  return !normalizedActive.some((id) => id !== target);
 }
 
 /** 昵称为空白时回落到用户名 */

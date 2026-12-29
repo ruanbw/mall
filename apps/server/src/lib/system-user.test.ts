@@ -231,6 +231,24 @@ describe('system-user 校验：系统用户', () => {
         roleIds: Array.from({ length: 101 }, (_, i) => uuid(i)),
       }).success,
     ).toBe(false);
+
+    const upperRoleId = 'AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE';
+    const normalized = expectSuccess(
+      mod.systemUserCreateSchema.safeParse({
+        ...base,
+        roleIds: [upperRoleId, upperRoleId.toLowerCase()],
+      }),
+    );
+    expect(normalized.roleIds).toEqual([
+      upperRoleId.toLowerCase(),
+      upperRoleId.toLowerCase(),
+    ]);
+    expect(mod.uniqueIds(normalized.roleIds)).toEqual([
+      upperRoleId.toLowerCase(),
+    ]);
+    expect(expectSuccess(mod.idSchema.safeParse(upperRoleId))).toBe(
+      upperRoleId.toLowerCase(),
+    );
   });
 
   it('更新：字段均可省略，空对象合法；roleIds 若提供至少 1 个', () => {
@@ -674,6 +692,18 @@ describe('wouldRemoveLastActiveSuper', () => {
         keepsSuperRole: false,
         nextStatus: 0,
         targetUserId: target,
+      }),
+    ).toBe(true);
+  });
+
+  it('忽略 UUID 大小写差异，避免大写 ID 绕过最后超管保护', () => {
+    const id = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+    expect(
+      mod.wouldRemoveLastActiveSuper({
+        activeSuperUserIds: [id],
+        keepsSuperRole: false,
+        nextStatus: 0,
+        targetUserId: id.toUpperCase(),
       }),
     ).toBe(true);
   });
