@@ -21,14 +21,25 @@ healthRoutes.get('/', (c) => {
 healthRoutes.get('/ready', async (c) => {
   const [database, redis, storage, search] = await Promise.allSettled([
     c.var.db.execute(sql`select 1`),
-    c.var.redis.ping(),
+    Promise.resolve().then(async () => {
+      const pong = await c.var.redis.ping();
+      if (pong !== 'PONG') {
+        throw new Error(`unexpected redis ping response: ${String(pong)}`);
+      }
+    }),
     // 真实探测底层存储：fs 校验根目录、S3 HeadBucket、OSS 查询桶信息；
     // 桶/目录缺失或不满足权限时 reject，避免假阳性。
     Promise.resolve().then(() => getStorage().checkReady()),
-    Promise.resolve().then(() => {
-      // 就绪检查只执行 Meilisearch health，不需要 master key
+    Promise.resolve().then(async () => {
+      // 就绪检查只执行 Meilisearch health，不需要 master key；
+      // 必须明确返回 status === 'available' 才视为就绪（避免 200 非 available 假阳性）。
       const config = readSearchConfig(process.env, { requireMaster: false });
-      return createMeiliClient(config, 'search').health();
+      const result = await createMeiliClient(config, 'search').health();
+      if (result?.status !== 'available') {
+        throw new Error(
+          `meilisearch is not available: ${String(result?.status)}`,
+        );
+      }
     }),
   ]);
 

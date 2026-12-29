@@ -21,7 +21,9 @@ vi.mock('../lib/search/client.js', () => ({
   createMeiliClient: () => ({ health: mocks.searchHealth }),
 }));
 
-function createApp(options: { database?: boolean; redis?: boolean } = {}) {
+function createApp(
+  options: { database?: boolean; redis?: boolean | string } = {},
+) {
   const app = new Hono<AppEnv>();
   app.use('*', async (c, next) => {
     c.set('db', {
@@ -37,7 +39,7 @@ function createApp(options: { database?: boolean; redis?: boolean } = {}) {
         if (options.redis === false) {
           throw new Error('redis down');
         }
-        return 'PONG';
+        return typeof options.redis === 'string' ? options.redis : 'PONG';
       },
     } as unknown as AppEnv['Variables']['redis']);
     await next();
@@ -51,7 +53,7 @@ describe('gET /ready', () => {
     mocks.checkReady.mockReset();
     mocks.searchHealth.mockReset();
     mocks.checkReady.mockResolvedValue(undefined);
-    mocks.searchHealth.mockResolvedValue(undefined);
+    mocks.searchHealth.mockResolvedValue({ status: 'available' });
   });
 
   it('reports ready when all dependencies including storage checkReady pass', async () => {
@@ -94,6 +96,35 @@ describe('gET /ready', () => {
       status: 'unavailable',
       checks: {
         database: false,
+        redis: false,
+        storage: true,
+        search: true,
+      },
+    });
+  });
+
+  it('returns 503 when Meilisearch health status is not available', async () => {
+    mocks.searchHealth.mockResolvedValueOnce({ status: 'unavailable' });
+    const response = await createApp().request('/ready');
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({
+      status: 'unavailable',
+      checks: {
+        database: true,
+        redis: true,
+        storage: true,
+        search: false,
+      },
+    });
+  });
+
+  it('returns 503 when Redis ping does not reply with PONG', async () => {
+    const response = await createApp({ redis: 'LOADING' }).request('/ready');
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({
+      status: 'unavailable',
+      checks: {
+        database: true,
         redis: false,
         storage: true,
         search: true,
