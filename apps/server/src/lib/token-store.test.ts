@@ -385,6 +385,8 @@ describe('script invocation wiring', () => {
       grace,
     ] = calls[0];
     expect(script).toContain('reused-grace');
+    expect(script).toContain("redis.call('PTTL', oldKey)");
+    expect(script).toContain("'PX', remainingMs");
     expect(numKeys).toBe(2);
     expect(oldRtKey).toBe(`mall:auth:admin:rt:${sha256('old-token')}`);
     expect(oldUsedKey).toBe(`mall:auth:admin:rtused:${sha256('old-token')}`);

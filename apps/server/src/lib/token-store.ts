@@ -165,13 +165,15 @@ if type(tokenVersion) ~= 'number' or tokenVersion < 0 then
 end
 tokenVersion = math.floor(tokenVersion)
 
-local remaining = redis.call('TTL', oldKey)
-if remaining <= 0 then
-  remaining = ttl
+local remainingMs = redis.call('PTTL', oldKey)
+if remainingMs == -1 then
+  remainingMs = ttl * 1000
+elseif remainingMs <= 0 then
+  remainingMs = 1
 end
 
 redis.call('DEL', oldKey)
-redis.call('SET', usedKey, cjson.encode({ familyId = stored.familyId, rotatedAt = nowMs() }), 'EX', remaining)
+redis.call('SET', usedKey, cjson.encode({ familyId = stored.familyId, rotatedAt = nowMs() }), 'PX', remainingMs)
 redis.call('SET', prefix .. 'rt:' .. newHash, cjson.encode({ userId = stored.userId, familyId = stored.familyId, tokenVersion = tokenVersion }), 'EX', ttl)
 local familyKey = prefix .. 'fam:' .. stored.familyId
 redis.call('SADD', familyKey, newHash)
