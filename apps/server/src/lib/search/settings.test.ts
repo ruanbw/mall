@@ -303,6 +303,12 @@ describe('indexSettingsMatch', () => {
       }),
     ).toBe(false);
     expect(
+      indexSettingsMatch(
+        { ...desired, synonyms: { foo: [] } },
+        { ...target, synonyms: { bar: ['x'] } },
+      ),
+    ).toBe(false);
+    expect(
       indexSettingsMatch(desired, {
         ...target,
         typoTolerance: {

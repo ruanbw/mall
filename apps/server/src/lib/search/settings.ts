@@ -185,6 +185,9 @@ function sameSynonyms(
     return false;
   }
   return desiredKeys.every((key) => {
+    if (!Object.hasOwn(actualRecord, key)) {
+      return false;
+    }
     const actualValues = actualRecord[key];
     const desiredValues = desiredRecord[key];
     return (
