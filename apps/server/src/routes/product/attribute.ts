@@ -69,7 +69,9 @@ class HttpFail extends Error {
 
 const attributeRoutes = new Hono<AppEnv>();
 
-const idSchema = z.uuid('ID 格式不合法');
+const idSchema = z
+  .uuid('ID 格式不合法')
+  .transform((value) => value.toLowerCase());
 
 const statusSchema = z.union([z.literal(0), z.literal(1)], {
   error: '状态值只能为 0 或 1',

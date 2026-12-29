@@ -412,6 +412,19 @@ describe('category template bindings', () => {
       normalizeTemplateBindings([binding('attr-a'), binding('attr-b')], 1),
     ).toEqual({ ok: false, error: '绑定属性数量不能超过 1 个' });
     expect(normalizeTemplateBindings([])).toEqual({ ok: true, bindings: [] });
+
+    const upperUuid = 'AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE';
+    const normalizedUuid = normalizeTemplateBindings([binding(upperUuid)]);
+    expect(normalizedUuid).toEqual({
+      ok: true,
+      bindings: [binding(upperUuid.toLowerCase())],
+    });
+    expect(
+      normalizeTemplateBindings([
+        binding(upperUuid),
+        binding(upperUuid.toLowerCase()),
+      ]),
+    ).toEqual({ ok: false, error: '属性重复' });
   });
 
   it('validates attribute existence and variant spec eligibility', () => {
@@ -481,6 +494,21 @@ describe('category template bindings', () => {
     expect(
       isVariantSpecEligible({ inputType: 'enum', valueSource: 'free' }),
     ).toBe(false);
+
+    const attrUuid = '11111111-1111-4111-8111-11111111111a';
+    expect(
+      validateTemplateBindingAttributes(
+        [binding(attrUuid.toUpperCase(), { isVariantSpec: true })],
+        [
+          {
+            id: attrUuid,
+            inputType: 'enum',
+            status: 1,
+            valueSource: 'preset',
+          },
+        ],
+      ),
+    ).toEqual({ ok: true });
   });
 });
 

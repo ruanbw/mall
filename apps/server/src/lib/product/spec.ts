@@ -27,6 +27,13 @@ export const INT32_MIN = -2_147_483_648;
 export const MAX_NUMERIC_VALUE = 99_999_999_999_999;
 
 const NUMERIC_INPUT_PATTERN = /^-?(?:\d+(?:\.\d*)?|\.\d+)$/;
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** 将 UUID 形态字符串归一化为小写，保持与 PostgreSQL uuid 文本输出一致 */
+export function normalizeUuid(value: string): string {
+  return UUID_PATTERN.test(value) ? value.toLowerCase() : value;
+}
 
 export function isAttributeInputType(
   value: unknown,

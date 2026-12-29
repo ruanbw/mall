@@ -3,6 +3,7 @@ import {
   buildSpecKey,
   INT32_MAX,
   INT32_MIN,
+  normalizeUuid,
   parseNormalizedNumericInput,
 } from './spec.js';
 
@@ -207,14 +208,15 @@ function normalizeSpuAttribute(
   }
 
   if (meta.valueSource === 'preset') {
-    const valueId = input.valueId ?? null;
+    const valueId = input.valueId ? normalizeUuid(input.valueId) : null;
     if (!valueId) {
       return errorResult(`${name}必须选择预设值`);
     }
     const preset = presetValues.get(valueId);
     if (
       !preset ||
-      preset.attributeId !== binding.attributeId ||
+      normalizeUuid(preset.attributeId) !==
+        normalizeUuid(binding.attributeId) ||
       preset.status !== 1
     ) {
       return errorResult(`${name}的预设值不存在或已停用`);
@@ -236,7 +238,7 @@ function normalizeSpuAttribute(
       numericValue = preset.numericValue;
     }
     return successResult({
-      attributeId: binding.attributeId,
+      attributeId: normalizeUuid(binding.attributeId),
       numericValue,
       sort,
       valueId,
@@ -271,7 +273,7 @@ function normalizeSpuAttribute(
     return errorResult(`${name}的值必须为 true 或 false`);
   }
   return successResult({
-    attributeId: binding.attributeId,
+    attributeId: normalizeUuid(binding.attributeId),
     numericValue,
     sort,
     valueId: null,
@@ -293,12 +295,13 @@ export function validateSpuAttributes(
   const activeBindings = new Map<string, TemplateBindingLike>();
   const displayNames = new Map<string, string>();
   for (const binding of template) {
+    const bindingAttrId = normalizeUuid(binding.attributeId);
     displayNames.set(
-      binding.attributeId,
-      binding.attribute.name || binding.attribute.code || binding.attributeId,
+      bindingAttrId,
+      binding.attribute.name || binding.attribute.code || bindingAttrId,
     );
     if (binding.attribute.status === 1) {
-      activeBindings.set(binding.attributeId, binding);
+      activeBindings.set(bindingAttrId, binding);
     }
   }
 
@@ -307,16 +310,17 @@ export function validateSpuAttributes(
   const seenMultiValues = new Map<string, Set<string>>();
   const normalized: NormalizedSpuAttribute[] = [];
   for (const [index, attribute] of attributes.entries()) {
-    const binding = activeBindings.get(attribute.attributeId);
+    const attributeId = normalizeUuid(attribute.attributeId);
+    const binding = activeBindings.get(attributeId);
     if (!binding) {
       const name =
-        displayNames.get(attribute.attributeId) ??
-        attributeNames?.get(attribute.attributeId) ??
+        displayNames.get(attributeId) ??
+        attributeNames?.get(attributeId) ??
         attribute.attributeId;
       return errorResult(`属性不在该类目模板中：${name}`);
     }
     const isMultiEnum = binding.attribute.inputType === 'multi_enum';
-    if (!isMultiEnum && seenSingleIds.has(attribute.attributeId)) {
+    if (!isMultiEnum && seenSingleIds.has(attributeId)) {
       return errorResult('属性重复');
     }
     const result = normalizeSpuAttribute(
@@ -333,29 +337,29 @@ export function validateSpuAttributes(
         result.value.valueId === null
           ? `text:${result.value.valueText}`
           : `id:${result.value.valueId}`;
-      const seenValues =
-        seenMultiValues.get(attribute.attributeId) ?? new Set<string>();
+      const seenValues = seenMultiValues.get(attributeId) ?? new Set<string>();
       if (seenValues.has(valueKey)) {
         return errorResult('属性重复');
       }
       seenValues.add(valueKey);
-      seenMultiValues.set(attribute.attributeId, seenValues);
+      seenMultiValues.set(attributeId, seenValues);
     } else {
-      seenSingleIds.add(attribute.attributeId);
+      seenSingleIds.add(attributeId);
     }
-    providedIds.add(attribute.attributeId);
+    providedIds.add(attributeId);
     normalized.push(result.value);
   }
 
   for (const binding of template) {
+    const bindingAttrId = normalizeUuid(binding.attributeId);
     if (
       binding.attribute.status === 1 &&
       binding.isRequired &&
       !binding.isVariantSpec &&
-      !providedIds.has(binding.attributeId)
+      !providedIds.has(bindingAttrId)
     ) {
       const name =
-        binding.attribute.name || binding.attribute.code || binding.attributeId;
+        binding.attribute.name || binding.attribute.code || bindingAttrId;
       return errorResult(`缺少必填属性：${name}`);
     }
   }
@@ -385,14 +389,15 @@ function normalizeSkuSpecs(
     attributeValueId: string;
   }> = [];
   for (const dim of variantDims) {
-    const valueId = inputSpecs[dim.code];
-    if (!valueId) {
+    const rawValueId = inputSpecs[dim.code];
+    if (!rawValueId) {
       return errorResult(`SKU 缺少规格：${dim.name}`);
     }
+    const valueId = normalizeUuid(rawValueId);
     const preset = presetValues.get(valueId);
     if (
       !preset ||
-      preset.attributeId !== dim.attributeId ||
+      normalizeUuid(preset.attributeId) !== normalizeUuid(dim.attributeId) ||
       preset.status !== 1
     ) {
       return errorResult(`SKU 规格值不存在：${dim.name}`);
@@ -400,7 +405,7 @@ function normalizeSkuSpecs(
     specs[dim.code] = valueId;
     keyEntries.push({ attributeCode: dim.code, attributeValueId: valueId });
     specRows.push({
-      attributeId: dim.attributeId,
+      attributeId: normalizeUuid(dim.attributeId),
       attributeValueId: valueId,
       numericValue: preset.numericValue,
       valueText: preset.valueText,
@@ -442,7 +447,7 @@ export function validateSkus(
     }
     seenCodes.add(skuCode);
 
-    const id = sku.id || null;
+    const id = sku.id ? normalizeUuid(sku.id) : null;
     if (id) {
       if (seenIds.has(id)) {
         return errorResult('SKU 重复');

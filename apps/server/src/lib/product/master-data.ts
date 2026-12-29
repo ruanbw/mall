@@ -1,4 +1,9 @@
-import { INT32_MAX, INT32_MIN, parseNormalizedNumericInput } from './spec.js';
+import {
+  INT32_MAX,
+  INT32_MIN,
+  normalizeUuid,
+  parseNormalizedNumericInput,
+} from './spec.js';
 import { MAX_CATEGORY_LEVEL } from './template.js';
 
 export const MAX_TEMPLATE_BINDINGS = 200;
@@ -264,7 +269,8 @@ export function normalizeTemplateBindings(
   const seen = new Set<string>();
   const normalized: CategoryTemplateBindingInput[] = [];
   for (const binding of bindings) {
-    if (seen.has(binding.attributeId)) {
+    const attributeId = normalizeUuid(binding.attributeId);
+    if (seen.has(attributeId)) {
       return { ok: false, error: '属性重复' };
     }
     if (!Number.isInteger(binding.sort)) {
@@ -273,9 +279,9 @@ export function normalizeTemplateBindings(
     if (binding.sort < INT32_MIN || binding.sort > INT32_MAX) {
       return { ok: false, error: '排序值超出范围' };
     }
-    seen.add(binding.attributeId);
+    seen.add(attributeId);
     normalized.push({
-      attributeId: binding.attributeId,
+      attributeId,
       isRequired: binding.isRequired,
       isFilterable: binding.isFilterable,
       isSearchable: binding.isSearchable,
@@ -312,10 +318,10 @@ export function validateTemplateBindingAttributes(
   attributes: readonly TemplateBindingAttributeMeta[],
 ): TemplateBindingAttributeValidation {
   const attributeById = new Map(
-    attributes.map((attribute) => [attribute.id, attribute]),
+    attributes.map((attribute) => [normalizeUuid(attribute.id), attribute]),
   );
   for (const binding of bindings) {
-    const attribute = attributeById.get(binding.attributeId);
+    const attribute = attributeById.get(normalizeUuid(binding.attributeId));
     if (!attribute) {
       return { ok: false, error: '属性不存在' };
     }

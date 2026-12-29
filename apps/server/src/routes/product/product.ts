@@ -49,6 +49,7 @@ import {
   pickAvailableSlug,
   slugInputSchema,
 } from '../../lib/product/slug.js';
+import { normalizeUuid } from '../../lib/product/spec.js';
 import { loadEffectiveCategoryTemplate } from '../../lib/product/template-db.js';
 import { readJsonObject } from '../../lib/request.js';
 import { fail, ok } from '../../lib/response.js';
@@ -213,8 +214,14 @@ const updateProductSchema = z.object(
 );
 
 const listQuerySchema = z.object({
-  brandId: z.uuid({ error: '品牌 ID 格式不正确' }).optional(),
-  categoryId: z.uuid({ error: '分类 ID 格式不正确' }).optional(),
+  brandId: z
+    .uuid({ error: '品牌 ID 格式不正确' })
+    .transform((value) => value.toLowerCase())
+    .optional(),
+  categoryId: z
+    .uuid({ error: '分类 ID 格式不正确' })
+    .transform((value) => value.toLowerCase())
+    .optional(),
   keyword: z
     .string({ error: '关键词格式不正确' })
     .trim()
@@ -374,16 +381,34 @@ function buildWriteInput(params: {
 }): ProductWriteInput {
   const detail = sanitizeDetailHtml(params.detailHtml ?? '');
   return {
-    attributes: params.attributes ?? [],
-    brandId: params.brandId,
-    categoryId: params.categoryId,
+    attributes: (params.attributes ?? []).map((attribute) => ({
+      ...attribute,
+      attributeId: normalizeUuid(attribute.attributeId),
+      valueId:
+        typeof attribute.valueId === 'string'
+          ? normalizeUuid(attribute.valueId)
+          : attribute.valueId,
+    })),
+    brandId: normalizeUuid(params.brandId),
+    categoryId: normalizeUuid(params.categoryId),
     description: params.description ?? '',
     detailHtml: detail.html,
     detailImageKeys: detail.imageKeys,
     images: normalizeImageInputs(params.images ?? []),
     name: params.name,
     slug: params.slug,
-    skus: params.skus ?? [],
+    skus: (params.skus ?? []).map((sku) => ({
+      ...sku,
+      id: typeof sku.id === 'string' ? normalizeUuid(sku.id) : sku.id,
+      specs: sku.specs
+        ? Object.fromEntries(
+            Object.entries(sku.specs).map(([code, valueId]) => [
+              code,
+              normalizeUuid(valueId),
+            ]),
+          )
+        : undefined,
+    })),
     sort: params.sort ?? 0,
     spuCode: params.spuCode,
     status: params.status ?? 0,
@@ -1104,10 +1129,11 @@ productItemRoutes.get(
   requireAuth('admin'),
   requirePermission('product:product:list'),
   async (c) => {
-    const id = c.req.param('id') ?? '';
-    if (!isUuidLike(id)) {
+    const rawId = c.req.param('id') ?? '';
+    if (!isUuidLike(rawId)) {
       return fail(c, 400, '参数错误');
     }
+    const id = rawId.toLowerCase();
     const detail = await loadProductDetail(c.var.db, id);
     if (!detail) {
       return fail(c, 404, '商品不存在');
@@ -1207,10 +1233,11 @@ productItemRoutes.put(
   requireAuth('admin'),
   requirePermission('product:product:update'),
   async (c) => {
-    const id = c.req.param('id') ?? '';
-    if (!isUuidLike(id)) {
+    const rawId = c.req.param('id') ?? '';
+    if (!isUuidLike(rawId)) {
       return fail(c, 400, '参数错误');
     }
+    const id = rawId.toLowerCase();
     const body = await readJsonObject(c);
     if (!body) {
       return fail(c, 400, '请求体必须是 JSON 对象');
@@ -1326,10 +1353,11 @@ productItemRoutes.patch(
   requireAuth('admin'),
   requirePermission('product:product:update'),
   async (c) => {
-    const id = c.req.param('id') ?? '';
-    if (!isUuidLike(id)) {
+    const rawId = c.req.param('id') ?? '';
+    if (!isUuidLike(rawId)) {
       return fail(c, 400, '参数错误');
     }
+    const id = rawId.toLowerCase();
     const body = await readJsonObject(c);
     if (!body) {
       return fail(c, 400, '请求体必须是 JSON 对象');
@@ -1405,10 +1433,11 @@ productItemRoutes.delete(
   requireAuth('admin'),
   requirePermission('product:product:delete'),
   async (c) => {
-    const id = c.req.param('id') ?? '';
-    if (!isUuidLike(id)) {
+    const rawId = c.req.param('id') ?? '';
+    if (!isUuidLike(rawId)) {
       return fail(c, 400, '参数错误');
     }
+    const id = rawId.toLowerCase();
     try {
       await c.var.db.transaction(async (tx) => {
         const deleted = await tx

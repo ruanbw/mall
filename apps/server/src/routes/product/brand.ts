@@ -110,7 +110,9 @@ const updateBodySchema = z.object({
   status: statusSchema.optional(),
 });
 
-const idSchema = z.uuid('ID 格式不合法');
+const idSchema = z
+  .uuid('ID 格式不合法')
+  .transform((value) => value.toLowerCase());
 
 async function resolveLogoUrl(logoKey: string): Promise<string> {
   if (!logoKey) {

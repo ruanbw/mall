@@ -79,7 +79,9 @@ const statusSchema = z.union([z.literal(0), z.literal(1)], {
   error: '状态值只能为 0 或 1',
 });
 
-const idSchema = z.uuid('ID 格式不合法');
+const idSchema = z
+  .uuid('ID 格式不合法')
+  .transform((value) => value.toLowerCase());
 
 const sortSchema = z
   .number({ error: '排序值必须为整数' })
@@ -94,7 +96,11 @@ const createBodySchema = z.object({
     .min(1, { error: '分类名称不能为空' })
     .max(64, { error: '分类名称不能超过 64 个字符' }),
   slug: slugInputSchema,
-  parentId: z.uuid('父级分类 ID 格式不合法').nullable().optional(),
+  parentId: z
+    .uuid('父级分类 ID 格式不合法')
+    .transform((value) => value.toLowerCase())
+    .nullable()
+    .optional(),
   iconKey: z
     .string({ error: '图标对象 key 格式不合法' })
     .max(512, { error: '图标对象 key 不能超过 512 个字符' })
@@ -120,12 +126,17 @@ const updateBodySchema = z.object({
 });
 
 const moveBodySchema = z.object({
-  parentId: z.uuid('父级分类 ID 格式不合法').nullable(),
+  parentId: z
+    .uuid('父级分类 ID 格式不合法')
+    .transform((value) => value.toLowerCase())
+    .nullable(),
 });
 
 const templateBindingSchema = z.object(
   {
-    attributeId: z.uuid('属性 ID 格式不合法'),
+    attributeId: z
+      .uuid('属性 ID 格式不合法')
+      .transform((value) => value.toLowerCase()),
     isRequired: z.boolean({ error: '是否必填必须为布尔值' }),
     isFilterable: z.boolean({ error: '是否可筛选必须为布尔值' }),
     isSearchable: z.boolean({ error: '是否可搜索必须为布尔值' }),
@@ -725,7 +736,7 @@ categoryRoutes.put(
     const bindings = normalized.bindings;
 
     try {
-      await c.var.db.transaction(async (tx) => {
+      const result = await c.var.db.transaction(async (tx) => {
         await lockCategoryTree(tx);
         const [category] = await tx
           .select({ id: productCategory.id })
@@ -776,22 +787,20 @@ categoryRoutes.put(
         }
         // 模板调整会改变类目下商品的可索引属性集合
         await enqueueProductsByCategory(tx, [id]);
+        const effective = await loadEffectiveCategoryTemplate(tx, id);
+        if (effective === null) {
+          throw new HttpFail(404, NOT_FOUND);
+        }
+        const own = await loadOwnCategoryTemplate(tx, id);
+        return { effective, own };
       });
+      return ok(c, result);
     } catch (error) {
       if (error instanceof HttpFail) {
         return fail(c, error.status, error.message);
       }
       throw error;
     }
-
-    const [effective, own] = await Promise.all([
-      loadEffectiveCategoryTemplate(c.var.db, id),
-      loadOwnCategoryTemplate(c.var.db, id),
-    ]);
-    if (effective === null) {
-      return fail(c, 404, NOT_FOUND);
-    }
-    return ok(c, { effective, own });
   },
 );
 

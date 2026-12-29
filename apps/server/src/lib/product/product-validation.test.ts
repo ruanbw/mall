@@ -712,6 +712,45 @@ describe('validateSpuAttributes', () => {
       },
     ]);
   });
+
+  it('normalizes uppercase UUID attribute and preset value ids to lowercase', () => {
+    const attrId = '11111111-1111-4111-8111-11111111111a';
+    const valueId = '22222222-2222-4222-8222-22222222222b';
+    const uuidTemplate = [
+      makeBinding(attrId, { code: 'color', isRequired: true, name: '颜色' }),
+    ];
+    const uuidPresets = makePresetMap([
+      { attributeId: attrId, id: valueId, valueText: '红色' },
+    ]);
+    expect(
+      validateSpuAttributes(
+        [{ attributeId: attrId.toUpperCase(), valueId: valueId.toUpperCase() }],
+        uuidTemplate,
+        uuidPresets,
+      ),
+    ).toEqual({
+      ok: true,
+      value: [
+        {
+          attributeId: attrId,
+          numericValue: null,
+          sort: 0,
+          valueId,
+          valueText: '红色',
+        },
+      ],
+    });
+    expect(
+      validateSpuAttributes(
+        [
+          { attributeId: attrId, valueId },
+          { attributeId: attrId.toUpperCase(), valueId },
+        ],
+        uuidTemplate,
+        uuidPresets,
+      ),
+    ).toEqual({ error: '属性重复', ok: false });
+  });
 });
 
 describe('validateSkus', () => {
@@ -1114,6 +1153,59 @@ describe('validateSkus', () => {
         ],
         template,
         presets,
+      ),
+    ).toEqual({ error: 'SKU 重复', ok: false });
+
+    const attrId = '11111111-1111-4111-8111-11111111111a';
+    const valId = '22222222-2222-4222-8222-22222222222b';
+    const skuId = '33333333-3333-4333-8333-33333333333c';
+    const uuidTemplate = [
+      makeBinding(attrId, {
+        code: 'color',
+        isVariantSpec: true,
+        name: '颜色',
+      }),
+    ];
+    const uuidPresets = makePresetMap([
+      { attributeId: attrId, id: valId, valueText: '红色' },
+    ]);
+    const normalizedSku = validateSkus(
+      [
+        makeSku({
+          id: skuId.toUpperCase(),
+          skuCode: 'SKU-UUID-1',
+          specs: { color: valId.toUpperCase() },
+        }),
+      ],
+      uuidTemplate,
+      uuidPresets,
+    );
+    expect(normalizedSku).toEqual({
+      ok: true,
+      value: [
+        expect.objectContaining({
+          id: skuId,
+          specKey: `color=${valId}`,
+          specs: { color: valId },
+        }),
+      ],
+    });
+    expect(
+      validateSkus(
+        [
+          makeSku({
+            id: skuId,
+            skuCode: 'SKU-UUID-1',
+            specs: { color: valId },
+          }),
+          makeSku({
+            id: skuId.toUpperCase(),
+            skuCode: 'SKU-UUID-2',
+            specs: { color: valId },
+          }),
+        ],
+        uuidTemplate,
+        uuidPresets,
       ),
     ).toEqual({ error: 'SKU 重复', ok: false });
   });
